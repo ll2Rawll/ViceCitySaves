@@ -11,13 +11,16 @@ for p in (os.path.join(BASE, 'engine'), os.path.join(BASE, 'engine', 'workers'),
 
 USAGE = """usage: savegarage [--open] [--no-browser] [--port N] [--host ADDRESS] [--allow NETWORKS]
 
-  --open            open the editor in your browser (packaged builds always do)
-  --no-browser      never open a browser
+  --open            open the source editor in your browser
+  --no-browser      run only the service, without an app window or browser
   --port N          web UI port (default 7283)
   --host ADDRESS    address to serve the UI on (default 127.0.0.1, this computer only).
                     Use your computer's LAN address to open the editor from another device.
   --allow NETWORKS  comma-separated networks allowed to use the UI, e.g. 192.168.1.0/24.
-                    Defaults to this computer, plus the --host address's /24 when --host is a LAN address."""
+                    Defaults to this computer, plus the --host address's /24 when --host is a LAN address.
+
+The Windows installer opens a desktop window by default and chooses its own local
+port. Use --no-browser for manual service settings such as --port or --host."""
 
 
 def _fix_stdio():
