@@ -16,16 +16,16 @@ Open http://127.0.0.1:3001. The page works without a build step. Commands are co
 
 ## Publish updates
 
-Commit changes on `main`, then publish the website subtree (Git required):
+Commit changes on `main`, then publish the website tree (Git and Python required):
 
 ```sh
 git push origin HEAD:main
-git subtree push --prefix=website origin gh-pages
+python scripts/publish_download_site.py --push
 ```
 
 In GitHub **Settings → Pages**, choose **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**. `.nojekyll` keeps this a static site. An account with permission to administer Pages must enable that setting once. Subsequent branch pushes rebuild the site.
 
-Never use a force push over someone else's Pages changes. Bring any remote-only changes back into `website/` before deploying again.
+Run the publisher without `--push` to preview the source tree. It requires the source commit to be on `origin/main`, preserves the Pages branch history, and uses a normal push that rejects concurrent changes. If someone edits `gh-pages` outside this publisher, bring those changes back into `website/` before deploying again. No `git subtree` extension is needed.
 
 ## Release downloads
 
