@@ -1,15 +1,15 @@
 name: Idea or request
-description: Suggest something Save Garage could edit, or a way to make it easier to use.
+description: Suggest something ViceCitySaves could edit, or a way to make it easier to use.
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Save Garage edits **GTA VI story-mode saves** only. Requests for GTA Online, trophies or PSN data can't be taken on.
+        ViceCitySaves edits **GTA VI story-mode saves**. This is an independent fork, not the official Save Garage issue tracker.
 
-        Want to build it yourself? Read [CONTRIBUTING.md](https://github.com/NotHGM/save-garage/blob/main/CONTRIBUTING.md) first: pull requests need full test results and say which AI tools were used.
+        Want to build it yourself? Read the [fork contribution guide](https://github.com/ll2Rawll/ViceCitySaves#contributing-and-reporting-problems) and the preserved [CONTRIBUTING.md](https://github.com/ll2Rawll/ViceCitySaves/blob/main/CONTRIBUTING.md). Include evidence for save-format changes and be clear about what has been tested.
 
-        **Nobody from Save Garage will ask you to paste a command or run a script.** If a comment asks you to, it's malware. Don't run it, and report the comment.
+        Do not attach saves, backups, account IDs or credentials.
   - type: textarea
     id: idea
     attributes:

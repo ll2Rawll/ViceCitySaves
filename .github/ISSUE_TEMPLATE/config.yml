@@ -1,11 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Step-by-step guide and troubleshooting
+  - name: ViceCitySaves setup and common questions
+    url: https://github.com/ll2Rawll/ViceCitySaves#common-questions
+    about: Installation, feature instructions, compatibility and known limits for this fork.
+  - name: Original Save Garage transfer guide
     url: https://savegarage.dev/guide#troubleshooting
-    about: Every step with pictures, and a fix for each error message the app shows. Most problems are answered here.
-  - name: Questions and answers
-    url: https://savegarage.dev/faq
-    about: What Save Garage can and can't do, safety, backups and the PS5.
-  - name: Report a security or privacy problem privately
-    url: https://savegarage.dev/safety#report
-    about: Please don't post security problems publicly. The page has the email address to use.
+    about: Upstream reference for inherited transfer workflows. ViceCitySaves is an independent modification and is not supported by NotHGM.

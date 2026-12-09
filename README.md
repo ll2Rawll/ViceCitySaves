@@ -1,53 +1,310 @@
 # ViceCitySaves
 
-An independent, redesigned GTA VI story-save editor, built directly from Save Garage 1.56.0.
+**Your story. Your garage. After hours.**
+
+ViceCitySaves is an independent GTA VI story-save editor with a dark, responsive interface, a BuckMe reserve planner, a military garage and experimental cross-car customization. It runs on your own computer and opens in your browser.
+
+[Download v0.4.0](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.4.0) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 **ViceCitySaves is a modified version of Save Garage, not the official one. It is not made, checked or supported by NotHGM.**
 
-## Run locally
+[Support the original Save Garage project](https://savegarage.dev/support).
 
-Requires Python 3.10+ and curl. Run on the computer on the same home network as your PS5.
+![ViceCitySaves After Hours home screen](docs/screenshots/after-hours-desktop.png)
+
+## Release status
+
+**v0.4.0 is a source release.** It includes the complete local application, documentation, tests and licenses. You install Python and the dependencies yourself; there is no bundled Python runtime, signed Windows installer or notarized macOS app in this release.
+
+The preserved engine is Save Garage **1.56.0**, pinned to commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. ViceCitySaves uses its own version number in [VICECITYSAVES.json](VICECITYSAVES.json). Some inherited screens and protocol names still show Save Garage or engine version 1.56.0 for compatibility.
+
+Automated tests and real browser import/save/export checks have passed with synthetic saves. This fork has **not independently completed physical-console testing**. Individual features retain their upstream experimental restrictions; read the [verification report](docs/VICECITYSAVES-VALIDATION.md) before treating a feature as tested in the game.
+
+## In this README
+
+- [Install and run](#install-and-run)
+- [Your first save](#your-first-save)
+- [Feature guide](#feature-guide)
+- [Platform and connection support](#platform-and-connection-support)
+- [Files, backups and network services](#files-backups-and-network-services)
+- [Updating ViceCitySaves](#updating-vicecitysaves)
+- [Common questions](#common-questions)
+- [Research and verification](#research-and-verification)
+- [Development](#development)
+- [Contributing and reporting problems](#contributing-and-reporting-problems)
+- [License and attribution](#license-and-attribution)
+- [Preserved upstream manual](#preserved-upstream-manual)
+
+## Install and run
+
+### Requirements
+
+- **Python 3.10 or newer**, with pip and virtual-environment support.
+- **curl**, available in your command-line PATH. Recent Windows versions include it; Linux may need the `curl` package.
+- A current desktop browser such as Chrome, Edge, Firefox or Safari.
+- Internet access to install dependencies and use optional account, transfer and 3D services.
+- For PS5 transfer: run the application on a computer on the same home network as the console.
+
+Choose either the release ZIP or Git:
+
+1. Download **`ViceCitySaves-0.4.0-source.zip`** from [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.4.0), extract it and open a terminal in the extracted folder.
+2. Or clone the repository:
+
+   ```sh
+   git clone https://github.com/ll2Rawll/ViceCitySaves.git
+   cd ViceCitySaves
+   ```
+
+The release includes `SHA256SUMS.txt` for checking the ZIP. Compare it with `Get-FileHash .\ViceCitySaves-0.4.0-source.zip -Algorithm SHA256` in PowerShell, `shasum -a 256 ViceCitySaves-0.4.0-source.zip` on macOS, or `sha256sum ViceCitySaves-0.4.0-source.zip` on Linux. A checksum detects file changes; it is not a publisher signature.
+
+### Windows
+
+Install Python from [python.org](https://www.python.org/downloads/), then run these commands in PowerShell from the project folder:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe engine\main.py --open
+```
+
+If the `py` launcher is unavailable, replace `py -3` with `python`. These commands use the virtual environment directly, so activating it or changing PowerShell's execution policy is unnecessary.
+
+### macOS and Linux
+
+Install Python and curl using your normal OS package manager or [python.org](https://www.python.org/downloads/). On Debian/Ubuntu, virtual environments may require the `python3-venv` package.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python engine/main.py --open
 ```
 
-On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\python` instead. Default address: http://127.0.0.1:7283. The existing `--port`, `--host`, `--allow`, and `--no-browser` options are preserved. Local-file operations remain restricted to the host computer. A Cloud preview cannot discover a PS5 on your home network.
+### Opening and stopping the app
 
-## Design and capabilities
+The default address is **http://127.0.0.1:7283**. Keep the terminal running while you use the app. If the browser does not open, enter that address manually. Close the service with **Ctrl+C** after saving/exporting your changes.
 
-See [the detailed design plan](docs/VICECITYSAVES-DESIGN.md) and [validation report](docs/VICECITYSAVES-VALIDATION.md). The original editor, save formats, transfer protocols, backups, recovery, languages and experimental-feature labels are retained. The After Hours shell provides a dark cinematic workspace, a floating four-action home dock, a layered glass archive card, progressive console setup and matching editor styling. This is an iOS-inspired visual direction, not an Apple product or a claim to reproduce an official iOS 27 specification.
+Supported options:
 
-The fork is pinned to upstream commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. Upstream binary updates cannot install over this fork. Original configuration/protocol names remain for compatibility. Desktop data is stored separately as `ViceCitySaves`; source builds use this checkout's `data/`.
+| Option | Purpose |
+|---|---|
+| `--open` | Open the local editor in your browser |
+| `--no-browser` | Start the service without opening a tab |
+| `--port 7284` | Use a different local port |
+| `--host ADDRESS` | Bind to a specific address; defaults to `127.0.0.1` |
+| `--allow NETWORKS` | Restrict which networks can reach a deliberately shared LAN interface |
 
-## Next design direction
+The default interface is local to your computer. Local-file operations remain restricted to the host computer. For a supported LAN setup, use the [network guide](docs/transfer-network.md); a hosted Cloud preview cannot discover a PS5 on your home network.
 
-[The Night Service plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) specifies a new tactile workbench, save sleeves, a change receipt and an optimized motion system. Its [interactive study](design/night-service/README.md) uses fictional data; it is separate from the current application.
+## Your first save
 
-## Cheat unlock research
+### A file on your computer
 
-The inherited editor already includes Completion → Cheats. [The research report](docs/VICECITYSAVES-CHEAT-RESEARCH.md) explains the existing implementation, the 61 supported mappings versus the disputed Super Jump entry, early-story use and the verification performed.
+1. Keep a copy of the original save.
+2. Start ViceCitySaves and choose **Open a save**.
+3. Select a supported save file and follow any format-specific instructions.
+4. Open the feature you want to edit. Changes appear in the pending-edit bar.
+5. Choose **Save edits**, then **Export the file**. The editor works on its own copy; importing does not overwrite your source file.
+6. Return the exported file using the workflow appropriate to your platform. Test a small edit before combining experimental changes.
 
-## BuckMe reserve
+An encrypted console save is not automatically equivalent to a decrypted local file. The relevant transfer, account or encryption workflow still applies.
 
-In **Money → BuckMe / Reserve**, choose a total up to **$50 million**, select **Use this total**, then **Save edits** and export or send the edited save. A supported Premium/Black account keeps at most $2 million in checking; the remainder is queued in exact $1 million payments. At $50 million, that is $2 million available and 48 payments waiting. Custom amounts keep their remainder in checking: $7.35 million becomes $1.35 million plus six payments.
+### PS5 transfer
 
-The game handles clearing when there is room for a payment. The native $2 million account tier is required. Upstream reports PS5 pending payouts, while this fork's $50 million preset is validated through synthetic saves and an actual browser import/save/export, not console gameplay. [Read the research, sources and verification limits](docs/VICECITYSAVES-BUCKME-RESEARCH.md).
+Choose **Connect a PS5** and follow the inherited connection, sign-in, pairing, download, edit and send-back steps. Keep the console and computer on the same home network, save in the game first and retain the downloaded originals. The app explains the console actions needed at each stage. The [preserved upstream manual](#preserved-upstream-manual) contains the detailed transfer procedure and recovery instructions.
 
-## Military vehicles and custom parts
+## Feature guide
 
-**Garage → Military** groups all eight catalogued military builds, with the existing delivery-slot and Armed controls. **Garage → Merge Cars → Wheels & tyres** offers donor rims and tyres from the loaded 3D catalogue, including a Marshall shortcut when its geometry is available. Wheel preview placement does not prove in-game suspension or handling. [Read the vehicle research, instructions and verification limits](docs/VICECITYSAVES-VEHICLE-RESEARCH.md).
+The original engine and its capability checks are retained. Availability depends on the save's format, progress, inventory layout and platform.
 
-## License and credits
+| Area | Available tools |
+|---|---|
+| Money | Bank, cash, Family Savings, stash and BuckMe balances; the ViceCitySaves reserve planner |
+| Garage | Owned garages, vehicles, plates, upgrades, police/special builds and vehicle sharing |
+| Military | A focused page for eight military models, complete builds, delivery listings and supported Armed presets |
+| Mod shop and Merge Cars | Own-model parts, checked donor swaps, broader experimental merges, liveries, paint, rims and tyres |
+| Wardrobe | Clothing, gear, saved outfits, story looks, appearance tools and the inherited 3D outfit editor |
+| Weapons and inventory | Guns, ammo, consumables and supported inventory changes |
+| Progress and cheats | Completion trackers, collectibles, medals, challenges, cheat unlocks and trophy-related counters |
+| Characters and world | Character stats, supported world changes, map tools and teleport options |
+| Recovery | Original backups, restore workflows, local export and saved-edit management |
 
-GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Keep [LICENSE](LICENSE), NOTICE, source availability and attribution when distributing. Artwork has separate credits and is not GPL; see [CREDITS.md](CREDITS.md) and [ui/art/CREDITS.md](ui/art/CREDITS.md). The new V/sunset mark is original to this modification.
+### BuckMe reserve: choose up to $50 million
 
-[Support the original Save Garage project](https://savegarage.dev/support). Original support links continue to support the original author. The original manual is preserved below, with its original credits and hardware-test qualifications. No claim is made that experimental edits have been tested on a physical console by this fork.
+Open **Money → BuckMe / Reserve**, enter a combined checking-plus-pending total, select **Use this total**, then save and export/send the edited save.
 
+On a supported **Premium/Black account with the native $2 million checking limit**, the planner keeps checking at or below that limit and writes the remainder as exact $1 million pending transactions.
+
+| Selected total | In checking | Pending |
+|---|---:|---:|
+| $2,000,000 | $2,000,000 | None |
+| $7,350,000 | $1,350,000 | 6 × $1,000,000 |
+| $50,000,000 | $2,000,000 | 48 × $1,000,000 |
+
+The game handles clearing when there is room for a payment. A $1 million payment fits when checking is $1 million or lower. The editor does not run an in-game monitoring script. Unsupported account tiers show an explanation instead of being silently upgraded.
+
+![BuckMe reserve planner with a synthetic $50 million selection](docs/screenshots/buckme-reserve.png)
+
+The $50 million preset is verified through save serialization and an actual browser import/save/export. Long-term payouts still need gameplay testing. [Read the research and exact limits](docs/VICECITYSAVES-BUCKME-RESEARCH.md).
+
+### Military vehicles
+
+Open **Garage → Military**, enable **Experimental**, select a vehicle and check the assigned garage spot. The catalogue includes:
+
+**APC, Buzzard, Cargobob, P-996 LAZER, ’92 Patriot, Rhino Tank, Hauners Ridgway and Valkyrie.**
+
+Most use a road-car listing in ScooterBrothers while keeping their own model and complete part record. Native special builds can use their own listing. Select **Armed** where offered; the Patriot's Armed option belongs to its road-car delivery path. Save the edits, then request delivery outside in open space using the displayed listing name.
+
+Delivery, weapon behavior and stability vary by model/platform. The new page does not make boats, trains, props or known crash cases universally callable. [Full military instructions and player-report evidence](docs/VICECITYSAVES-VEHICLE-RESEARCH.md#military-vehicles).
+
+### Custom parts and monster-truck wheels
+
+The normal **Mod shop** offers the receiving car's parts and a checked **Parts from other cars** path. **Merge Cars / My Mods** provides broader experimental part transfers, inherited from the expcodes work credited upstream.
+
+For Marshall wheels, open **Garage → Merge Cars → Wheels & tyres**, choose a parked editable car, then **Browse Marshall wheel parts**. Select donor rims and tyres separately. The loaded 3D catalogue supplies actual parts; the button is unavailable if the required geometry is missing.
+
+![Actual editor preview of Marshall tyres and rims on a Banshee](docs/screenshots/wheel-workbench.png)
+
+This example was rendered by the real editor and verified in exported save bytes using a synthetic Banshee. **Preview placement does not write a suspension, collision or handling conversion.** In-game appearance, wheel clearance and driving behavior remain unverified. [Read the part metadata, tests and research](docs/VICECITYSAVES-VEHICLE-RESEARCH.md#parts-from-other-cars).
+
+### Cheat unlocks
+
+The inherited path is **Completion → More you can do → Cheats**; feature search also finds **Cheat unlocks**. Early-story use is a separate option.
+
+The current action says **Unlock all 62 cheats**, but the original unlocker maps **61**. The extra Super Jump entry was reported inactive in the research reviewed. This release preserves the existing action and does not claim 62 working gameplay effects. [Read the cheat-unlock report](docs/VICECITYSAVES-CHEAT-RESEARCH.md).
+
+### Interface and design studies
+
+The shipped **After Hours** interface uses a dark workspace, layered archive card, floating four-action home dock, progressive console setup and reduced-motion support. It is iOS-inspired; it does not claim to implement an official Apple iOS 27 specification.
+
+[Mobile screenshot](docs/screenshots/after-hours-mobile.png) · [Military page screenshot](docs/screenshots/military-garage.png) · [Screenshot provenance](docs/screenshots/README.md)
+
+The [Night Service design plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) and [interactive study](design/night-service/README.md) explore a separate future layout with fictional data. That prototype is not the production editor in v0.4.0.
+
+## Platform and connection support
+
+| Workflow | Current scope |
+|---|---|
+| PS5 | Inherited Data Transfer and encryption/sign-in workflows; feature-specific qualifications remain in the app |
+| Xbox Series | Inherited experimental file/cloud workflows, with Windows-specific tooling where documented |
+| VIctory / Whiplash | Inherited experimental format workflows |
+| Local save file | Supported files can be imported, edited and exported on the host computer |
+| Read-only Cloud preview | Interface review only; no personal saves, console discovery or account operations |
+
+Editor OS support and save-platform support are different. Running Python on macOS or Linux does not make a Windows-only Xbox cloud tool available there. This fork's automated checks do not establish universal Xbox or PS5 compatibility.
+
+## Files, backups and network services
+
+- Source runs store working copies, originals, backups and local session state in this checkout's **`data/`** directory. It is ignored by Git and excluded from release archives.
+- The inherited desktop support path uses **`ViceCitySaves`** as its data-folder name. This release ships source only.
+- Import/edit/export operates on a working copy. Retain both the source file and the application's originals when testing changes.
+- PS5 workflows using **GarlicSaves** send save data to that service for the requested encryption/decryption work. The save can include account identifiers. Follow the account and transfer explanations in the app.
+- This fork does not bundle the official Save Garage backup-service relay token.
+- 3D views fetch the hosted asset catalogue and meshes. A source ZIP does not include those large game-model assets.
+- Do not publish `data/`, saves, backups, pairing keys, account IDs or credentials in issues or commits.
+
+The [upstream manual](#preserved-upstream-manual) documents the inherited service flows in detail. Its claims about official signed downloads and official-only fallback services describe Save Garage's releases, not this source release.
+
+## Updating ViceCitySaves
+
+Download updates from [this repository's releases](https://github.com/ll2Rawll/ViceCitySaves/releases). The `VICECITYSAVES.json` marker prevents an upstream Save Garage binary from installing over the fork.
+
+For a Git checkout, stop the service, commit or set aside any local code changes, then run:
+
+```sh
+git pull --ff-only
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python engine/main.py --open
+```
+
+On Windows, use `.\.venv\Scripts\python.exe` for the last two commands. For ZIP installations, extract the new version into a new folder and keep the old folder and its `data/` backups until you have verified the update. Do not replace the fork with an upstream installer.
+
+## Common questions
+
+| Symptom or question | What to check |
+|---|---|
+| Python or pip is missing | Install Python 3.10+; on Linux ensure pip and the virtual-environment package are installed |
+| Browser did not open | Keep the service running and visit `http://127.0.0.1:7283` manually |
+| Port already in use | Start with `--port 7284` and open the matching address |
+| PS5 cannot be discovered | Use a computer on the console's home LAN; check firewall and network isolation. Cloud previews cannot reach it |
+| Wheel parts or 3D models are unavailable | Check the hosted asset connection and retry. No model geometry is bundled in this release |
+| A military vehicle is listed as a road car | This is the delivery alias; use that name in ScooterBrothers and collect outside |
+| Reserve planner is unavailable | The selected account needs the native Premium/Black $2 million limit and a supported layout |
+| An edit is missing in the game | Confirm you saved/exported, returned the right file and loaded the intended manual save or autosave |
+| The footer shows 1.56.0 | That is the preserved upstream engine version; the fork release is 0.4.0 |
+| Is this fully tested on every console? | No. Consult the feature labels and validation report; this fork's new experiments still need gameplay checks |
+
+For unresolved problems, use the app's **Show details** information and the [issue tracker](https://github.com/ll2Rawll/ViceCitySaves/issues). Remove personal identifiers before sharing details.
+
+## Research and verification
+
+| Document | Coverage |
+|---|---|
+| [Validation report](docs/VICECITYSAVES-VALIDATION.md) | Test runs, browser checks, synthetic fixtures and gaps in coverage |
+| [BuckMe research](docs/VICECITYSAVES-BUCKME-RESEARCH.md) | Account tiers, pending transactions, exact totals and payout limits |
+| [Vehicle research](docs/VICECITYSAVES-VEHICLE-RESEARCH.md) | Military builds, delivery reports, Marshall wheel parts and preview limitations |
+| [Cheat research](docs/VICECITYSAVES-CHEAT-RESEARCH.md) | Unlock-state writes and the 61/62-entry discrepancy |
+| [Design documentation](docs/VICECITYSAVES-DESIGN.md) | The current interface direction |
+| [v0.4.0 release notes](docs/RELEASE-v0.4.0.md) | What this release ships and its known limitations |
+
+The focused vehicle/fork/reserve suite passed **96 tests**, with **23 skipped** because external game files or real-save fixtures were unavailable. The actual browser check imported a synthetic save, added an armed APC, fitted real Marshall wheel parts to a Banshee, saved at phone width, reloaded, exported and parsed the resulting records. The original stayed unchanged. Both panels fit six widths from 320 to 1440 px, with no uncaught JavaScript errors. These are scoped checks, not a claim that every feature has been tested in the game.
+
+## Development
+
+Install the development dependencies:
+
+```sh
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python engine/main.py --port 3001 --no-browser
+```
+
+Run the focused regression selection in another terminal:
+
+```sh
+.venv/bin/pytest -q tests/test_vicecity_vehicles.py tests/test_garage_aircraft_call.py tests/test_garage_armed.py tests/test_garage_armedxbox_195.py tests/test_garage_call_ps5only.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py tests/test_vicecity_fork.py tests/test_vicecity_reserve.py
+```
+
+Browser checks require Chromium and an **empty, signed-out local service**. They use synthetic fixtures, never player data. The current check scripts target `/usr/bin/chromium` or the `chromium` executable; adjust that path for a different development OS. Some JavaScript-side tests also require Node.js.
+
+```sh
+.venv/bin/python tools/check_vicecity_ui.py
+.venv/bin/python tools/check_vicecity_reserve.py
+.venv/bin/python tools/check_vicecity_vehicles.py
+```
+
+The vehicle check needs access to the live 3D asset host. The full inherited suite can be run with `.venv/bin/pytest -q`; its environment-dependent skips and historical results are recorded in the validation report.
+
+| Path | Purpose |
+|---|---|
+| `engine/` | Local service, save formats, feature writers, transfer and recovery |
+| `ui/` | Browser application, After Hours styling, translations and 3D viewer |
+| `tests/` | Synthetic fixtures and regression tests |
+| `tools/` | Browser checks and upstream development utilities |
+| `docs/` | Guides, research, release notes and screenshots |
+| `design/night-service/` | Separate interactive design study |
+| `scripts/` | Preview helper and inherited build tools |
+| `vendor/` | Third-party transfer/runtime code and notices |
+
+The inherited packaging scripts still describe official Save Garage build names and release mechanics. They are not the release pipeline used for ViceCitySaves v0.4.0. The published source ZIP is made from the tagged Git tree and excludes runtime data.
+
+## Contributing and reporting problems
+
+Use [this fork's issues](https://github.com/ll2Rawll/ViceCitySaves/issues) for ViceCitySaves problems. Include the fork version, upstream engine version if relevant, computer OS, save platform, game version, steps to reproduce and the visible error. Do not attach saves, backups or credentials.
+
+Changes to save writers should include a reproducible fixture or a clear reason that validation needs hardware. Keep experimental status accurate, preserve unrelated save sections and document the provenance of new part or unlock mappings. Interface changes should cover phone widths, keyboard access and reduced motion. Existing licenses and attribution must remain intact.
+
+## License and attribution
+
+GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Keep [LICENSE](LICENSE), NOTICE, source availability and attribution when distributing. Original contributor copyright remains with its authors.
+
+Artwork, fonts, icons and third-party libraries have separate notices. See [CREDITS.md](CREDITS.md), [ui/art/CREDITS.md](ui/art/CREDITS.md) and the vendor license files. GTA artwork and vehicle imagery are © Rockstar Games / Take-Two Interactive. This fan project is not made, approved or endorsed by them. The V/sunset mark is original to this modification.
+
+Original Save Garage support buttons continue to support the original author. Fork-specific releases, issues and development live at [ll2Rawll/ViceCitySaves](https://github.com/ll2Rawll/ViceCitySaves).
+
+## Preserved upstream manual
+
+The following is retained as upstream reference, including contributor credits, source-specific instructions and gameplay-test qualifications. Its original download links, version numbers, signed-installer claims and support channels refer to **Save Garage**. For this fork, use the setup and release links above.
 
 <details>
 <summary>Original Save Garage manual (upstream reference)</summary>

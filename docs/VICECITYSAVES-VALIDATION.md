@@ -29,7 +29,7 @@ Original repository: https://github.com/NotHGM/save-garage
 
 Pinned commit: `1ce831edcaaba47e45a57733a44b97c83ffeb064` (engine 1.56.0).
 
-This fork retains the Git history, original source, licenses, credits and feature implementations. It modifies the shell, welcome flow, shared styling, desktop data-folder identity and upstream update eligibility. It has not been published to a new GitHub repository or packaged as a signed desktop installer.
+This fork retains the Git history, original source, licenses, credits and feature implementations. It modifies the shell, welcome flow, shared styling, desktop data-folder identity and upstream update eligibility. Its public repository is [ll2Rawll/ViceCitySaves](https://github.com/ll2Rawll/ViceCitySaves); v0.4.0 is distributed as a source release with checksums. It has not been packaged as a signed desktop installer. The release README and screenshots document the shipped interface and its validation limits.
 
 ## Current redesign checks
 
