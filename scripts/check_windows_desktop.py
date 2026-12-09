@@ -164,15 +164,17 @@ def check_desktop(exe, base, env, version):
 
             page.locator('[data-act="tab"][data-tab="money"]').first.click()
             money_input = page.locator(f'input[data-edit="money"][data-inv="{cash["inv"]}"][data-idx="{cash["idx"]}"]')
-            original = money_input.input_value()
-            money_input.fill(str(float(original) + 1))
+            # The engine keeps original values alongside applied edits. Pick a
+            # value different from both the original 500 and saved 501; adding
+            # one to the original would merely reproduce the already-saved edit.
+            money_input.fill('777')
             wait_js('window.ViceCityDesktop.hasUnsavedChanges()')
             user32.PostMessageW(hwnd, 0x0010, 0, 0)
             confirmation = Desktop(backend='win32').window(title='Unsaved changes', class_name='#32770', process=process.pid)
             confirmation.wait('visible', timeout=10)
             confirmation.child_window(control_id=2, class_name='Button').click()
             assert process.poll() is None
-            money_input.fill(original)
+            money_input.fill('501')
             wait_js('!window.ViceCityDesktop.hasUnsavedChanges()')
             checks.append('Native close warns about unsaved edits; Cancel keeps the editor open')
 
