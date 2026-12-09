@@ -152,8 +152,12 @@ def check_desktop(exe, base, env, version):
             # them under the form instead of exposing a Desktop-level window.
             dialog = Desktop(backend='win32').window(title='Save As', class_name='#32770', process=process.pid)
             dialog.wait('visible', timeout=20)
+            dialog.set_focus()
             dialog.child_window(control_id=1001, class_name='Edit').set_edit_text(str(exported))
-            dialog.child_window(control_id=1, class_name='Button').click()
+            # The Windows common dialog can ignore synthetic BM_CLICK while
+            # its filename control is updating. Use a real foreground click.
+            dialog.child_window(control_id=1, class_name='Button').click_input()
+            dialog.wait_not('visible', timeout=15)
             deadline = time.monotonic() + 15
             while not exported.exists() and time.monotonic() < deadline:
                 time.sleep(0.2)
@@ -172,7 +176,9 @@ def check_desktop(exe, base, env, version):
             user32.PostMessageW(hwnd, 0x0010, 0, 0)
             confirmation = Desktop(backend='win32').window(title='Unsaved changes', class_name='#32770', process=process.pid)
             confirmation.wait('visible', timeout=10)
-            confirmation.child_window(control_id=2, class_name='Button').click()
+            confirmation.set_focus()
+            confirmation.child_window(control_id=2, class_name='Button').click_input()
+            confirmation.wait_not('visible', timeout=10)
             assert process.poll() is None
             money_input.fill('501')
             wait_js('!window.ViceCityDesktop.hasUnsavedChanges()')
@@ -184,7 +190,8 @@ def check_desktop(exe, base, env, version):
             checks.append('Closing the native window ends its owned editor service')
     except Exception:
         ImageGrab.grab().save(root / 'build_out/release/windows-failure.png')
-        print('Desktop windows:', [(w.window_text(), w.process_id()) for w in Desktop(backend='win32').windows()])
+        print('Completed desktop checks:', checks)
+        print('Visible desktop windows:', [(w.window_text(), w.process_id()) for w in Desktop(backend='win32').windows(visible_only=True)])
         raise
     finally:
         try:
