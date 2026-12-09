@@ -66,6 +66,10 @@ def check_desktop(exe, base, env, version):
                         raise TimeoutError('Embedded WebView2 did not start.')
                     time.sleep(0.5)
             context = browser.contexts[0]
+            # Playwright's CDP attachment enables allowAndName downloads, which
+            # bypasses WebView2's DownloadStarting/Save As handler and silently
+            # writes UUID-named files. Restore normal app behavior before export.
+            browser.new_browser_cdp_session().send('Browser.setDownloadBehavior', {'behavior': 'default'})
             page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
             cdp = context.new_cdp_session(page)
 
