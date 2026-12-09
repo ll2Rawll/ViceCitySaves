@@ -24,6 +24,10 @@ See [the detailed design plan](docs/VICECITYSAVES-DESIGN.md) and [validation rep
 
 The fork is pinned to upstream commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. Upstream binary updates cannot install over this fork. Original configuration/protocol names remain for compatibility. Desktop data is stored separately as `ViceCitySaves`; source builds use this checkout's `data/`.
 
+## Next design direction
+
+[The Night Service plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) specifies a new tactile workbench, save sleeves, a change receipt and an optimized motion system. Its [interactive study](design/night-service/README.md) uses fictional data; it is separate from the current application.
+
 ## Cheat unlock research
 
 The inherited editor already includes Completion → Cheats. [The research report](docs/VICECITYSAVES-CHEAT-RESEARCH.md) explains the existing implementation, the 61 supported mappings versus the disputed Super Jump entry, early-story use and the verification performed.
