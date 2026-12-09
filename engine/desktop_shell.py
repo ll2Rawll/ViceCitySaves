@@ -105,7 +105,11 @@ def unsaved_changes(window):
     result = queue.Queue(maxsize=1)
     def evaluate():
         try:
-            result.put(window.evaluate_js('window.ViceCityDesktop?.hasUnsavedChanges() ?? false'))
+            # pywebview's high-level evaluate_js wraps expressions in eval(),
+            # which our editor CSP intentionally forbids. The pinned WebView2
+            # backend executes this fixed expression directly, without eval.
+            result.put(window.native.browser.evaluate_js(
+                'Boolean(window.ViceCityDesktop?.hasUnsavedChanges())', True))
         except Exception as error:
             result.put(error)
     threading.Thread(target=evaluate, daemon=True).start()

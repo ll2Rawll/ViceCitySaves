@@ -36,10 +36,14 @@ class DesktopShell(unittest.TestCase):
             self.assertFalse(shell.external_url(url))
 
     def test_close_query_preserves_failures_for_confirmation(self):
-        self.assertTrue(shell.unsaved_changes(Mock(evaluate_js=Mock(return_value=True))))
-        self.assertFalse(shell.unsaved_changes(Mock(evaluate_js=Mock(return_value=False))))
+        window = Mock()
+        window.native.browser.evaluate_js.return_value = True
+        self.assertTrue(shell.unsaved_changes(window))
+        window.native.browser.evaluate_js.return_value = False
+        self.assertFalse(shell.unsaved_changes(window))
+        window.native.browser.evaluate_js.side_effect = RuntimeError('renderer stopped')
         with self.assertRaisesRegex(RuntimeError, 'renderer stopped'):
-            shell.unsaved_changes(Mock(evaluate_js=Mock(side_effect=RuntimeError('renderer stopped'))))
+            shell.unsaved_changes(window)
 
     def test_each_backend_has_its_own_secret(self):
         first, second = shell.Backend('.'), shell.Backend('.')

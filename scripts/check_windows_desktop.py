@@ -67,13 +67,29 @@ def check_desktop(exe, base, env, version):
                     time.sleep(0.5)
             context = browser.contexts[0]
             page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
-            page.wait_for_function('Boolean(window.ViceCityDesktop)', timeout=45000)
+            cdp = context.new_cdp_session(page)
+
+            def evaluate(expression, *args):
+                if args:
+                    expression = '(' + expression + ')(' + json.dumps(args[0]) + ')'
+                result = cdp.send('Runtime.evaluate', {'expression': expression, 'returnByValue': True, 'awaitPromise': True})
+                assert 'exceptionDetails' not in result, result.get('exceptionDetails')
+                return result['result'].get('value')
+
+            def wait_js(expression, timeout=30):
+                deadline = time.monotonic() + timeout
+                while not evaluate(expression):
+                    if time.monotonic() > deadline:
+                        raise TimeoutError('Desktop page condition was not reached.')
+                    time.sleep(0.2)
+
+            wait_js('Boolean(window.ViceCityDesktop)', timeout=45)
             # Windows starts with the console chooser. Choose the ordinary local
             # file route; no console/account connection is made by this test.
             page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
             page.locator('[data-sgpm-choice="playstation"]').click()
             page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
-            state = page.evaluate("fetch('/api/state').then(r=>r.json())")
+            state = evaluate("fetch('/api/state').then(r=>r.json())")
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
             assert state['shell'] == 'windows/1.0'
             hwnd = user32.FindWindowW(None, 'ViceCitySaves')
@@ -84,7 +100,7 @@ def check_desktop(exe, base, env, version):
             assert not (browser_pids() - before_browsers), 'The app opened an external browser.'
             checks.append('Dedicated ViceCitySaves window renders the editor without launching a browser')
 
-            origin = page.evaluate('location.origin')
+            origin = evaluate('location.origin')
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             try:
                 opener.open(origin + '/api/state', timeout=5)
@@ -111,17 +127,17 @@ def check_desktop(exe, base, env, version):
             # Exercise the editor's real file input and platform detection.
             page.locator('.vc-open-save[data-act="open-local-pick"]').click()
             page.locator('input[data-local-open]').first.set_input_files(str(source))
-            page.wait_for_function("fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)", timeout=30000)
-            opened = page.evaluate("fetch('/api/state').then(r=>r.json())")
+            wait_js("fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)")
+            opened = evaluate("fetch('/api/state').then(r=>r.json())")
             cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
             change = {'inv': cash['inv'], 'idx': cash['idx'], 'kind': 'cash',
                       'value': cash['value'], 'newValue': 501}
             body = {'slot': opened['slots'][0]['file'], 'selectionId': opened['selectionId'], 'money': [change]}
-            page.evaluate("body => fetch('/api/patch', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json())", body)
-            page.wait_for_function("fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')", timeout=30000)
+            evaluate("body => fetch('/api/patch', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json())", body)
+            wait_js("fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')")
             exported = base / 'native-export-SARC0003'
             # Use the same blob-download path as the editor's Export button.
-            page.evaluate("""async selection => {
+            evaluate("""async selection => {
                 const response = await fetch('/api/local-file?selectionId=' + selection);
                 const url = URL.createObjectURL(await response.blob());
                 const link = document.createElement('a');
@@ -138,6 +154,20 @@ def check_desktop(exe, base, env, version):
             assert next(item for item in money.scan(exported.read_bytes())['items'] if item['kind'] == 'cash')['value'] == 501
             assert source.read_bytes() == sample
             checks.append('Embedded file import, save edit and native Save As export preserve the original file')
+
+            page.locator('[data-act="tab"][data-tab="money"]').first.click()
+            money_input = page.locator(f'input[data-edit="money"][data-inv="{cash["inv"]}"][data-idx="{cash["idx"]}"]')
+            original = money_input.input_value()
+            money_input.fill(str(int(original) + 1))
+            wait_js('window.ViceCityDesktop.hasUnsavedChanges()')
+            user32.PostMessageW(hwnd, 0x0010, 0, 0)
+            confirmation = Desktop(backend='uia').window(title='Unsaved changes', control_type='Window', process=process.pid)
+            confirmation.wait('visible', timeout=10)
+            confirmation.child_window(title='Cancel', control_type='Button').click()
+            assert process.poll() is None
+            money_input.fill(original)
+            wait_js('!window.ViceCityDesktop.hasUnsavedChanges()')
+            checks.append('Native close warns about unsaved edits; Cancel keeps the editor open')
 
             user32.PostMessageW(hwnd, 0x0010, 0, 0)  # normal title-bar close
             assert process.wait(timeout=20) == 0
