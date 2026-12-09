@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,8 +60,11 @@ def check(installer):
             def request(path, body=None, content_type='application/json'):
                 req = urllib.request.Request(url + path, data=body,
                                              headers={'Content-Type': content_type, 'Origin': url})
-                with opener.open(req, timeout=20) as response:
-                    return response.read()
+                try:
+                    with opener.open(req, timeout=20) as response:
+                        return response.read()
+                except urllib.error.HTTPError as error:
+                    raise AssertionError(f'{path}: HTTP {error.code}: {error.read().decode("utf-8", "replace")}') from error
 
             process = subprocess.Popen([str(exe), '--no-browser', '--port', str(port)], cwd=base, env=env)
             deadline = time.monotonic() + 60
@@ -83,12 +87,30 @@ def check(installer):
             assert process.poll() is None
             report['checks'].append('Second launch reuses the running ViceCitySaves service')
             sys.path.insert(0, str(ROOT / 'tests'))
-            from test_xboxsave import sample_jsav
-            sample = sample_jsav()
+            from test_platforms import money_jsav
+            import money
+            sample = money_jsav()
             opened = json.loads(request('/api/local-open?name=SARC0003', sample, 'application/octet-stream'))
             assert opened['localEdit'] and opened['slots'], opened
             assert request('/api/local-file?selectionId=' + opened['selectionId']) == sample
             report['checks'].append('Synthetic save import and byte-identical export through the installed app')
+            cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
+            change = {'inv': cash['inv'], 'idx': cash['idx'], 'kind': 'cash',
+                      'value': cash['value'], 'newValue': cash['value'] + 1}
+            body = {'slot': opened['slots'][0]['file'], 'selectionId': opened['selectionId'], 'money': [change]}
+            request('/api/patch', json.dumps(body).encode())
+            deadline = time.monotonic() + 30
+            while True:
+                state = json.loads(request('/api/state'))
+                if state['job']['status'] != 'running':
+                    break
+                if time.monotonic() > deadline:
+                    raise TimeoutError('Saving the synthetic edit did not finish.')
+                time.sleep(0.2)
+            assert state['job']['status'] == 'done', state['job']
+            edited = request('/api/local-file?selectionId=' + opened['selectionId'])
+            assert next(item for item in money.scan(edited)['items'] if item['kind'] == 'cash')['value'] == cash['value'] + 1
+            report['checks'].append('Synthetic cash edit is saved and verified in exported bytes')
             request('/api/quit', b'{}')
             assert process.wait(timeout=20) == 0
             process = None
@@ -106,6 +128,8 @@ def check(installer):
                 process.wait(timeout=20)
             if (base / 'install.log').exists():
                 (ROOT / 'build_out' / 'installer-test.log').write_bytes((base / 'install.log').read_bytes())
+            if (data / 'logs' / 'startup.log').exists():
+                (ROOT / 'build_out' / 'startup-test.log').write_bytes((data / 'logs' / 'startup.log').read_bytes())
     output = ROOT / 'build_out' / 'release' / 'windows-validation.json'
     output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
