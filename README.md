@@ -29,12 +29,12 @@ Run the publisher without `--push` to preview the source tree. It requires the s
 
 ## Release downloads
 
-The site deliberately links to the published `v0.4.0` source ZIP and release notes. It clearly requires Python 3.10+ and curl; no packaged executable is offered. When a new app release is published, update all version labels, download links, setup folder names and release-note links together. Do not relabel source archives as native installers.
+The primary download is the published `v0.5.0` Windows setup executable, which bundles Python and dependencies. Windows instructions use three setup steps; macOS and Linux retain source ZIP links and terminal commands. The copy-commands control only appears for source setup. When a new app release is published, update all version labels, download links, setup folder names and release-note links together. Do not relabel source archives as native installers.
 
 ## Credits & checks
 
 See [credits.html](credits.html) for image, type and project attribution. Fonts and images are self-hosted. Real application captures use empty or synthetic data; none contain private saves. The rest of the project’s `LICENSE`, `NOTICE` and `CREDITS.md` continue to apply.
 
-For changes, check navigation, tab keyboard controls, all three OS command panels, clipboard success/fallback, reserve totals from $0 to $50 million, motion pause, OS reduced motion, no-JavaScript downloads, image loading, and layout at 320–1920px. Test under the `/ViceCitySaves/` base path and verify the public release download before publishing.
+For changes, check navigation, tab keyboard controls, the Windows setup steps, macOS/Linux command panels, clipboard success/fallback, reserve totals from $0 to $50 million, motion pause, OS reduced motion, no-JavaScript downloads, image loading, and layout at 320–1920px. Test under the `/ViceCitySaves/` base path and verify the public release download before publishing.
 
 The browser check is `python scripts/check_download_site.py` from the repository root. It requires the development-only `playwright` package and Chromium. Pass `--axe /path/to/axe.min.js` to include WCAG 2.2 AA automated checks at desktop and phone sizes. These dependencies are not needed to run the website or app. Automated checks supplement visual review; they do not establish full accessibility conformance.
