@@ -1,3 +1,39 @@
+# ViceCitySaves
+
+An independent, redesigned GTA VI story-save editor, built directly from Save Garage 1.56.0.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+**ViceCitySaves is a modified version of Save Garage, not the official one. It is not made, checked or supported by NotHGM.**
+
+## Run locally
+
+Requires Python 3.10+ and curl. Run on the computer on the same home network as your PS5.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python engine/main.py --open
+```
+
+On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\python` instead. Default address: http://127.0.0.1:7283. The existing `--port`, `--host`, `--allow`, and `--no-browser` options are preserved. Local-file operations remain restricted to the host computer. A Cloud preview cannot discover a PS5 on your home network.
+
+## Design and capabilities
+
+See [the detailed design plan](docs/VICECITYSAVES-DESIGN.md) and [validation report](docs/VICECITYSAVES-VALIDATION.md). The original editor, save formats, transfer protocols, backups, recovery, languages and experimental-feature labels are retained. The new shell provides light/dark appearance, a responsive sidebar, a redesigned start screen and shared editor styling. This is an iOS-inspired visual direction, not an Apple product or a claim to reproduce an official iOS 27 specification.
+
+The fork is pinned to upstream commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. Upstream binary updates cannot install over this fork. Original configuration/protocol names remain for compatibility. Desktop data is stored separately as `ViceCitySaves`; source builds use this checkout's `data/`.
+
+## License and credits
+
+GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Keep [LICENSE](LICENSE), NOTICE, source availability and attribution when distributing. Artwork has separate credits and is not GPL; see [CREDITS.md](CREDITS.md) and [ui/art/CREDITS.md](ui/art/CREDITS.md). The new V/sunset mark is original to this modification.
+
+[Support the original Save Garage project](https://savegarage.dev/support). Original support links continue to support the original author. The original manual is preserved below, with its original credits and hardware-test qualifications. No claim is made that experimental edits have been tested on a physical console by this fork.
+
+
+<details>
+<summary>Original Save Garage manual (upstream reference)</summary>
+
 <h1 align="center">
   <img src="assets/banner.png" alt="Save Garage: edit your GTA VI story save on PS5. No jailbreak." width="100%">
 </h1>
@@ -1104,3 +1140,5 @@ A request, not a licence term: if you publish a version based on Save Garage, pl
 Save Garage is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Sony Interactive
 Entertainment. Grand Theft Auto and PlayStation are trademarks of their owners. Use it on your own single-player saves.
 Editing a save can break it, so keep your backups.
+
+</details>

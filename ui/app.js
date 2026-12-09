@@ -1283,7 +1283,7 @@
   // ------------------------------------------------------------ header and route
   function renderFoot() {
     const st = S.state || {};
-    const connection = xboxUI() ? 'Runs on your own computer. Xbox saves are transferred through your Microsoft account’s cloud storage.' : 'Runs on your own computer. Your PS5 talks to it over your home network.';
+    const connection = document.documentElement.dataset.preview === 'true' ? 'Read-only design preview. Run the source locally for console transfers and personal saves.' : xboxUI() ? 'Runs on your own computer. Xbox saves are transferred through your Microsoft account’s cloud storage.' : 'Runs on your own computer. Your PS5 talks to it over your home network.';
     const note = $('#connection-note');
     if (note && note.dataset.source !== connection) { note.textContent = connection; note.dataset.source = connection; }
     $('#version').textContent = st.version ? 'Version ' + st.version : '';
@@ -1295,6 +1295,8 @@
   // masthead's version pill; and the update prompt (openUpdate), which this opens by itself for a new version
   function renderUpdate() {
     const box = $('#update'), u = S.state?.update;
+    // ViceCitySaves has its own release identity; never advertise upstream auto-install.
+    if (document.documentElement.dataset.product === 'vicecitysaves') { box.hidden = true; $('#update-pill').hidden = true; return; }
     renderUpdatePill(u);
     if (!u) { box.hidden = true; return; }       // a Save Garage from before 1.30.0, or the savegarage.dev demo
     updFollow(u);
@@ -1631,6 +1633,9 @@
     const newView = view !== S.shownView;
     const had = main.contains(document.activeElement) && document.activeElement !== main ? focusKey(document.activeElement) : null;
     S.mainKey = key; S.shownView = view;
+    document.body.dataset.vcView = view;
+    const vcLabel = document.getElementById('vc-page-label');
+    if (vcLabel) vcLabel.textContent = ({connect:'Overview', signin:'Sign in', pair:'Pair console', download:'Download', edit:'Save editor', send:'Send back', help:'Help', credits:'Credits', usage:'Usage'})[view] || view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage})[view]();
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
@@ -1721,7 +1726,7 @@
   // GarlicSaves. Saves edited that way (/api/local-library), and decrypted files or folders from disk, open the same way. An
   // edited file goes back to a PS5 in a save of one of its downloads (/api/recover-slot). The server serves all of this to
   // this computer only, so the page offers it only here.
-  const onThisComputer = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const onThisComputer = () => document.documentElement.dataset.preview !== 'true' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const saveFilename = name => /^(SARC[0-9]{4}|memory\.dat)$/.test(name);
   // a decrypted file's save, numbered as the game numbers them: SARC0000 is Manual save 1
   const slotLabel = name => name === 'memory.dat' ? 'Autosave' : `Manual save ${Number(name.slice(4)) + 1}`;
@@ -2511,8 +2516,11 @@
   function viewPSConnect() {
     const list = S.consoles, found = !!list?.length;
     return `
-      <section class="title-card st3-head">${stepChip('connect', S.state)}<h1>Find your PS5</h1>
-        <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p></section>
+      <section class="vc-welcome"><div><p class="vc-eyebrow">WELCOME TO VICECITYSAVES</p><h1>A little freedom. <br>A whole new story.</h1><p>Your GTA VI saves, beautifully in your control.</p></div><span class="vc-edition" data-no-i18n>VC<span>01</span></span></section>
+      <section class="vc-hero" aria-label="Your story, your rules"><img src="art/texture-sunset-palms-1600.webp" alt="Palm trees silhouetted against a pink Vice City sunset"><div class="vc-hero-copy"><span class="vc-hero-tag">MADE FOR YOUR NEXT CHAPTER</span><h2>Your story.<br>Your rules.</h2><p>A new ride. A fresh start. A different kind of adventure.<br>Make Leonida your own.</p><a class="vc-hero-action" href="#vc-connect">Let’s get started ${ic('arrow-right')}</a></div><span class="vc-hero-caption">LEONIDA, USA <span>25°46′ N &nbsp; 80°11′ W</span></span></section>
+      <div class="vc-section-line"><h2>Start something good.</h2><span>Connect a console or bring your own save</span></div>
+      <div class="vc-start-grid">
+      <section class="vc-connect-card" id="vc-connect"><div class="vc-card-heading"><span class="vc-icon-tile">${ic('console')}</span><span class="vc-small-tag">PLAYSTATION 5</span></div>${stepChip('connect', S.state)}<h2>Connect your PS5</h2><p class="vc-card-desc">Your console. Your home network.<br>No jailbreak needed.</p>
       <div class="stack st3-body">
         ${returnFile ? returnNote() : ''}
         ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
@@ -2531,8 +2539,10 @@
             <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50">
             <button class="btn" type="submit">Use this address</button></form>
             <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}</div></details>
-        ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div>${localFold()}</div>`}
-      </div>
+        </div></section>
+      <section class="vc-import-card"><div class="vc-card-heading"><span class="vc-icon-tile">${ic('save')}</span><span class="vc-small-tag">LOCAL FILES</span></div><h2>Pick up where you left off</h2><p class="vc-card-desc">Open a save file or an earlier download.<br>Your next chapter is already here.</p><div class="vc-format-tags"><span>PS5</span><span>Xbox</span><span>VIctory</span><span>Whiplash</span></div>${onThisComputer() ? `<div class="vc-import-action">${localButton()}</div>` : '<p class="note">Open ViceCitySaves on the computer running the service to access local save files.</p>'}<p class="vc-preserve">${ic('restore')}Originals kept. Possibilities open.</p></section></div>
+      ${returnFile ? '' : localFold()}
+      <section class="vc-tool-preview" aria-labelledby="vc-tools-h"><div class="vc-section-line"><h2 id="vc-tools-h">Big possibilities. Small details.</h2><button class="link" type="button" data-vc-capabilities>Explore all features ${ic('arrow-right')}</button></div><div class="vc-feature-grid">${[['cash','Money & stats','A little more room to play.'],['car','Your dream garage','Every ride, made yours.'],['shirt','Wardrobe & gear','Find your signature look.'],['checklist','Completion','Leave no story unfinished.']].map(([i,t,d]) => `<div class="vc-feature"><span>${ic(i)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
       <details class="caps" data-keep="caps" ${S.keep.caps ? 'open' : ''}><summary><h2 id="caps-h">What you can change</h2>${ic('chevron-down')}</summary>
         <p class="note">Story mode only. Every edit is made on a copy, checked against the value it replaces, and can be put back.</p>
         <dl>${CAPS.map(([name, what, risk, icon]) => `<div><dt><span class="porthole" aria-hidden="true">${ic(icon)}</span>${name}</dt><dd>${what}</dd><dd class="r">${riskTag(risk)}</dd></div>`).join('')}</dl>
@@ -16841,7 +16851,7 @@
     // the colon after each name comes from the stylesheet (.people .what::before), in the reader's own punctuation
     const people = PEOPLE.map(([name, where, what]) => `<li><b data-no-i18n>${esc(name)}</b>${where ? ` <span>${where}</span>` : ''}<span class="what">${what}</span></li>`).join('');
     return `
-      <section class="title-card"><h1>Credits</h1>
+      <section class="title-card"><h1>Credits</h1><p data-no-i18n>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage">https://github.com/NotHGM/save-garage</a>)</p><p data-no-i18n>ViceCitySaves is a modified version of Save Garage, not the official one. Not made, checked or supported by NotHGM.</p>
         <p>Save Garage builds on the work of the projects and people below.</p>
         <p class="note">Come say hello in the Save Garage community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p></section>
       <div class="credits">

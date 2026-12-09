@@ -302,6 +302,9 @@ def detect(root, version, desktop, platform=None, executable=None, frozen=None, 
     exe = Path(executable or EXECUTABLE)
     root = Path(root).resolve()
     out = Layout(root, desktop=desktop)
+    if (root / 'VICECITYSAVES.json').is_file():
+        out.why = 'checkout'  # Independent fork: upstream updates must never replace it.
+        return out
     if in_git(root):
         out.why = 'checkout'
         return out
