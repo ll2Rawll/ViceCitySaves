@@ -4,7 +4,7 @@
 
 ViceCitySaves is an independent GTA VI story-save editor with a dark, responsive interface, a BuckMe reserve planner, a military garage and experimental cross-car customization. It runs on your own computer and opens in your browser.
 
-[Download v0.4.0](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.4.0) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
+[Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download v0.4.0](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.4.0) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
@@ -38,6 +38,8 @@ Automated tests and real browser import/save/export checks have passed with synt
 - [Preserved upstream manual](#preserved-upstream-manual)
 
 ## Install and run
+
+The [ViceCitySaves download website](https://ll2rawll.github.io/ViceCitySaves/) includes an interactive feature tour, a BuckMe preview and platform-specific setup commands. It links to this repository's published source release; it does not upload or edit saves. The site's [source and deployment guide](website/README.md) and [browser validation report](docs/VICECITYSAVES-WEBSITE-VALIDATION.md) are included here.
 
 ### Requirements
 
