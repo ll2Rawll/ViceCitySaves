@@ -40,6 +40,7 @@
       const sourceSetup = tab.id !== 'os-tab-windows';
       document.getElementById('copy-commands').hidden = !sourceSetup;
       document.querySelector('.install-instruction').hidden = !sourceSetup;
+      document.querySelector('.launch-note').textContent = sourceSetup ? 'Opens at 127.0.0.1:7283' : 'Opens as a desktop app';
     }
   };
   document.querySelectorAll('[data-tabs]').forEach(group => {
