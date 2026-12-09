@@ -10145,8 +10145,9 @@
     const head = `<div class="section-head"><h2>Garage</h2>${testedBadge('garage')}
         <p>Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></div>`;
     if (G.problem) return head + `<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div>`;
-    const plan = gaPlan(s.file), sub = ['mine', 'studio', 'merge', 'add', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
+    const plan = gaPlan(s.file), sub = ['mine', 'studio', 'merge', 'add', 'military', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
     const body = sub === 'add' ? gaAddCar(s, plan)
+      : sub === 'military' ? vcMilitary(s, plan)
       : sub === 'share' ? vshTab(s, plan)
       : sub === 'police' ? gaPolice(s, plan)
       : sub === 'studio' ? geEditor(s, plan)
@@ -10187,6 +10188,7 @@
       ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
       ['merge', 'Merge Cars', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
+      ['military', 'Military', 'car', nf.format(X.models.filter(m => m.class === 'Military').length), Object.values(g.add).filter(a => X.byId.get(a.model)?.class === 'Military').length],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
       ['special', 'Edition & Special', 'trophy', nf.format(edSpecCount), specPicks],
       ['props', 'Garages and properties', 'grid', `${nf.format(ownedProps)}/${nf.format(normProps.length)}`, propStaged],
@@ -10399,9 +10401,11 @@
     studio: ['Try new parts and a livery on a car in 3D.', ['Pick a car', 'Pick a part for each place on the car', GA3_SAVE]],
     merge: ['My Mods: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
+    military: ['Military vehicles with complete saved builds. Delivery and weapon behavior vary by model.', ['Enable Experimental', 'Pick a vehicle and free spot', 'Check its phone listing', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],
     props: ['Give your save garages and properties, so you have more spots.', ['Turn on a garage or property', GA3_SAVE]],
+    share: ['Move a shared vehicle build into a garage spot.', ['Read the shared build', 'Check its destination', GA3_SAVE]],
   };
   // the changes waiting on a spot: a car picked for it, a parked car removed, replaced or changed
   function ga3SpotWaiting(file, o) {
@@ -11177,10 +11181,8 @@
   // 1.56.0 (ScooterBrothers reports: "LAZER not found", "I don't have a Banshee as an option"): say where to look in the
   // app, with an example, and to call it from open ground
   const GA_CALL_NOTE = 'In ScooterBrothers, look for the road car’s name (for example Banshee), not the aircraft’s. Call it outside in a wide open area, away from buildings. Don’t open the garage door where it’s parked: it can explode.';
-  // the owner's PS5 (7 Dec 2026): a called P-996 LAZER arrived and flew, but its tracker kept it below about 30,000 feet
-  // and its weapons didn't fire. Remove tracker under Your garages takes the tracker word out (garage.py
-  // CALLED_TRACKER_WORDS), which no PS5 has shown yet
-  const GA_CALL_TESTED = 'Tested on a PS5: a P-996 LAZER called this way arrived and flew. Called aircraft carry a tracker that stops them going above about 30,000 feet; Remove tracker under Your garages takes it out (not tested on a PS5 yet). Its weapons don’t work yet.';
+  // Keep the PS5 observation distinct from later Xbox reports. A tracker causing the height limit is a hypothesis.
+  const GA_CALL_TESTED = 'In an upstream PS5 test, a called P-996 LAZER arrived and flew, but its weapons did not fire and it stayed below about 30,000 feet. Remove tracker removes the tracker part; whether that fixes the height limit is unverified. Xbox players later reported working weapons, with limits on selecting them while airborne.';
   // an aircraft standout (garage.py STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS, 1.55.0; experimental, not tested on a
   // PS5): always called, so its pick has the road car's slot only (no switch, no armed build: it brings its own parts)
   const GA_CALL_STANDOUT = 'Experimental, not tested on a PS5. It is called the same way as the P-996 LAZER that was tested, with the standout’s own parts and without a tracker.';
@@ -11205,6 +11207,26 @@
         <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
     }).join('')}</ul>${gaAddNote(picks.some(([, a]) => a.police))}`;
   }
+  function vcMilitary(s, plan) {
+    const G = S.garage[s.file], X = gaIndex(G), g = gaDraft(s.file), exp = gaExpOn(s.file);
+    const models = X.models.filter(m => m.class === 'Military').sort((a,b) => (a.label || a.name).localeCompare(b.label || b.name));
+    const picks = Object.entries(g.add).filter(([,a]) => X.byId.get(a.model)?.class === 'Military');
+    const can = exp && gaCanAdd(s.file, plan);
+    return `<div class="group vc-military"><div class="section-head"><span class="vc-reserve-kicker">VICECITYSAVES / MOTOR POOL</span><h3>Heavy machinery.<br>Your garage.</h3>
+      <p>All ${models.length} military models in this version’s catalogue. Each keeps its own vehicle record and parts. Most use a road-car listing in ScooterBrothers for delivery.</p></div>
+      <div class="vc-military-guide"><p><strong>Collect outside, in open space.</strong> An aircraft or oversized vehicle can collide with the garage interior. For a road-car listing, look for that car’s name in ScooterBrothers.</p><p>Weapons are separate from ownership. The Armed option is offered only for models with a known armed build. Xbox players reported the Buzzard, Valkyrie and LAZER firing, with weapon switching restricted while airborne. Delivery crashes have also been reported.</p></div>
+      ${!exp ? `<div class="row"><p class="note">Enable Experimental above to select a military vehicle.</p>${ga3ExpBtn()}</div>` : gaBlockNote(s.file, plan)}
+      ${gaPickList(s, plan, picks, 'vc-military')}
+      <ul class="vc-military-grid">${models.map(m => {
+        const picked = picks.some(([,a]) => a.model === m.model), supported = !m.noRecord && (m.callable || m.special);
+        return `<li class="vc-military-card">${gaPic(m)}<div><h4 data-no-i18n>${esc(m.label || m.name)}</h4>
+          <p>${m.special ? 'Native special-vehicle build. Optional road-car listing.' : 'Delivered through a road-car listing.'}</p>
+          <span class="ga-flag">${m.armed ? 'Armed build available' : 'No separate Armed preset'}</span>
+          ${m.owned ? '<span class="ga-flag">Already in this save</span>' : ''}
+          <button class="btn small" data-act="ga-add" data-id="${esc(m.model)}" ${can && supported && !picked ? '' : 'disabled'}>${picked ? 'Selected' : supported ? 'Add to a free spot' : 'No supported build'}</button></div></li>`;
+      }).join('')}</ul><p class="note">Save-format support is not a guarantee for every console or game build. The Ridgway has a complete build but no recorded PS5 confirmation. Keep the original save for your first in-game test.</p></div>`;
+  }
+
   // Add a car: the cars picked so far with their spot and record, then the models by class with a search
   function gaAddCar(s, plan) {
     const G = S.garage[s.file], X = gaIndex(G), g = gaDraft(s.file), W = S.ga;
@@ -12423,6 +12445,7 @@
           <div class="mm-pane" data-mm-pane="${esc(MMT.tab)}" role="tabpanel">${(({
             quick: () => pmPanel(s, car, src, 'quick'),
             donor: () => pmPanel(s, car, src, 'donor'),
+            wheels: () => pmPanel(s, car, src, 'wheels'),
             car: () => `<p class="ge-fine">One part per slot, from the game’s own parts for this model.</p>
               ${car.kind === 'add' && canWrite ? gaSirenCtl(s.file, null, car.key, car.a) : ''}
               ${livery.length ? `<section class="ge-sec"><h4 class="ge-sec-h">${ic('sparkles')}Livery</h4><div class="ge-slots">${livery.map(sl => slotRow(sl)).join('')}</div></section>` : ''}
@@ -13071,14 +13094,17 @@
     const isLiv = m => G[m.from]?.slotNames?.[m.slot] === 'livery';
     const ent = Object.entries(set);
     const merges = ent.filter(([k, m]) => m.from && !m.clean && !m.test && !m.perf && !isLiv(m) && !used.has(k)).length;
+    const wheelCount = ent.filter(([,m]) => /^(?:rims?|tyres?|tires?)(?:_|$)/i.test(G[m.from]?.slotNames?.[m.slot] || '')).length;
     const livs = ent.filter(([, m]) => isLiv(m)).length, more = ent.filter(([, m]) => m.test || m.clean).length;
-    const tabs = [['quick', '🎲', 'Quick looks', presets], ['donor', '🚗', 'Other cars', merges], ['car', '🔧', 'Own parts', nPicked],
+    const tabs = [['quick', '🎲', 'Quick looks', presets], ['donor', '🚗', 'Other cars', merges], ['wheels', '◉', 'Wheels & tyres', wheelCount], ['car', '🔧', 'Own parts', nPicked],
       ['liv', '🎨', 'Liveries', livs], ['paint', '🖌', 'Paint, plate', 0], ['more', '🧪', 'More', more]];
     return `<div class="mm-tabs" role="tablist" aria-label="My Mods workbench">${tabs.map(([k, i, l, n]) => `<button type="button" role="tab" class="mm-tab${MMT.tab === k ? ' is-on' : ''}" aria-selected="${MMT.tab === k}" data-act="pm-tab" data-tab="${k}"><span aria-hidden="true">${i}</span><span>${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`;
   }
   function pmPanel(s, car, src, mode) {
-    const G = pmGarage(), ids = Object.keys(G);
-    if (!src.gv || !ids.length || !G3D_MOD_SYNC) return `<p class="note mm-empty">${ic('eye')} Load the 3D view (left) to use My Mods on this car.</p>`;
+    const G = pmGarage(), wheels = mode === 'wheels';
+    const wheelIntro = wheels ? `<div class="vc-wheel-guide"><h5>Borrow the wheel parts.</h5><p>Choose a donor, then its rims and tyres separately. To try monster-truck parts, browse the ’20 Marshall when its wheel geometry is available.</p><p>Experimental: the preview positions and lifts the car for display. It does not write suspension height, tyre grip, collision clearance or a handling conversion. Check the result in-game.</p></div>` : '';
+    if (!src.gv || !Object.keys(G).length || !G3D_MOD_SYNC) return wheelIntro + `<p class="note mm-empty">${ic('eye')} ${wheels ? 'Load the 3D view to read the donor-part catalogue. If the asset service is unavailable, no wheel parts can be selected here. The regular Mod shop’s Rims and Wheel size lists remain available.' : 'Load the 3D view (left) to use My Mods on this car.'}</p>`;
+    const ids = Object.keys(G).filter(h => !wheels || G3D_MOD_SYNC.wheelDonorSlots(G[h]).length);
     const set = pmStore(s.file, car), donor = PM.donor[car.id] && G[PM.donor[car.id]] ? PM.donor[car.id] : null, d = donor && G[donor];
     const nm = h => G[h]?.name || h;
     if (mode === 'quick') return pmPresets(s, car);
@@ -13100,7 +13126,7 @@
           <button type="button" class="btn small" data-act="pm-leftovers">${ic('trash')}Remove leftovers: ALL cars</button></section>
         <p class="ge-fine">${esc(PM_MINE)} A part takes the place of this car’s own part in the same slot. In 3D a part from another car is moved onto this car’s body; in the game the car places it itself.</p>`;
     }
-    const rows = d ? G3D_MOD_SYNC.donorSlots(d).map(x => {
+    const rows = d ? (wheels ? G3D_MOD_SYNC.wheelDonorSlots(d) : G3D_MOD_SYNC.donorSlots(d)).map(x => {
       const cur = set[x.slot]?.from === donor ? set[x.slot].part : '';
       const stock = p => Object.values(d.configs).some(c => c.slots[x.slot] === p);
       return `<div class="ge-slot${cur ? ' is-changed' : ''}"><label for="pm-${x.slot}">${ic(/rims|tyres/.test(x.name) ? 'gauge' : /livery/.test(x.name) ? 'sparkles' : 'wrench')}<span>${esc(x.name)}</span></label>
@@ -13108,10 +13134,11 @@
         ${pmTiles(donor, x.slot, x.parts, cur, 'pm-pick')}
         ${cur ? '<span class="ga-flag new">On this car</span>' : ''}</div>`;
     }).join('') : '';
-    const kits = d ? G3D_MOD_SYNC.donorKits(d).filter(k => k.pieces.length).map(k => { const on = !!set[`kit:${donor}:${k.cfg}`]; return `<div class="pm-kit-row"><button type="button" class="pm-tile${on ? ' is-on' : ''}" data-act="pm-kit" data-cfg="${k.cfg}" aria-pressed="${on}" title="${esc(`Lights, siren and extras ${k.cfg}`)}"><img data-pm-thumb="${donor}:${k.cfg}:kit" alt="" width="72" height="72"></button>
+    const kits = d && !wheels ? G3D_MOD_SYNC.donorKits(d).filter(k => k.pieces.length).map(k => { const on = !!set[`kit:${donor}:${k.cfg}`]; return `<div class="pm-kit-row"><button type="button" class="pm-tile${on ? ' is-on' : ''}" data-act="pm-kit" data-cfg="${k.cfg}" aria-pressed="${on}" title="${esc(`Lights, siren and extras ${k.cfg}`)}"><img data-pm-thumb="${donor}:${k.cfg}:kit" alt="" width="72" height="72"></button>
       <label class="toggle small"><input type="checkbox" data-pm-kit="${k.cfg}" ${on ? 'checked' : ''}> ${esc(`Lights, siren and extras: tow rig, light bar, beacons (game configuration ${k.cfg}, ${k.pieces.length} pieces)`)}</label></div>`; }).join('') : '';
-    return `<section class="ge-sec pm">${pmCarGrid(s, car, donor, ids.sort((a, b) => nm(a).localeCompare(nm(b))), nm)}
-      ${kits ? `<div class="pm-kits">${kits}</div>` : ''}${rows ? `<div class="ge-slots">${rows}</div>` : d ? '<p class="note">This car has no parts with a 3D model to take.</p>' : ''}</section>`;
+    const marshall = wheels ? `<button type="button" class="btn small" data-act="pm-donor" data-m="49863e9c" ${ids.includes('49863e9c') ? '' : 'disabled'}>Browse Marshall wheel parts</button>${ids.includes('49863e9c') ? '' : '<p class="note">The loaded catalogue has no transferable Marshall wheel geometry.</p>'}` : '';
+    return `<section class="ge-sec pm">${wheelIntro}${marshall}${pmCarGrid(s, car, donor, ids.sort((a, b) => nm(a).localeCompare(nm(b))), nm)}
+      ${kits ? `<div class="pm-kits">${kits}</div>` : ''}${rows ? `<div class="ge-slots">${rows}</div>` : d ? '<p class="note">This donor has no matching parts with a 3D model to take.</p>' : ''}</section>`;
   }
   // MY MODS: FAST. Only the 3D editor is drawn again (not the whole page), then the summary and the counts
   function pmAfter(s, car) {
@@ -13211,8 +13238,8 @@
     }
     if (b.dataset.act === 'pm-preset') { pmPreset(s, car, b.dataset.id); return; }
     if (b.dataset.act === 'pm-rand' || b.dataset.act === 'pm-randmore') { mmRandom(s, car, b.dataset.act === 'pm-rand'); return; }
-    if (b.dataset.act === 'pm-pickcar') { PM.pick[car.id] = !PM.pick[car.id]; MMT.tab = 'donor'; MMT.y.donor = 0; geRefresh(); return; }
-    if (b.dataset.act === 'pm-donor') { PM.donor[car.id] = b.dataset.m; PM.pick[car.id] = false; MMT.tab = 'donor'; MMT.y.donor = 0; geRefresh(); return; }
+    if (b.dataset.act === 'pm-pickcar') { PM.pick[car.id] = !PM.pick[car.id]; MMT.tab = MMT.tab === 'wheels' ? 'wheels' : 'donor'; MMT.y[MMT.tab] = 0; geRefresh(); return; }
+    if (b.dataset.act === 'pm-donor') { PM.donor[car.id] = b.dataset.m; PM.pick[car.id] = false; MMT.tab = MMT.tab === 'wheels' ? 'wheels' : 'donor'; MMT.y[MMT.tab] = 0; geRefresh(); return; }
     if (b.dataset.act === 'pm-goto') { pmGoto(b); return; }
     // a tile: the row's own select (or the kit's box) set and changed, as if picked there; the same tile again takes it off
     if (['pm-pick', 'pm-own', 'pm-kit'].includes(b.dataset.act)) {
@@ -17314,7 +17341,9 @@
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],
     ['Mod shop', [W_EDIT, W_GA], 'mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning', {tab: 'garage', ga: 'studio'}],
+    ['Merge Cars · Wheels & tyres', [W_EDIT, W_GA], 'donor custom parts monster truck marshall tyres tires wheels rim transplant', {tab: 'garage', ga: 'merge', find: 'Wheels & tyres'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
+    ['Military vehicles', [W_EDIT, W_GA], 'military army tank rhino apc buzzard cargobob lazer patriot ridgway valkyrie armed scooterbrothers', {tab: 'garage', ga: 'military'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
@@ -19402,7 +19431,7 @@
       const g = gaDraft(s.file), list = () => { const m = $('#ga-models'); if (m) m.innerHTML = gaModelList(s, gaPlan(s.file), gaCanAdd(s.file, gaPlan(s.file))); };
       if (a === 'ga-sub') {
         const sub = b.dataset.sub;
-        if (['mine', 'studio', 'merge', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
+        if (['mine', 'studio', 'merge', 'add', 'military', 'police', 'special', 'props', 'share'].includes(sub)) { S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
       if (a.startsWith('ga-pol-')) { gpAct(b); return; }

@@ -3,7 +3,7 @@
 Valkyrie, Armed Buzzard) and a called P-996 LAZER's weapons work on an Xbox, the weapon swap picked on the weapon
 wheel but only holding while on the ground. This pins the reworded in-app notes (ui/app.js GA_ARMED_NOTE and
 GA_CALL_PS5_ONLY) and their translations, and checks the honest on-the-ground caveat is kept and the old
-crash-only / PS5-only phrasing is gone. The PS5 note (GA_CALL_TESTED) is left as it was."""
+crash-only / PS5-only phrasing is gone. The PS5 observation remains qualified as a separate test."""
 import json
 import re
 from pathlib import Path
@@ -36,10 +36,11 @@ class App(unittest.TestCase):
         self.assertIn('only briefly while on the ground', CALL_NOTE)
         self.assertIn('P-996 LAZER', CALL_NOTE)
         self.assertNotIn('—', CALL_NOTE)
-        # the old wording is gone, and the PS5 note is untouched
+        # the old wording is gone, and the PS5 result remains distinct from Xbox reports
         self.assertNotIn('Tested on a PS5 only.', self.app)
-        self.assertIn('Tested on a PS5: a P-996 LAZER called this way arrived and flew.', self.app)
-        self.assertIn('Its weapons don’t work yet.', self.app)       # the PS5 result stays as it was
+        self.assertIn('In an upstream PS5 test, a called P-996 LAZER arrived and flew', self.app)
+        self.assertIn('its weapons did not fire', self.app)          # preserve the PS5 observation
+        self.assertIn('whether that fixes the height limit is unverified', self.app)
 
     def test_translated(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))

@@ -276,6 +276,26 @@ export function donorSlots(d) {
   return Object.entries(by).map(([slot, parts]) => ({slot, name: slotLabel(d, slot), parts}))
     .sort((a, b) => order(a.slot) - order(b.slot) || a.name.localeCompare(b.name));
 }
+// ViceCitySaves: wheel parts can appear only in a factory configuration, rather than the mod-shop list.
+// Offer only named rim/tyre slots with actual geometry. A fitment number is not a transplantable wheel mesh.
+const wheelDonorCache = new WeakMap(); // readGarage models are immutable; reuse results while the user picks parts
+export function wheelDonorSlots(d) {
+  if (!d || typeof d !== 'object') return [];
+  if (wheelDonorCache.has(d)) return wheelDonorCache.get(d);
+  const wheel = s => /^(?:rims?|tyres?|tires?)(?:_|$)/i.test(d?.slotNames?.[s] || '');
+  const by = new Map();
+  const add = (slot, part) => {
+    if (!wheel(slot) || !/^[0-9a-f]{8}$/.test(part || '') || NEVER.has(part) || !hasModel(d, part)) return;
+    if (!by.has(slot)) by.set(slot, new Set());
+    by.get(slot).add(part);
+  };
+  for (const [part, m] of Object.entries(d?.mods || {})) add(m.slot, part);
+  for (const c of Object.values(d?.configs || {})) for (const [slot, part] of Object.entries(c.slots || {})) add(slot, part);
+  const rows = [...by].map(([slot, parts]) => ({slot, name: slotLabel(d, slot), parts: [...parts].sort()}))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  wheelDonorCache.set(d, rows);
+  return rows;
+}
 // the donor's police and emergency kits: per emergency configuration its own pieces (light bar, lamps, push bar)
 // and its part words no civilian configuration of the model has (what goes into the save)
 export function donorKits(d) {

@@ -1,5 +1,24 @@
 # ViceCitySaves validation — 9 December 2026
 
+## 0.4.0 Military and wheel donors
+
+Added **Garage → Military** for the eight catalogued military builds and **Merge Cars → Wheels & tyres**, with a Marshall shortcut and a cached wheel-part catalogue. The existing engine writers and restrictions remain intact. See [the vehicle research report](VICECITYSAVES-VEHICLE-RESEARCH.md) for primary sources, exact Marshall part metadata and instructions.
+
+- Focused regression suite: **96 passed, 23 skipped** across the new vehicle tests, aircraft calls, armed builds, Xbox report wording, call-platform notes, Merge Cars, checked part swaps, forced mods, fork protection and BuckMe reserve tests. Skips require unavailable real saves, game files or hardware-dependent fixtures.
+- Actual browser import/save/reload/export: **passed**, using a synthetic garage save and the real hosted 3D manifest. The exported file contains an armed APC with a road-car delivery listing and a Banshee whose original rim/tyre words were replaced by Marshall `08eee0a0` / `d651eac4`. The imported source file is unchanged. Both new panels fit 1440, 1024, 768, 600, 390 and 320 px. Save was exercised at phone width with reduced motion. No uncaught JavaScript errors.
+- The real 3D viewer rendered the transplanted wheels. A separate page with the asset catalogue disabled verified the unavailable-data explanation. Screenshots are `screenshots/military-garage-{1440,390}.png` and `screenshots/wheel-workbench-{1440,390}.png` (ignored, not bundled into source).
+- Visual review corrected selected-vehicle warnings widening the phone layout and the inherited 3D editor's minimum width. Camera buttons wrap at narrow widths. Component screenshots temporarily hide floating app chrome and disable sticky positioning in the captured workbench.
+- JavaScript syntax, Python compilation and whitespace checks passed. Source metadata is version 0.4.0. The new explanatory text is English; existing translations remain available.
+
+The test validates the saved part records and editor preview, **not console gameplay, suspension height, wheel clearance, handling, or delivery on every game build**. The synthetic fixture has garage/compendium sections and a minimal valid money section; its deliberately absent character progression is not evidence of complete real-save coverage. The newer expcodes HQ fitment/handling studio was researched but not imported.
+
+Reproduce with an empty local service on port 3001 and Chromium installed:
+
+```sh
+.venv/bin/python tools/check_vicecity_vehicles.py
+.venv/bin/pytest -q tests/test_vicecity_vehicles.py tests/test_garage_aircraft_call.py tests/test_garage_armed.py tests/test_garage_armedxbox_195.py tests/test_garage_call_ps5only.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py tests/test_vicecity_fork.py tests/test_vicecity_reserve.py
+```
+
 ## 0.3.0 BuckMe reserve
 
 The new Money control sets a combined checking/pending total up to $50m, with at most $2m in checking and exact $1m pending payments. See [the research report](VICECITYSAVES-BUCKME-RESEARCH.md) for sources, validation and limits. The actual import/save/export check is `tools/check_vicecity_reserve.py`; its exported synthetic save reads back as $2m checking + 48 payments of $1m. The focused regression suite passed **106 tests**. The real reserve workflow and the existing six-width home/interface checks passed with no JavaScript exceptions. Syntax and whitespace checks passed. This is not a physical-console test. Earlier design validation below remains historical.

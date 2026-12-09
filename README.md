@@ -38,6 +38,10 @@ In **Money → BuckMe / Reserve**, choose a total up to **$50 million**, select 
 
 The game handles clearing when there is room for a payment. The native $2 million account tier is required. Upstream reports PS5 pending payouts, while this fork's $50 million preset is validated through synthetic saves and an actual browser import/save/export, not console gameplay. [Read the research, sources and verification limits](docs/VICECITYSAVES-BUCKME-RESEARCH.md).
 
+## Military vehicles and custom parts
+
+**Garage → Military** groups all eight catalogued military builds, with the existing delivery-slot and Armed controls. **Garage → Merge Cars → Wheels & tyres** offers donor rims and tyres from the loaded 3D catalogue, including a Marshall shortcut when its geometry is available. Wheel preview placement does not prove in-game suspension or handling. [Read the vehicle research, instructions and verification limits](docs/VICECITYSAVES-VEHICLE-RESEARCH.md).
+
 ## License and credits
 
 GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Keep [LICENSE](LICENSE), NOTICE, source availability and attribution when distributing. Artwork has separate credits and is not GPL; see [CREDITS.md](CREDITS.md) and [ui/art/CREDITS.md](ui/art/CREDITS.md). The new V/sunset mark is original to this modification.
