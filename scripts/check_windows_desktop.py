@@ -148,10 +148,12 @@ def check_desktop(exe, base, env, version):
                 const link = document.createElement('a');
                 link.href = url; link.download = 'SARC0003'; document.body.append(link); link.click(); link.remove();
             }""", opened['selectionId'])
-            dialog = Desktop(backend='uia').window(title='Save As', control_type='Window', process=process.pid)
+            # Common Win32 dialogs are owned by the form. UI Automation nests
+            # them under the form instead of exposing a Desktop-level window.
+            dialog = Desktop(backend='win32').window(title='Save As', class_name='#32770', process=process.pid)
             dialog.wait('visible', timeout=20)
-            dialog.child_window(auto_id='1001', control_type='Edit').set_edit_text(str(exported))
-            dialog.child_window(title='Save', control_type='Button', auto_id='1').click()
+            dialog.child_window(control_id=1001, class_name='Edit').set_edit_text(str(exported))
+            dialog.child_window(control_id=1, class_name='Button').click()
             deadline = time.monotonic() + 15
             while not exported.exists() and time.monotonic() < deadline:
                 time.sleep(0.2)
@@ -166,9 +168,9 @@ def check_desktop(exe, base, env, version):
             money_input.fill(str(float(original) + 1))
             wait_js('window.ViceCityDesktop.hasUnsavedChanges()')
             user32.PostMessageW(hwnd, 0x0010, 0, 0)
-            confirmation = Desktop(backend='uia').window(title='Unsaved changes', control_type='Window', process=process.pid)
+            confirmation = Desktop(backend='win32').window(title='Unsaved changes', class_name='#32770', process=process.pid)
             confirmation.wait('visible', timeout=10)
-            confirmation.child_window(title='Cancel', control_type='Button').click()
+            confirmation.child_window(control_id=2, class_name='Button').click()
             assert process.poll() is None
             money_input.fill(original)
             wait_js('!window.ViceCityDesktop.hasUnsavedChanges()')
@@ -180,7 +182,7 @@ def check_desktop(exe, base, env, version):
             checks.append('Closing the native window ends its owned editor service')
     except Exception:
         ImageGrab.grab().save(root / 'build_out/release/windows-failure.png')
-        print('Desktop windows:', [(w.window_text(), w.process_id()) for w in Desktop(backend='uia').windows()])
+        print('Desktop windows:', [(w.window_text(), w.process_id()) for w in Desktop(backend='win32').windows()])
         raise
     finally:
         try:
