@@ -1,0 +1,40 @@
+# ViceCitySaves download website
+
+A static, dependency-free GitHub Pages site. Source files live in `website/` on `main`; the deployable copy lives at the root of `gh-pages`. The target URL is https://ll2rawll.github.io/ViceCitySaves/.
+
+The design uses an oversized condensed type system, two angled character-art panels, a dark print texture, a horizontal ticker, a tabbed tour of actual screenshots, an interactive BuckMe receipt, platform-specific install commands and native disclosure FAQs. Motion is transform-based, pointer work runs only on pointer events, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
+
+## Run locally
+
+From the project root:
+
+```sh
+python3 -m http.server 3001 --directory website
+```
+
+Open http://127.0.0.1:3001. The page works without a build step. Commands are copied using the browser clipboard API, with a selectable-text fallback. Download and documentation links work with JavaScript disabled.
+
+## Publish updates
+
+Commit changes on `main`, then publish the website subtree (Git required):
+
+```sh
+git push origin HEAD:main
+git subtree push --prefix=website origin gh-pages
+```
+
+In GitHub **Settings → Pages**, choose **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**. `.nojekyll` keeps this a static site. An account with permission to administer Pages must enable that setting once. Subsequent branch pushes rebuild the site.
+
+Never use a force push over someone else's Pages changes. Bring any remote-only changes back into `website/` before deploying again.
+
+## Release downloads
+
+The site deliberately links to the published `v0.4.0` source ZIP and release notes. It clearly requires Python 3.10+ and curl; no packaged executable is offered. When a new app release is published, update all version labels, download links, setup folder names and release-note links together. Do not relabel source archives as native installers.
+
+## Credits & checks
+
+See [credits.html](credits.html) for image, type and project attribution. Fonts and images are self-hosted. Real application captures use empty or synthetic data; none contain private saves. The rest of the project’s `LICENSE`, `NOTICE` and `CREDITS.md` continue to apply.
+
+For changes, check navigation, tab keyboard controls, all three OS command panels, clipboard success/fallback, reserve totals from $0 to $50 million, motion pause, OS reduced motion, no-JavaScript downloads, image loading, and layout at 320–1920px. Test under the `/ViceCitySaves/` base path and verify the public release download before publishing.
+
+The browser check is `python scripts/check_download_site.py` from the repository root. It requires the development-only `playwright` package and Chromium. Pass `--axe /path/to/axe.min.js` to include WCAG 2.2 AA automated checks at desktop and phone sizes. These dependencies are not needed to run the website or app. Automated checks supplement visual review; they do not establish full accessibility conformance.
