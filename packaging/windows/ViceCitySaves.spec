@@ -5,7 +5,8 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules
 
 root = Path(SPECPATH).parents[1]
-sys.path.insert(0, str(root / 'engine'))
+paths = [str(root / name) for name in ('engine', 'engine/workers', 'vendor')]
+sys.path[:0] = paths
 metadata = json.loads((root / 'VICECITYSAVES.json').read_text())
 version = metadata['version']
 version_tuple = tuple(map(int, version.split('.'))) + (0,)
@@ -28,12 +29,14 @@ version_file.write_text('''VSVersionInfo(
 # module, and retain the source workers/vendor tree those entry points load.
 modules = sorted(p.stem for p in (root / 'engine').glob('*.py') if p.stem != 'main')
 modules += collect_submodules('xbox_cloud')
+modules += collect_submodules('poc')
+modules += sorted(p.stem for p in (root / 'engine' / 'workers').glob('*.py'))
 data = [(str(root / name), name) for name in ('ui', 'vendor')]
 data += [(str(root / 'engine' / 'workers'), 'engine/workers'),
          (str(root / 'engine' / 'xbox_cloud' / 'windows'), 'xbox_cloud/windows')]
 data += [(str(root / name), '.') for name in
          ('VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'README.md')]
-a = Analysis([str(root / 'engine' / 'main.py')], pathex=[str(root / 'engine')],
+a = Analysis([str(root / 'engine' / 'main.py')], pathex=paths,
              binaries=[], datas=data, hiddenimports=modules, hookspath=[],
              hooksconfig={}, runtime_hooks=[], excludes=[], noarchive=False)
 pyz = PYZ(a.pure)

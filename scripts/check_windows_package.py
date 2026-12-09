@@ -51,6 +51,11 @@ def check(installer):
                 assert (bundle / path).exists(), path
             assert not list(install.rglob('relay.token')), 'Official upstream credentials must not ship.'
             report['checks'].append('Silent per-user installation; bundled UI, workers, fork marker and notices')
+            worker = subprocess.run([str(exe), '--mod', 'poc.dt_download', '--help'],
+                                    cwd=base, env=env, check=True, capture_output=True,
+                                    text=True, encoding='utf-8', timeout=30)
+            assert 'usage:' in worker.stdout and '--entry-id' in worker.stdout
+            report['checks'].append('Packaged transfer worker loads through --mod without external Python')
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1', 0))
                 port = sock.getsockname()[1]
