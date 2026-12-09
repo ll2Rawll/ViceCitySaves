@@ -142,7 +142,7 @@ Use a small curated artwork set. Show a character/location association only when
 
 The heading “Pocket change” gives the section personality while the section index remains plainly named Money. Character selection is text-based. Each balance has a label, saved value, editable value, real cap and validation message. Thousands separators appear in readouts; the editable field uses a predictable numeric format. Add/reset/max actions preserve original engine validation. A max button names its effect and is only offered when the cap is known.
 
-Keep bank, Family Savings, protagonist cash, stash and BuckMe support. Show spendability fixes as explanations tied to the affected balance. The receipt lists the affected character/account and old → new values. A numeric change is not represented only by a colored glow.
+Keep bank, Family Savings, protagonist cash, stash and BuckMe support. The implemented 0.3.0 BuckMe reserve also needs a total selector, a checking/pending split and $1m payment count; carry its native-tier checks and gameplay-evidence note into this future layout. See [the reserve specification](VICECITYSAVES-BUCKME-RESEARCH.md). Show spendability fixes as explanations tied to the affected balance. The receipt lists the affected character/account and old → new values. A numeric change is not represented only by a colored glow.
 
 ### Garage
 

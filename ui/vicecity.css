@@ -242,3 +242,52 @@ body:has(.vc-home-dock) .route { display:none; }
 .vc-home-dock button[aria-current="page"] { background:linear-gradient(145deg,#d1efdb27,#9dd2be10); border-color:#c9f4e520; color:#ccf4e5; box-shadow:inset 0 1px 0 #effff413; }
 .vc-home-dock button:hover { background:#d1efdb13; color:#e3fff3; }
 @media(max-width:760px) { .vc-home-dock { bottom:14px; width:360px; padding:5px; border-radius:24px; } .vc-home-dock button { min-height:57px; border-radius:18px; font-size:8px; } .vc-home-dock button>.icon { width:18px; height:18px; } }
+/* BuckMe reserve: a quiet account statement, with one input and an explicit allocation. */
+.vc-reserve { position:relative; margin:0 0 28px; padding:32px; border:1px solid #a9e7d132; border-radius:24px; background:linear-gradient(115deg,#182923,#101a1c 70%); color:#ecf2ee; overflow:hidden; }
+.vc-reserve::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.22; background-image:repeating-linear-gradient(0deg,transparent 0 3px,#a9e7d10b 3px 4px); }
+.vc-reserve>* { position:relative; }
+.vc-reserve-head { display:flex; justify-content:space-between; gap:16px; align-items:center; margin-bottom:25px; flex-wrap:wrap; }
+.vc-reserve-kicker { font-size:10px; letter-spacing:2px; color:#a9e7d1; }
+.vc-reserve-tag { border:1px solid #a9e7d134; border-radius:30px; padding:6px 10px; color:#baccc3; font-size:11px; }
+.vc-reserve h3 { font-size:clamp(30px,3.6vw,44px); line-height:1.05; letter-spacing:-1.4px; font-weight:500; margin:0 0 16px; }
+.vc-reserve-intro { max-width:520px; color:#b1c3bb; font-size:14px; line-height:1.6; margin:0 0 30px; }
+.vc-reserve-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:start; }
+.vc-reserve-control label { display:block; font-size:12px; color:#b1c3bb; margin-bottom:10px; }
+.vc-reserve-amount { display:flex; align-items:center; gap:8px; padding:12px 16px; border:1px solid #8bbda64d; border-radius:12px; background:#060f0d70; }
+.vc-reserve-amount:focus-within { outline:2px solid #a9e7d1; outline-offset:3px; }
+.vc-reserve-amount>span { color:#a9e7d1; font-size:25px; }
+.vc-reserve-amount input { width:100%; min-width:0; height:auto; border:0; outline:none; border-radius:0; background:transparent; color:#f1f6f3; padding:0; box-shadow:none; font-size:clamp(25px,3vw,34px); letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+.vc-reserve-amount input:focus { box-shadow:none; outline:none; }
+#vc-reserve-hint,.vc-reserve-status { font-size:11px; color:#b1c3bb; line-height:1.6; margin:10px 0 0; }
+.vc-reserve-presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.vc-reserve-presets .btn { flex:1; min-height:44px; background:#bedfc508; border-color:#a9e7d12e; color:#d1e6db; }
+#vc-reserve-error { color:#ffb3bd; font-size:12px; line-height:1.5; margin:10px 0; }
+#vc-reserve-error:empty { margin:0; }
+.vc-reserve-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.vc-reserve-actions .btn { min-height:44px; }
+.vc-reserve-actions .primary { background:#b6e5c9; border-color:#b6e5c9; color:#10241b; }
+.vc-reserve-receipt { padding:22px 0 0 30px; border-left:1px solid #a9e7d124; }
+.vc-reserve-split { display:grid; gap:25px; }
+.vc-reserve-split span,.vc-reserve-split small { display:block; font-size:12px; color:#b1c3bb; }
+.vc-reserve-split strong { display:block; font-size:clamp(25px,3vw,36px); font-weight:500; line-height:1.35; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+.vc-reserve-split>div:last-child strong { color:#b6e5c9; }
+.vc-reserve-split small { font-size:11px; margin-top:3px; }
+.vc-reserve-track { position:relative; margin-top:24px; height:5px; border-radius:3px; background:#ffffff13; }
+.vc-reserve-track span { display:block; height:100%; background:#b6e5c9; border-radius:3px; }
+.vc-reserve-track i { position:absolute; left:50%; top:-3px; width:1px; height:11px; background:#f4f5ed; }
+.vc-reserve-explain { color:#b1c3bb; font-size:12px; line-height:1.65; margin:14px 0 0; }
+.vc-reserve-notes { margin-top:28px; border-top:1px solid #a9e7d124; padding-top:17px; font-size:12px; color:#b1c3bb; }
+.vc-reserve-notes summary { cursor:pointer; min-height:30px; color:#d7e6dd; }
+.vc-reserve-notes p { max-width:780px; line-height:1.7; margin:10px 0; }
+.vc-reserve.is-unavailable h3 { font-size:26px; }
+.vc-reserve.is-unavailable p { max-width:650px; color:#b1c3bb; font-size:13px; line-height:1.7; margin:0; }
+@media (max-width:650px) {
+  .vc-reserve { padding:22px; border-radius:20px; }
+  .vc-reserve-body { grid-template-columns:1fr; gap:24px; }
+  .vc-reserve-receipt { padding:23px 0 0; border-left:0; border-top:1px solid #a9e7d124; }
+  .vc-reserve-split { grid-template-columns:1fr 1fr; gap:16px; }
+  .vc-reserve-split strong { font-size:clamp(20px,5vw,28px); letter-spacing:-.8px; }
+  .vc-reserve-split span { min-height:32px; line-height:1.4; }
+  .vc-reserve-head { gap:10px; }
+  .vc-reserve-tag { font-size:10px; }
+}

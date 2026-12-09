@@ -1002,6 +1002,27 @@ come back as HTTP 409 `{"error": "<code>", "detail": "…"}`. `/api/pair`, `/api
 `/api/patch-many`, `/api/upload` and `/api/decrypt-slot` go through GarlicSaves and are refused with `not_signed_in`
 until Save Garage is signed in.
 
+**ViceCitySaves 0.3.0 — BuckMe reserve.** Bank items expose `reserve: {available, reason, max: 50000000,
+chunkSize: 1000000, pendingValue, pendingIdx}`. An eligible bank has the native four checking boxes totaling
+$2m, a readable pending account and checking ledger, and consistent bank stats. The bank's normal money-change
+object may carry `reserveTotal` (integer $0–$50m) and `pendingValue` (the original pending amount), for example:
+
+```json
+{"inv":0,"idx":6,"value":2000000,"newValue":2000000,"reserveTotal":50000000,"pendingValue":0,"label":"Bank + BuckMe reserve"}
+```
+
+Use the actual `inv`, `idx`, and original balances from the save, never the example's indices. `newValue` is checking,
+computed as `reserveTotal - max(0, (reserveTotal - 1000001) // 1000000) * 1000000`. The server independently validates
+this split, original balances, and account eligibility, then updates checking, pending inventory, ledger and stat
+mirrors as one operation. Every active pending payment is exactly $1m; custom totals retain the remainder in checking.
+An existing uneven active queue is regrouped; completed history is retained. No extra stacks are created. There can
+be only one reserve request and no other bank/pending changes, `stacks: true`, or `repair: true` in the same operation.
+Copy edits preserves the reserve operation only on eligible destination saves; it never downgrades the chunk size.
+Refusals include `reserve_amount`, `reserve_tier`, `reserve_layout`, `reserve_stats`, `reserve_conflict`,
+`reserve_history_full`, and `stale_item` (surfaced with the usual `save_` prefix by the app).
+This encodes pending payments, not a runtime trigger or permanent bank cap. See
+[BuckMe research](VICECITYSAVES-BUCKME-RESEARCH.md) for the sources and gameplay-verification limits.
+
 Encrypt once, at send time (1.56.0). `/api/patch`, `/api/patch-many`, `/api/cloud-fix` and a recovery keep the edited
 save on this computer (stages `patching` or `repacking`, then `ready_to_upload`), with the checks the encrypt needs run
 then (`enc_bad_layout`, `enc_cow_layout`); nothing goes to GarlicSaves. `/api/upload` encrypts every save edited since

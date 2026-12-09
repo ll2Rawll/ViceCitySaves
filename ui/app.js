@@ -207,6 +207,12 @@
     save_protected_stat: 'That stat is kept in sync by the Money tab and can’t be edited directly.',
     save_bad_value: 'One of the new values isn’t valid for its field.',
     save_out_of_range: 'One of the new values is outside the allowed range.',
+    save_reserve_amount: 'Choose a whole-dollar total from $0 to $50,000,000.',
+    save_reserve_tier: 'This reserve needs the native $2,000,000 Premium account. Upgrade BuckMe in the game first; repair an inflated bank limit before using the reserve.',
+    save_reserve_layout: 'This save does not have a supported BuckMe pending account and checking ledger. Open BuckMe in the game, save, then import that save.',
+    save_reserve_stats: 'The bank totals in this save disagree. Load and save it in the game, then import it again before setting a reserve.',
+    save_reserve_conflict: 'Use either the reserve total or separate bank and pending edits. They cannot be saved together.',
+    save_reserve_history_full: 'This BuckMe ledger has too much completed history to fit the reserve without removing history. Choose a smaller total.',
     save_bad_time: 'The time of day needs an hour from 0 to 23 and a minute from 0 to 59.',
     save_fog_version: 'This save’s map data has a version Save Garage doesn’t know yet, so the map is left alone.',
     save_fog_entry: 'An entry in this save’s map data doesn’t look the way Save Garage expects, so the map is left alone.',
@@ -3648,6 +3654,48 @@
   // BuckMe's tier, from the highest of the bank's own boxes the save has (money.scan's tier); the game calls the top one,
   // money.py's 'black', Premium (BuckMe's card on a PS5)
   const TIER = {standard: 'BuckMe tier: Standard', silver: 'BuckMe tier: Silver', gold: 'BuckMe tier: Gold', black: 'BuckMe tier: Premium'};
+  const reserveSplit = total => {
+    const entries = Math.max(0, Math.floor((total - 1000001) / 1000000));
+    return {checking: total - entries * 1000000, pending: entries * 1000000, entries};
+  };
+  function reserveReceipt(total) {
+    const p = reserveSplit(total);
+    return `<div class="vc-reserve-split"><div><span>Available in checking</span><strong>$${nf.format(p.checking)}</strong><small>$2,000,000 account limit</small></div>
+      <div><span>Waiting in BuckMe</span><strong>$${nf.format(p.pending)}</strong><small>${p.entries ? `${p.entries} payments × $1,000,000` : 'No pending payments'}</small></div></div>
+      <div class="vc-reserve-track" aria-hidden="true"><span style="width:${p.checking / 2000000 * 100}%"></span><i></i></div>
+      <p class="vc-reserve-explain">${p.entries ? 'Each payment fits when checking reaches $1,000,000 or less. BuckMe handles clearing in the game.' : 'This total fits entirely in checking.'}</p>`;
+  }
+  function reserveCard(s, bank) {
+    if (!bank) return '';
+    const r = bank.reserve, d = draftOf(s.file), c = d.money[`${bank.inv}:${bank.idx}`];
+    const active = c?.reserveTotal !== undefined;
+    if (!r?.available) return `<section class="vc-reserve is-unavailable" aria-labelledby="vc-reserve-title"><div class="vc-reserve-head"><span class="vc-reserve-kicker">BUCKME / RESERVE</span><span class="vc-reserve-tag">Up to $50 million</span></div>
+      <h3 id="vc-reserve-title">More money. Room to spend.</h3><p>${esc(ERR['save_' + (r?.reason || 'reserve_layout')])}</p></section>`;
+    const total = active ? c.reserveTotal : Math.min(50000000, bank.value + r.pendingValue);
+    return `<section class="vc-reserve" aria-labelledby="vc-reserve-title"><div class="vc-reserve-head"><span class="vc-reserve-kicker">BUCKME / RESERVE</span><span class="vc-reserve-tag">Up to $50 million</span></div>
+      <h3 id="vc-reserve-title">More money.<br>Room to spend.</h3>
+      <p class="vc-reserve-intro">Choose your total. Keep checking within $2 million, with the rest waiting in $1 million payments.</p>
+      <div class="vc-reserve-body"><div class="vc-reserve-control"><label for="vc-reserve-total">Total in checking + pending</label>
+        <div class="vc-reserve-amount"><span aria-hidden="true">$</span><input id="vc-reserve-total" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="${nf.format(total)}" aria-describedby="vc-reserve-hint vc-reserve-error"></div>
+        <p id="vc-reserve-hint">Whole dollars, from $0 to $50,000,000.</p><div class="vc-reserve-presets">${[10000000,25000000,50000000].map(v => `<button class="btn small" data-act="reserve-preset" data-total="${v}">$${v / 1000000}m</button>`).join('')}</div>
+        <p id="vc-reserve-error" role="status"></p>
+        <div class="vc-reserve-actions"><button class="btn primary" data-act="reserve-apply">Use this total</button>${active ? '<button class="btn quiet" data-act="reserve-undo">Use separate balances</button>' : ''}</div>
+        <p class="vc-reserve-status" role="status">${active ? `$${nf.format(c.reserveTotal)} total selected. Save edits to keep it.` : 'Preview only. Use this total to add it to your edits.'}</p></div>
+        <div class="vc-reserve-receipt" aria-live="polite" aria-atomic="true">${reserveReceipt(total)}</div></div>
+      <details class="vc-reserve-notes"><summary>How this changes your save</summary><p>Replaces the current checking and pending amounts; it does not add this total on top. Existing pending payments are regrouped into $1 million payments. Completed transaction history stays intact. Wallet cash and Family Savings stay separate.</p><p>Any amount left after the whole-million payments stays in checking. For example, $7,350,000 becomes $1,350,000 available and six pending payments.</p><p>Pending payouts have been reported working on PS5 in Save Garage. This $50 million preset has save-format tests, but has not been verified on a console. Clearing time and future income are controlled by the game.</p></details></section>`;
+  }
+  function reservePreview() {
+    const input = $('#vc-reserve-total');
+    if (!input) return null;
+    const raw = input.value.trim(), total = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw) ? Number(raw.replaceAll(',', '')) : NaN;
+    const valid = Number.isSafeInteger(total) && total >= 0 && total <= 50000000;
+    input.setAttribute('aria-invalid', String(!valid));
+    $('#vc-reserve-error').textContent = valid ? '' : ERR.save_reserve_amount;
+    $('[data-act="reserve-apply"]').disabled = !valid;
+    $('.vc-reserve-receipt').innerHTML = valid ? reserveReceipt(total) : '<p>Enter a valid total to see the split.</p>';
+    return valid ? total : null;
+  }
+
   function panelMoney(s) {
     const items = (s.items || []).filter(x => x.kind !== 'other');
     const name = x => ({bank: 'Bank account', pending: 'BuckMe pending', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash, ' + (x.inv === 0 ? 'Lucia' : 'Jason')})[x.kind];
@@ -3670,6 +3718,7 @@
           : `Up to $${nf.format(x.maxStacks)}. Amounts above $${nf.format(x.max)} go into extra stacks the game may not let you spend: a player couldn’t make a phone payment with them. Save Garage adds at most ${nf.format(x.stackCap ?? 100)} stacks: with thousands of them, the game nearly froze whenever it paid. Use it only if you’re fine with that.`}</span></div></details>`;
     const d = draftOf(s.file), shown = x => { const dr = x && d.money[`${x.inv}:${x.idx}`]; return dr ? dr.newValue : x?.value; };
     const bank = items.find(x => x.kind === 'bank'), sav = items.find(x => x.kind === 'savings');
+    const reserveActive = bank && d.money[`${bank.inv}:${bank.idx}`]?.reserveTotal !== undefined;
     const who = x => x.kind !== 'cash' ? '' : `<img class="av" src="art/${x.inv === 0 ? 'lucia' : 'jason'}-avatar-256.webp" alt="" width="256" height="256" decoding="async">`;
     // what is wrong with the bank and how to fix it, next to it, with the button that fixes it.
     // TODO(pb-): adopt the shared problem card from rd3-errors after the merge: mg3Problem's {what, fix, act} map onto it
@@ -3715,7 +3764,7 @@
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
           ${exp ? stacksOpt(x, key, on) : ''}</section>`;
     };
-    const order = ['bank', 'savings', 'pending', 'stash', 'cash'], rest = items.filter(x => x !== bank).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.inv - b.inv);
+    const order = ['bank', 'savings', 'pending', 'stash', 'cash'], rest = items.filter(x => x !== bank && !(reserveActive && x.kind === 'pending')).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.inv - b.inv);
     const pend = items.find(x => x.kind === 'pending');
     // the limits, in plain words, so nobody wonders why money doesn't show up in the game
     const limits = `<section class="mg3-limits" aria-labelledby="mg3-lim-h"><h3 id="mg3-lim-h">${ic('info')}Why money might not show in the game</h3><ul>
@@ -3727,7 +3776,7 @@
       <div class="group mg3 mg3-money"><div class="section-head"><h2>Money</h2>${testedBadge('money')}
         <p class="mg3-lead">Change how much money is in your bank and the other places money is kept.</p></div>
       ${!items.length ? empty('This save has no money balances to edit.', 'cash') + limits
-        : `<div class="mg3-money-top">${bank || sav ? `<div class="bank-stack" aria-hidden="true">${bankFace(bank, sav, shown)}</div>` : ''}${bank ? card(bank) : ''}</div>
+        : `${reserveCard(s, bank)}${reserveActive ? '' : `<div class="mg3-money-top">${bank || sav ? `<div class="bank-stack" aria-hidden="true">${bankFace(bank, sav, shown)}</div>` : ''}${bank ? card(bank) : ''}</div>`}
           ${limits}
           ${rest.length ? `<div class="mg3-cards">${rest.map(card).join('')}</div>` : ''}`}</div>`;
   }
@@ -18242,6 +18291,12 @@
     d.stacksOn = d.stacksOn || {}; d.repairOn = d.repairOn || {};
     for (const c of e.money || []) {
       const k = `${c.inv}:${c.idx}`;
+      const balances = (slot?.items || []).filter(x => ['bank', 'pending'].includes(x.kind));
+      if ('reserveTotal' in c) {
+        for (const x of balances) { const key = `${x.inv}:${x.idx}`; delete d.money[key]; delete d.stacksOn[key]; delete d.repairOn[key]; }
+      } else if (balances.some(x => `${x.inv}:${x.idx}` === k)) {
+        for (const [key, existing] of Object.entries(d.money)) if ('reserveTotal' in existing) delete d.money[key];
+      }
       d.money[k] = c;
       if (c.stacks) d.stacksOn[k] = true;
       if (c.repair) d.repairOn[k] = true;
@@ -18464,7 +18519,10 @@
       ({label: `${m === 'equip' ? 'Equip' : 'Unequip'} 0x${h.toUpperCase()} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: m === 'equip' ? 'off' : 'worn', newValue: m === 'equip' ? 'worn' : 'off'}))));
     const oeList = ['lucia', 'jason'].flatMap(k => Object.entries(d.outfitEditor?.[k]?.slots || {}).map(([sl, t]) =>
       ({label: `Outfit slot ${sl} ${t ? 'set' : 'emptied'} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: '', newValue: t ? t.kits.length + ' garments' : 'empty'})));
-    const list = [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...Object.values(d.stats), ...worldList, ...Object.values(d.raw || {}), ...compList];
+    const moneyList = Object.values(d.money).flatMap(c => c.reserveTotal === undefined ? [c] : [
+      {label: 'Bank account', value: c.value, newValue: c.newValue},
+      {label: 'BuckMe pending ($1m payments)', value: c.pendingValue, newValue: c.reserveTotal - c.newValue}]);
+    const list = [...moneyList, ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...Object.values(d.stats), ...worldList, ...Object.values(d.raw || {}), ...compList];
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
@@ -18951,6 +19009,25 @@
       input.value = Math.min(Number(input.max), Math.max(Number(input.min), from + Number(b.dataset.by)));
       input.dispatchEvent(new Event('input', {bubbles: true}));
       return;
+    }
+    if (a === 'reserve-preset') {
+      $('#vc-reserve-total').value = nf.format(Number(b.dataset.total)); reservePreview(); return;
+    }
+    if (a === 'reserve-apply' || a === 'reserve-undo') {
+      const s = slotOf(S.slot), bank = (s?.items || []).find(x => x.kind === 'bank');
+      if (!bank?.reserve?.available) return;
+      const d = draftOf(s.file), key = `${bank.inv}:${bank.idx}`;
+      if (a === 'reserve-undo') delete d.money[key];
+      else {
+        const total = reservePreview(); if (total === null) return;
+        for (const x of s.items.filter(x => ['bank', 'pending'].includes(x.kind))) {
+          const k = `${x.inv}:${x.idx}`; delete d.money[k]; delete d.stacksOn[k]; delete d.repairOn[k];
+        }
+        d.money[key] = {inv: bank.inv, idx: bank.idx, value: bank.value, newValue: reserveSplit(total).checking,
+          reserveTotal: total, pendingValue: bank.reserve.pendingValue, label: 'Bank + BuckMe reserve'};
+      }
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $('#vc-reserve-total')?.focus({preventScroll: true}); return;
     }
     if (a === 'unstick') {      // move bank money out of the Savings boxes an older version used: same or lower total, saved explicitly
       const s = slotOf(S.slot), d = draftOf(s.file);
@@ -19805,6 +19882,9 @@
     .observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   $('#passed').addEventListener('click', () => { $('#passed').hidden = true; });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'vc-reserve-total') {
+      e.preventDefault(); if (reservePreview() !== null) $('[data-act="reserve-apply"]').click(); return;
+    }
     if (e.key === 'Escape' && !$('#passed').hidden) { $('#passed').hidden = true; return; }   // "Edits saved" closes on Escape too
     if (e.key === 'Escape' && e.target.type === 'search' && !e.target.value) { e.target.blur(); return; }
     if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey) && !e.altKey && !$('dialog[open]')) { e.preventDefault(); findOpen(); return; }   // Find a feature
@@ -19852,6 +19932,7 @@
   let oeTimer = 0;                                 // the Outfit editor's catalogue search, as you type (keeps the caret)
   document.addEventListener('input', e => {
     const el = e.target;
+    if (el.id === 'vc-reserve-total') { reservePreview(); return; }
     if (el.dataset?.eqQ !== undefined) {
       clearTimeout(oeTimer);
       oeTimer = setTimeout(() => { EQ.q = el.value; const pos = el.selectionStart; wdRender(true);

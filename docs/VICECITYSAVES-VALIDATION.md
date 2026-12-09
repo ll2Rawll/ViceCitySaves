@@ -1,4 +1,8 @@
-# ViceCitySaves 0.2.0 / After Hours validation — 9 December 2026
+# ViceCitySaves validation — 9 December 2026
+
+## 0.3.0 BuckMe reserve
+
+The new Money control sets a combined checking/pending total up to $50m, with at most $2m in checking and exact $1m pending payments. See [the research report](VICECITYSAVES-BUCKME-RESEARCH.md) for sources, validation and limits. The actual import/save/export check is `tools/check_vicecity_reserve.py`; its exported synthetic save reads back as $2m checking + 48 payments of $1m. The focused regression suite passed **106 tests**. The real reserve workflow and the existing six-width home/interface checks passed with no JavaScript exceptions. Syntax and whitespace checks passed. This is not a physical-console test. Earlier design validation below remains historical.
 
 ## Source provenance
 

@@ -55,12 +55,22 @@ def _label(ch, fallback):
 
 
 def _money(src, dst, changes, skipped):
-    s_items, d_items = money.scan(src)['items'], money.scan(dst)['items']
+    s_info, d_info = money.scan(src), money.scan(dst)
+    s_items, d_items = s_info['items'], d_info['items']
     out = []
     for ch in changes or []:
         it = next((x for x in s_items if x['inv'] == ch.get('inv') and x['idx'] == ch.get('idx')), None)
         if not it or it['kind'] == 'other':
             skipped.append({'part': 'money', 'label': _label(ch, 'Money'), 'why': 'not_found'})
+            continue
+        if 'reserveTotal' in ch:
+            try:
+                money._expand_reserve(s_info, [ch])
+                nc = money.reserve_change(d_info, it['inv'], ch['reserveTotal'])
+                money._expand_reserve(d_info, [nc])
+                out.append(nc)
+            except money.SaveError as e:
+                skipped.append({'part': 'money', 'label': 'Bank + BuckMe reserve', 'why': str(e)})
             continue
         dt = next((x for x in d_items if x['kind'] == it['kind'] and x['inv'] == it['inv']), None)
         if not dt:

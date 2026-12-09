@@ -54,6 +54,9 @@ CASH_SLOT = joaat('slotid_currency_cash_20000')         # 4163145158
 PENDING_ACCOUNT = 0x72151ac3                            # BuckMe pending account under slotid_banks (holds currency_cash directly)
 PENDING_SLOT = joaat('slotid_currency')                 # 0xce548cf5: slot used by currency_cash under PENDING_ACCOUNT
 PENDING_MAX_ENTRIES = 100                               # cap on queued ledger entries (same size the checking ledger keeps)
+RESERVE_MAX = 50_000_000
+RESERVE_CHUNK = 1_000_000
+RESERVE_CHECKING_MAX = 2_000_000
 # A pending change with 'stacks': True (experimental, 1.52.0) goes past chunkSize x PENDING_MAX_ENTRIES up to BANK_CEILING:
 # _pending_chunks then writes chunks larger than half the BuckMe limit, still at most PENDING_MAX_ENTRIES of them.
 CASH_MAX = 20000
@@ -368,7 +371,9 @@ def _ledger_set_pending(txt, target, chunk_size, pend_info):
     owner_id = pend_info.get('owner', 0xc0000002)
     keep_raw = None
     rem = target
-    if existing and target > existing_sum and existing_sum == pend_info.get('old', -1):
+    exact = pend_info.get('exact_chunks', False)
+    if (existing and target >= existing_sum and existing_sum == pend_info.get('old', -1)
+            and (not exact or all(x[K_DELTA] == chunk_size for x in existing))):
         extra = _pending_chunks(target - existing_sum, chunk_size, PENDING_MAX_ENTRIES)
         if len(raw_els) + len(extra) <= PENDING_MAX_ENTRIES and all(c <= chunk_size for c in extra):
             keep_raw = txt[inner_s:e]           # the whole existing queue verbatim: completed/placeholder entries too
@@ -570,6 +575,9 @@ def scan(b):
                 item['empty'] = True
                 item['experimental'] = True
             if kind == 'bank':      # value is what the BuckMe app shows; spendable is all but stuck, the Family Savings boxes
+                item['nativeReserveBoxes'] = (len(boxes) == len(CHECKING_BOXES)
+                    and {x['box'] for x in boxes} == {box for box, _, _ in CHECKING_BOXES}
+                    and all(x['first'] <= cap for x in boxes for box, _, cap in CHECKING_BOXES if x['box'] == box))
                 item['maxStacks'] = _limit(kind, boxes, v['items_n'])     # with extra 85,000 stacks, for a change that asks
                 item['spendable'] = sum(x['qty'] for x in boxes if not x['foreign'])
                 item['stuck'] = item['value'] - item['spendable']
@@ -665,7 +673,86 @@ def scan(b):
                     x['entries'] = len(active)
     if info['pending_ledger'] is None:                      # without $0x92a8e532 in ScriptBankLedger, pending cannot clear
         items[:] = [x for x in items if x['kind'] != 'pending']
+    for x in items:
+        if x['kind'] == 'bank':
+            x['reserve'] = reserve_status(info, x)
+        x.pop('nativeReserveBoxes', None)
     return info
+
+
+def reserve_split(total):
+    """Whole-dollar total; every pending payment is exactly $1m. Remainder stays in checking."""
+    if type(total) is not int or not 0 <= total <= RESERVE_MAX:
+        raise SaveError('reserve_amount')
+    count = max(0, (total - RESERVE_CHUNK - 1) // RESERVE_CHUNK)
+    pending = count * RESERVE_CHUNK
+    return {'total': total, 'checking': total - pending, 'pending': pending, 'entries': count}
+
+
+def reserve_status(info, bank):
+    """Availability is derived from this save, never from a client-supplied tier/cap."""
+    ps = [x for x in info['items'] if x['kind'] == 'pending']
+    pend = next((x for x in ps if x['inv'] == bank['inv']), None)
+    reason = None
+    if bank['max'] != RESERVE_CHECKING_MAX or not bank.get('nativeReserveBoxes'):
+        reason = 'reserve_tier'
+    elif len(ps) != 1 or pend is None or info['pending_ledger'] is None or info['ledger_last'] is None:
+        reason = 'reserve_layout'
+    else:
+        rows = [v for v, sid, owner in zip(info['stats'], info['statIds'], info['statChars'])
+                if sid == info['statBases']['checking'] and owner == bank['inv'] + 1]
+        combined = [v for v, sid, owner in zip(info['stats'], info['statIds'], info['statChars'])
+                    if sid == info['statBases']['combined'] and owner == bank['inv'] + 1]
+        bank_total = bank['spendable'] + pend['value']
+        cash = sum(x['value'] for x in info['items'] if x['kind'] == 'cash' and x['inv'] == bank['inv'])
+        if (not rows or any(v != bank_total for v in rows) or not combined
+                or any(v < bank_total + cash for v in combined)):
+            reason = 'reserve_stats'
+    return {'available': reason is None, 'reason': reason, 'max': RESERVE_MAX,
+            'chunkSize': RESERVE_CHUNK, 'pendingValue': pend['value'] if pend else None,
+            'pendingIdx': pend['idx'] if pend else None}
+
+
+def reserve_change(info, inv, total):
+    """One atomic editor operation, based on the original save (also used by copy-edits)."""
+    plan = reserve_split(total)
+    bank = next((x for x in info['items'] if x['kind'] == 'bank' and x['inv'] == inv), None)
+    if bank is None:
+        raise SaveError('reserve_layout')
+    status = bank['reserve']
+    if not status['available']:
+        raise SaveError(status['reason'])
+    return {'inv': inv, 'idx': bank['idx'], 'value': bank['value'], 'newValue': plan['checking'],
+            'reserveTotal': total, 'pendingValue': status['pendingValue'], 'label': 'Bank + BuckMe reserve'}
+
+
+def _expand_reserve(info, changes):
+    requests = [c for c in changes if 'reserveTotal' in c]
+    if not requests:
+        return changes, set()
+    if len(requests) != 1:
+        raise SaveError('reserve_conflict')
+    ch = requests[0]
+    expected = reserve_change(info, ch.get('inv'), ch['reserveTotal'])
+    if any(type(ch.get(k)) is not int or ch[k] != expected[k]
+           for k in ('inv', 'idx', 'value', 'newValue', 'pendingValue')):
+        raise SaveError('stale_item')
+    if ch.get('stacks', False) is not False or ch.get('repair', False) is not False:
+        raise SaveError('reserve_conflict')
+    others = [c for c in changes if c is not ch]
+    if any(same_item(it, c) for c in others for it in info['items'] if it['kind'] in ('bank', 'pending')):
+        raise SaveError('reserve_conflict')
+    plan = reserve_split(ch['reserveTotal'])
+    bank = next(x for x in info['items'] if same_item(x, ch))
+    pend = next(x for x in info['items'] if x['kind'] == 'pending' and x['inv'] == bank['inv'])
+    # Keep all completed history. Refuse an unusually full ledger rather than silently discarding it.
+    pi = info['pending_ledger']
+    history = pi['total'] - len(pi['active'])
+    if history + plan['entries'] > PENDING_MAX_ENTRIES:
+        raise SaveError('reserve_history_full')
+    normal = {k: expected[k] for k in ('inv', 'idx', 'value', 'newValue')}
+    queued = {'inv': pend['inv'], 'idx': pend['idx'], 'value': pend['value'], 'newValue': plan['pending']}
+    return others + [normal, queued], {(bank['inv'], bank['idx']), (pend['inv'], pend['idx'])}
 
 
 def same_item(item, change):
@@ -1063,6 +1150,7 @@ def patch(b, changes):
     two changes keep in step (274, by a cash and a bank change) is taken from what the first one left."""
     ents, secs, gaps, head, tail = _load(b)
     info = scan(b); log = []
+    changes, reserve_rows = _expand_reserve(info, changes)
     i_inv, i_stat = _sec(ents, SEC_INV), _sec(ents, SEC_STAT)
     ids, chars, vals, bases = info['statIds'], info['statChars'], list(info['stats']), info['statBases']
 
@@ -1100,7 +1188,8 @@ def patch(b, changes):
         if stacks:                  # the bank's extra stacks, or BuckMe pending's larger chunks (other kinds have no maxStacks)
             lim = it.get('maxStacks', lim)
         nv = min(nv, lim); old = it['value']
-        if nv == old and not it.get('stuck'):      # same total, but money the game cannot spend still has to be moved
+        reserve = (it['inv'], it['idx']) in reserve_rows
+        if nv == old and not it.get('stuck') and not reserve:      # reserve also normalizes an existing queue
             if repair:
                 secs[i_inv], gone = _remove_foreign(secs[i_inv], it['inv'])
                 if gone:
@@ -1169,7 +1258,7 @@ def patch(b, changes):
                         stat(si, vals[si] - old + nv); log.append({'what': 'stat_pending'})
             pend_now[it['inv']] = nv
             i_led = _sec(ents, SEC_LEDGER)
-            pinfo = dict(info['pending_ledger'], old=old)
+            pinfo = dict(info['pending_ledger'], old=old, exact_chunks=reserve)
             secs[i_led], n_ent = _ledger_set_pending(secs[i_led], nv, it.get('chunkSize', 1), pinfo)
             log.append({'what': 'pending_ledger', 'entries': n_ent})
         elif it['kind'] == 'savings':

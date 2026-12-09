@@ -32,6 +32,12 @@ The fork is pinned to upstream commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`
 
 The inherited editor already includes Completion → Cheats. [The research report](docs/VICECITYSAVES-CHEAT-RESEARCH.md) explains the existing implementation, the 61 supported mappings versus the disputed Super Jump entry, early-story use and the verification performed.
 
+## BuckMe reserve
+
+In **Money → BuckMe / Reserve**, choose a total up to **$50 million**, select **Use this total**, then **Save edits** and export or send the edited save. A supported Premium/Black account keeps at most $2 million in checking; the remainder is queued in exact $1 million payments. At $50 million, that is $2 million available and 48 payments waiting. Custom amounts keep their remainder in checking: $7.35 million becomes $1.35 million plus six payments.
+
+The game handles clearing when there is room for a payment. The native $2 million account tier is required. Upstream reports PS5 pending payouts, while this fork's $50 million preset is validated through synthetic saves and an actual browser import/save/export, not console gameplay. [Read the research, sources and verification limits](docs/VICECITYSAVES-BUCKME-RESEARCH.md).
+
 ## License and credits
 
 GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Keep [LICENSE](LICENSE), NOTICE, source availability and attribution when distributing. Artwork has separate credits and is not GPL; see [CREDITS.md](CREDITS.md) and [ui/art/CREDITS.md](ui/art/CREDITS.md). The new V/sunset mark is original to this modification.
