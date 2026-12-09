@@ -21,9 +21,16 @@ USAGE = """usage: savegarage [--open] [--no-browser] [--port N] [--host ADDRESS]
 
 
 def _fix_stdio():
+    log = None
+    if FROZEN and os.name == 'nt' and '--mod' not in sys.argv and (sys.stdout is None or sys.stderr is None):
+        try:
+            import desktop_startup
+            log = desktop_startup.open_log()
+        except OSError:
+            pass
     for name in ('stdout', 'stderr'):                     # None in a windowed build without a console
         if getattr(sys, name) is None:
-            setattr(sys, name, open(os.devnull, 'w', encoding='utf-8'))
+            setattr(sys, name, log or open(os.devnull, 'w', encoding='utf-8'))
         else:
             try:
                 getattr(sys, name).reconfigure(encoding='utf-8', errors='replace')
@@ -61,7 +68,7 @@ def _options(argv):
             raise SystemExit('--host must be an IP address, for example 192.168.1.20')
 
 
-if __name__ == '__main__':
+def run():
     _fix_stdio()
     if len(sys.argv) >= 3 and sys.argv[1] == '--mod':
         mod = sys.argv[2]
@@ -72,4 +79,20 @@ if __name__ == '__main__':
         import bootstrap                # installs an update downloaded earlier, before the app's modules load
         bootstrap.run(BASE)
         import app
-        app.main()
+        if FROZEN and os.name == 'nt':
+            import desktop_startup
+            with desktop_startup.install_guard():
+                app.main()
+        else:
+            app.main()
+
+
+if __name__ == '__main__':
+    try:
+        run()
+    except Exception as error:
+        if FROZEN and os.name == 'nt' and '--mod' not in sys.argv:
+            import desktop_startup
+            desktop_startup.show_error(error)
+            raise SystemExit(1)
+        raise

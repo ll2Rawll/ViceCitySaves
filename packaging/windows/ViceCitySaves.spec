@@ -1,0 +1,44 @@
+"""Self-contained Windows build. Run from the repository with PyInstaller."""
+import json
+import sys
+from pathlib import Path
+from PyInstaller.utils.hooks import collect_submodules
+
+root = Path(SPECPATH).parents[1]
+sys.path.insert(0, str(root / 'engine'))
+metadata = json.loads((root / 'VICECITYSAVES.json').read_text())
+version = metadata['version']
+version_tuple = tuple(map(int, version.split('.'))) + (0,)
+version_file = root / 'build_out' / 'windows-version.txt'
+version_file.parent.mkdir(exist_ok=True)
+version_file.write_text('''VSVersionInfo(
+  ffi=FixedFileInfo(filevers=%r, prodvers=%r, mask=0x3f, flags=0,
+                   OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
+  kids=[StringFileInfo([StringTable('040904B0', [
+    StringStruct('CompanyName', 'ViceCitySaves contributors'),
+    StringStruct('FileDescription', 'ViceCitySaves'),
+    StringStruct('FileVersion', %r), StringStruct('ProductVersion', %r),
+    StringStruct('ProductName', 'ViceCitySaves'),
+    StringStruct('OriginalFilename', 'ViceCitySaves.exe'),
+    StringStruct('LegalCopyright', 'GPL-3.0; see LICENSE, NOTICE and CREDITS.md')
+  ])]), VarFileInfo([VarStruct('Translation', [1033, 1200])])])
+''' % (version_tuple, version_tuple, version, version), encoding='utf-8')
+
+# Worker entry points are selected at runtime with --mod. Include every engine
+# module, and retain the source workers/vendor tree those entry points load.
+modules = sorted(p.stem for p in (root / 'engine').glob('*.py') if p.stem != 'main')
+modules += collect_submodules('xbox_cloud')
+data = [(str(root / name), name) for name in ('ui', 'vendor')]
+data += [(str(root / 'engine' / 'workers'), 'engine/workers'),
+         (str(root / 'engine' / 'xbox_cloud' / 'windows'), 'xbox_cloud/windows')]
+data += [(str(root / name), '.') for name in
+         ('VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'README.md')]
+a = Analysis([str(root / 'engine' / 'main.py')], pathex=[str(root / 'engine')],
+             binaries=[], datas=data, hiddenimports=modules, hookspath=[],
+             hooksconfig={}, runtime_hooks=[], excludes=[], noarchive=False)
+pyz = PYZ(a.pure)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='ViceCitySaves',
+          debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
+          console=False, icon=str(root / 'assets' / 'vicecitysaves.ico'),
+          version=str(version_file), contents_directory='app')
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='ViceCitySaves')

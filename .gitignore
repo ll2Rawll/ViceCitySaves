@@ -5,7 +5,9 @@ dist/
 __pycache__/
 *.pyc
 *.spec
+!/packaging/windows/*.spec
 .venv/
+.build-venv/
 .DS_Store
 # research notes, scratch work and save data never belong in this repo
 research*/

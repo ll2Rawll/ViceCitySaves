@@ -38,6 +38,10 @@ elif os.name == 'nt':
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
 VERSION = '1.56.0'
+try:
+    APP_VERSION = json.loads((ROOT / 'VICECITYSAVES.json').read_text('utf-8'))['version']
+except (OSError, ValueError, KeyError):
+    APP_VERSION = 'development'
 PORT = int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
@@ -5199,6 +5203,8 @@ def public_state(polling=False):
         job.pop('timings', None)
         s['xboxCloud'] = xbox_cloud().public() if getattr(REQUEST, 'loopback', False) else {'supported': False}
         s['titles'] = GTA_TITLES
+        s['application'] = 'ViceCitySaves'
+        s['appVersion'] = APP_VERSION
         s['rememberPairing'] = remember_pairing()
         s['canQuit'] = DESKTOP
         s['shell'] = SHELL or None
@@ -7008,7 +7014,8 @@ def already_running():
         op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         req = urllib.request.Request('http://127.0.0.1:%d/api/state' % PORT, headers={'X-SaveGarage-Token': TOKEN} if TOKEN else {})
         with op.open(req, timeout=2) as r:
-            return 'titles' in json.loads(r.read().decode('utf-8'))
+            state = json.loads(r.read().decode('utf-8'))
+            return state.get('application') == 'ViceCitySaves' and 'titles' in state
     except Exception:
         return False
 

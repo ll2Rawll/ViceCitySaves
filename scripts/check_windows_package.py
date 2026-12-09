@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Exercise the actual installer and bundled executable on a Windows build host."""
+import argparse
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(installer):
+    if sys.platform != 'win32':
+        raise SystemExit('This check must run on Windows against the real setup executable.')
+    version = json.loads((ROOT / 'VICECITYSAVES.json').read_text())['version']
+    installer = installer.resolve()
+    report = {'version': version, 'platform': 'Windows', 'checks': [], 'physical_console_tested': False}
+    with tempfile.TemporaryDirectory(prefix='ViceCitySaves release ') as temporary:
+        base = Path(temporary)
+        install = base / 'Installed app é'
+        user = base / 'User data é'
+        data = user / 'ViceCitySaves'
+        data.mkdir(parents=True)
+        marker = data / 'backup-preservation-check.txt'
+        marker.write_text('Keep user data during upgrades and uninstall.', encoding='utf-8')
+        (data / 'config.json').write_text('{"autoUpdate": false}', encoding='utf-8')
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('PYTHON', 'SAVEGARAGE_'))}
+        env.update(LOCALAPPDATA=str(user), SAVEGARAGE_NO_BROWSER='1',
+                   PATH=str(Path(os.environ['SystemRoot']) / 'System32'))
+        process = None
+
+        def setup():
+            subprocess.run([str(installer), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
+                            '/SP-', '/DIR=' + str(install), '/LOG=' + str(base / 'install.log')],
+                           env=env, check=True, timeout=180)
+
+        try:
+            setup()
+            exe = install / 'ViceCitySaves.exe'
+            assert exe.is_file()
+            bundle = install / 'app'
+            for path in ['VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'ui/index.html',
+                         'ui/app.js', 'vendor', 'engine/workers',
+                         'xbox_cloud/windows/native_storage_broker.ps1']:
+                assert (bundle / path).exists(), path
+            assert not list(install.rglob('relay.token')), 'Official upstream credentials must not ship.'
+            report['checks'].append('Silent per-user installation; bundled UI, workers, fork marker and notices')
+            with socket.socket() as sock:
+                sock.bind(('127.0.0.1', 0))
+                port = sock.getsockname()[1]
+            url = f'http://127.0.0.1:{port}'
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+            def request(path, body=None, content_type='application/json'):
+                req = urllib.request.Request(url + path, data=body,
+                                             headers={'Content-Type': content_type, 'Origin': url})
+                with opener.open(req, timeout=20) as response:
+                    return response.read()
+
+            process = subprocess.Popen([str(exe), '--no-browser', '--port', str(port)], cwd=base, env=env)
+            deadline = time.monotonic() + 60
+            while True:
+                assert process.poll() is None, 'Packaged app exited before serving the editor.'
+                try:
+                    state = json.loads(request('/api/state'))
+                    break
+                except OSError:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError('Packaged editor did not become ready.')
+                    time.sleep(0.5)
+            assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
+            assert state['canQuit'] and state['update']['mode'] != 'install'
+            assert b'ViceCitySaves' in request('/')
+            assert len(request('/app.js')) > 10000
+            report['checks'].append('Bundled executable starts without Python on PATH; editor and assets served')
+            subprocess.run([str(exe), '--no-browser', '--port', str(port)], cwd=base,
+                           env=env, check=True, timeout=30)
+            assert process.poll() is None
+            report['checks'].append('Second launch reuses the running ViceCitySaves service')
+            sys.path.insert(0, str(ROOT / 'tests'))
+            from test_xboxsave import sample_jsav
+            sample = sample_jsav()
+            opened = json.loads(request('/api/local-open?name=SARC0003', sample, 'application/octet-stream'))
+            assert opened['localEdit'] and opened['slots'], opened
+            assert request('/api/local-file?selectionId=' + opened['selectionId']) == sample
+            report['checks'].append('Synthetic save import and byte-identical export through the installed app')
+            request('/api/quit', b'{}')
+            assert process.wait(timeout=20) == 0
+            process = None
+            setup()
+            assert marker.read_text(encoding='utf-8').startswith('Keep user data')
+            report['checks'].append('Reinstallation preserves existing user data')
+            subprocess.run([str(install / 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'],
+                           env=env, check=True, timeout=120)
+            assert not exe.exists()
+            assert marker.exists() and (data / 'config.json').exists()
+            report['checks'].append('Uninstall removes the app and preserves user files and settings')
+        finally:
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.wait(timeout=20)
+            if (base / 'install.log').exists():
+                (ROOT / 'build_out' / 'installer-test.log').write_bytes((base / 'install.log').read_bytes())
+    output = ROOT / 'build_out' / 'release' / 'windows-validation.json'
+    output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--installer', required=True, type=Path)
+    check(parser.parse_args().installer)
