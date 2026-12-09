@@ -2516,11 +2516,39 @@
   function viewPSConnect() {
     const list = S.consoles, found = !!list?.length;
     return `
-      <section class="vc-welcome"><div><p class="vc-eyebrow">WELCOME TO VICECITYSAVES</p><h1>A little freedom. <br>A whole new story.</h1><p>Your GTA VI saves, beautifully in your control.</p></div><span class="vc-edition" data-no-i18n>VC<span>01</span></span></section>
-      <section class="vc-hero" aria-label="Your story, your rules"><img src="art/texture-sunset-palms-1600.webp" alt="Palm trees silhouetted against a pink Vice City sunset"><div class="vc-hero-copy"><span class="vc-hero-tag">MADE FOR YOUR NEXT CHAPTER</span><h2>Your story.<br>Your rules.</h2><p>A new ride. A fresh start. A different kind of adventure.<br>Make Leonida your own.</p><a class="vc-hero-action" href="#vc-connect">Let’s get started ${ic('arrow-right')}</a></div><span class="vc-hero-caption">LEONIDA, USA <span>25°46′ N &nbsp; 80°11′ W</span></span></section>
-      <div class="vc-section-line"><h2>Start something good.</h2><span>Connect a console or bring your own save</span></div>
-      <div class="vc-start-grid">
-      <section class="vc-connect-card" id="vc-connect"><div class="vc-card-heading"><span class="vc-icon-tile">${ic('console')}</span><span class="vc-small-tag">PLAYSTATION 5</span></div>${stepChip('connect', S.state)}<h2>Connect your PS5</h2><p class="vc-card-desc">Your console. Your home network.<br>No jailbreak needed.</p>
+      <nav class="vc-home-dock" aria-label="Studio navigation">
+        <button type="button" data-vc-home aria-current="page">${ic('grid')}<span>Studio</span></button>
+        <button type="button" ${onThisComputer() ? 'data-act="open-local-pick"' : 'data-vc-preview-open'}>${ic('plus')}<span>Open save</span></button>
+        <button type="button" data-vc-connect>${ic('console')}<span>Connect</span></button>
+        <button type="button" data-vc-capabilities>${ic('world')}<span>Explore</span></button>
+      </nav>
+      <section class="vc-stage" aria-labelledby="vc-welcome-h">
+        <div class="vc-scene" aria-hidden="true"><img src="art/texture-night-city-1600.webp" alt=""></div>
+        <div class="vc-intro">
+          <p class="vc-eyebrow"><span></span> A LITTLE VICE. A LOT OF POSSIBILITY.</p>
+          <h1 id="vc-welcome-h">Same city.<br><em>New possibilities.</em></h1>
+          <p class="vc-intro-copy">Your story doesn’t end at the save screen.<br>Make the next chapter yours.</p>
+          <div class="vc-start-actions">
+            <button class="vc-open-save" type="button" ${onThisComputer() ? 'data-act="open-local-pick"' : 'data-vc-preview-open'}>${ic('upload')}<span>Open a save</span>${ic('arrow-right')}</button>
+            <button class="vc-connect-link" type="button" data-vc-connect>${ic('console')}Connect a PS5${ic('chevron-right')}</button>
+          </div>
+          <p class="vc-reassurance">${ic('lock')} Your originals stay untouched. Your possibilities don’t.</p>
+        </div>
+        <div class="vc-save-portal" aria-label="No save loaded">
+          <div class="vc-portal-back vc-portal-back-one"></div><div class="vc-portal-back vc-portal-back-two"></div>
+          <div class="vc-portal-face">
+            <div class="vc-portal-top"><span class="vc-monogram" data-no-i18n>V/C</span><span>STORY ARCHIVE<br><b>VOL. 01</b></span>${ic('save')}</div>
+            <div class="vc-portal-art" aria-hidden="true"><span class="vc-orbit vc-orbit-one"></span><span class="vc-orbit vc-orbit-two"></span><span class="vc-orbit vc-orbit-three"></span><svg viewBox="0 0 120 140"><defs><linearGradient id="vc-file-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0b6d1" stop-opacity=".65"/><stop offset="1" stop-color="#a6eee0" stop-opacity=".1"/></linearGradient></defs><path d="M27 10h45l24 25v91a6 6 0 0 1-6 6H27a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z" fill="url(#vc-file-glass)" stroke="#eadcf5" stroke-opacity=".65"/><path d="M72 10v26h24M40 69l18 28 22-41" fill="none" stroke="#f4e8f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vc-portal-plus">+</span></div>
+            <div class="vc-portal-copy"><span class="vc-empty-label">NO SAVE LOADED</span><h2>Room for a new story.</h2><p>Bring a save. We’ll take it from here.</p></div>
+            <div class="vc-portal-foot"><span>PS5 / XBOX / VICTORY / WHIPLASH</span>${ic('arrow-right')}</div>
+          </div>
+          <span class="vc-portal-coordinate" data-no-i18n>25°46′ N &nbsp; 80°11′ W &nbsp; / &nbsp; VICE CITY</span>
+        </div>
+        <div class="vc-stage-foot"><span>BUILT FOR THE WAY YOU PLAY</span><span>SINGLE PLAYER. ENDLESS POSSIBILITIES.</span><span class="vc-scroll-cue">EXPLORE BELOW ${ic('chevron-down')}</span></div>
+      </section>
+      <details class="vc-connection-sheet" data-keep="vcConnect" id="vc-connect" ${S.keep.vcConnect || S.searching || list || returnFile ? 'open' : ''}>
+        <summary><span class="vc-sheet-icon">${ic('console')}</span><span><b>Connect your PS5</b><small>Your console. Your network. No jailbreak.</small></span>${ic('chevron-down')}</summary>
+        <div class="vc-connection-inner"><section class="title-card st3-head">${stepChip('connect', S.state)}<h2>Let’s find your console.</h2><p>Switch on your PS5 and connect it to the same home network as this computer.</p></section>
       <div class="stack st3-body">
         ${returnFile ? returnNote() : ''}
         ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
@@ -2539,10 +2567,17 @@
             <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50">
             <button class="btn" type="submit">Use this address</button></form>
             <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}</div></details>
-        </div></section>
-      <section class="vc-import-card"><div class="vc-card-heading"><span class="vc-icon-tile">${ic('save')}</span><span class="vc-small-tag">LOCAL FILES</span></div><h2>Pick up where you left off</h2><p class="vc-card-desc">Open a save file or an earlier download.<br>Your next chapter is already here.</p><div class="vc-format-tags"><span>PS5</span><span>Xbox</span><span>VIctory</span><span>Whiplash</span></div>${onThisComputer() ? `<div class="vc-import-action">${localButton()}</div>` : '<p class="note">Open ViceCitySaves on the computer running the service to access local save files.</p>'}<p class="vc-preserve">${ic('restore')}Originals kept. Possibilities open.</p></section></div>
+        </div></div></details>
       ${returnFile ? '' : localFold()}
-      <section class="vc-tool-preview" aria-labelledby="vc-tools-h"><div class="vc-section-line"><h2 id="vc-tools-h">Big possibilities. Small details.</h2><button class="link" type="button" data-vc-capabilities>Explore all features ${ic('arrow-right')}</button></div><div class="vc-feature-grid">${[['cash','Money & stats','A little more room to play.'],['car','Your dream garage','Every ride, made yours.'],['shirt','Wardrobe & gear','Find your signature look.'],['checklist','Completion','Leave no story unfinished.']].map(([i,t,d]) => `<div class="vc-feature"><span>${ic(i)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
+      <section class="vc-explore" aria-labelledby="vc-explore-h">
+        <div class="vc-explore-heading"><div><span class="vc-eyebrow">THE CITY IS YOURS</span><h2 id="vc-explore-h">What’s your next move?</h2></div><button type="button" class="vc-all-features" data-vc-capabilities>All capabilities ${ic('arrow-right')}</button></div>
+        <div class="vc-destinations">
+          <button type="button" class="vc-destination vc-destination-garage" data-vc-feature="garage"><img src="art/extra-vice-city-sign-1600.webp" alt="Vice City at dusk" loading="lazy"><span class="vc-dest-top">01 / THE STREETS ${ic('car')}</span><span class="vc-dest-title">Your dream garage.<small>Every ride. Your signature.</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
+          <button type="button" class="vc-destination vc-destination-style" data-vc-feature="wardrobe"><img src="art/lucia-portrait-1200.webp" alt="Lucia" loading="lazy"><span class="vc-dest-top">02 / THE LOOK ${ic('shirt')}</span><span class="vc-dest-title">Main character energy.<small>Make an entrance.</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
+          <button type="button" class="vc-destination vc-destination-world" data-vc-feature="world"><img src="art/place-leonida-keys-1600.webp" alt="The Leonida Keys" loading="lazy"><span class="vc-dest-top">03 / THE POSSIBILITIES ${ic('world')}</span><span class="vc-dest-title">A world without limits.<small>Write your own rules.</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
+        </div>
+        <div class="vc-tools-line"><span>AND EVERYTHING IN BETWEEN</span><button type="button" data-vc-feature="money">${ic('cash')}Money</button><button type="button" data-vc-feature="weapons">${ic('gun')}Weapons</button><button type="button" data-vc-feature="completion">${ic('checklist')}Completion</button><button type="button" data-vc-feature="recovery">${ic('restore')}Recovery</button></div>
+      </section>
       <details class="caps" data-keep="caps" ${S.keep.caps ? 'open' : ''}><summary><h2 id="caps-h">What you can change</h2>${ic('chevron-down')}</summary>
         <p class="note">Story mode only. Every edit is made on a copy, checked against the value it replaces, and can be put back.</p>
         <dl>${CAPS.map(([name, what, risk, icon]) => `<div><dt><span class="porthole" aria-hidden="true">${ic(icon)}</span>${name}</dt><dd>${what}</dd><dd class="r">${riskTag(risk)}</dd></div>`).join('')}</dl>

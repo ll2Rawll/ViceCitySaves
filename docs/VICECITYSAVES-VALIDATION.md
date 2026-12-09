@@ -1,4 +1,4 @@
-# ViceCitySaves validation — 9 December 2026
+# ViceCitySaves 0.2.0 / After Hours validation — 9 December 2026
 
 ## Source provenance
 
@@ -8,15 +8,21 @@ Pinned commit: `1ce831edcaaba47e45a57733a44b97c83ffeb064` (engine 1.56.0).
 
 This fork retains the Git history, original source, licenses, credits and feature implementations. It modifies the shell, welcome flow, shared styling, desktop data-folder identity and upstream update eligibility. It has not been published to a new GitHub repository or packaged as a signed desktop installer.
 
-## Automated checks
+## Current redesign checks
+
+- Affected regression tests (`test_calm_page_152`, `test_vicecity_fork`, `test_api_guards`, `test_money_cash`): **22 passed**.
+- Updated browser checks: **passed** at 1440, 1024, 768, 600, 390 and 320 px. Verified no horizontal overflow, no overlapping header controls, home-dock geometry, dark appearance for returning light-theme users, all seven feature dialogs, progressive console setup, capability expansion, search, Help/Credits, real file picker and reduced motion. No uncaught JavaScript exceptions.
+- Repeated the real engine round trip through the redesigned interface, including saving from the 390 px phone layout: **passed**. The exported bytes have cash 750 and bank 15000; the imported source file remains unchanged.
+- JavaScript syntax, Python compilation and whitespace checks: passed.
+
+## Earlier engine baseline
 
 - Full original suite: **3,017 passed, 308 skipped, 42,445 subtests passed**, with seven initial failures.
 - All seven failures were corrected: a missing quote on the capabilities disclosure; the preserved Connect step indicator; and original documentation/credit passages restored to the main README. **All seven passed on the targeted rerun.** No original tests were weakened or deleted.
 - Final focused checks (fork updater protection, original calm-page checks, API guards and Windows updater tests): **21 passed, 3 skipped**. This includes a new test proving an exported source directory without `.git` cannot install upstream binaries over the fork.
-- Browser smoke checks: **passed** at 1440, 1024, 768, 390 and 320 px. Verified no horizontal overflow, no overlapping header controls, theme persistence, full-capabilities disclosure, feature search, Escape behavior, Help, Credits, local-file picker and reduced motion. No uncaught browser JavaScript exceptions.
 - JavaScript syntax checks, Python compilation and `git diff --check`: passed.
 
-The original suite was run once in full, then affected failures and relevant final checks were rerun after corrections. Skipped tests depend on unavailable real saves, keys, platforms, hardware, or optional upstream test tooling; they are not represented as passing.
+The original suite was run once in full during the initial fork, then affected failures and relevant checks were rerun after corrections. The full suite was not repeated for this interface redesign; current checks are listed separately above. Skipped tests depend on unavailable real saves, keys, platforms, hardware, or optional upstream test tooling; they are not represented as passing.
 
 ## Real engine round trip
 
@@ -36,13 +42,13 @@ Synthetic data was removed from the project runtime folder after testing. Produc
 
 ## Visual review
 
-Inspected rendered desktop, mobile, light, dark, import, editor and pending-edit screens. Corrected inherited mobile positioning, hidden step labels, expanded pseudo-element hit areas, bank-card contrast and character-image text contrast. Screenshots are in the ignored `screenshots/` folder.
+Inspected the new dark desktop, phone, editor and pending-edit screens. Corrected inherited mobile Help positioning and a narrow-screen background overflow. Replaced the home transfer stepper with a four-action dock while retaining the state-aware transfer route inside workflows. Checked readable bank and character cards. Screenshots are in the ignored `screenshots/` folder.
 
 The new introductory copy is English; existing localized editor strings and language selection are retained. Unusual deep editor states still need representative real-save visual review before a production binary release.
 
 ## Cloud design preview
 
-The preview is explicitly read-only. `scripts/preview.py` serves the actual app from a separate loopback engine and permits only static assets, empty state and platform-status reads. It refuses all writes, other API reads and active/signed-in sessions. It does not alter the engine's Host/Origin or local-file protections. Personal file controls are omitted in preview mode and console actions are disabled.
+The preview is explicitly read-only. `scripts/preview.py` serves the actual app from a separate loopback engine and permits only static assets, empty state and platform-status reads. It refuses all writes, other API reads and active/signed-in sessions. It does not alter the engine's Host/Origin or local-file protections. Open save explains how to run locally in preview mode; personal file inputs remain omitted and console actions are disabled. Original static translation dictionaries are available through the preview.
 
 Checked: rendered preview, banner, disabled console discovery, absence of local file actions, POST rejection, private API-read rejection and download rejection. Full capability is available by running the source locally; the preview is for reviewing the design.
 
@@ -58,6 +64,7 @@ In another terminal, with an empty local session:
 
 ```sh
 .venv/bin/python tools/check_vicecity_ui.py --url http://localhost:3001
+.venv/bin/python tools/check_vicecity_roundtrip.py --url http://localhost:3001
 ```
 
 The browser checker uses installed Chromium; install a compatible Chromium executable if unavailable. To serve a read-only preview of the empty service on port 3000:

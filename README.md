@@ -20,7 +20,7 @@ On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\python` instead. Default 
 
 ## Design and capabilities
 
-See [the detailed design plan](docs/VICECITYSAVES-DESIGN.md) and [validation report](docs/VICECITYSAVES-VALIDATION.md). The original editor, save formats, transfer protocols, backups, recovery, languages and experimental-feature labels are retained. The new shell provides light/dark appearance, a responsive sidebar, a redesigned start screen and shared editor styling. This is an iOS-inspired visual direction, not an Apple product or a claim to reproduce an official iOS 27 specification.
+See [the detailed design plan](docs/VICECITYSAVES-DESIGN.md) and [validation report](docs/VICECITYSAVES-VALIDATION.md). The original editor, save formats, transfer protocols, backups, recovery, languages and experimental-feature labels are retained. The After Hours shell provides a dark cinematic workspace, a floating four-action home dock, a layered glass archive card, progressive console setup and matching editor styling. This is an iOS-inspired visual direction, not an Apple product or a claim to reproduce an official iOS 27 specification.
 
 The fork is pinned to upstream commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. Upstream binary updates cannot install over this fork. Original configuration/protocol names remain for compatibility. Desktop data is stored separately as `ViceCitySaves`; source builds use this checkout's `data/`.
 

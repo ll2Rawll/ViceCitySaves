@@ -20,8 +20,9 @@ class Preview(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         safe_api = path in ('/api/state', '/api/platform/status')
+        translation = path.startswith('/i18n/') and PurePosixPath(path).parent == PurePosixPath('/i18n') and PurePosixPath(path).suffix == '.json'
         static = not path.startswith('/api/') and (path in ('/', '/index.html') or PurePosixPath(path).suffix.lower() in {'.js','.mjs','.css','.svg','.png','.jpg','.jpeg','.webp','.woff2','.ico'})
-        if not (safe_api or static):
+        if not (safe_api or static or translation):
             return self.deny()
         conn = http.client.HTTPConnection('127.0.0.1', args.backend_port, timeout=15)
         try:
