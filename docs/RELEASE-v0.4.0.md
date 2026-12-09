@@ -8,9 +8,9 @@ ViceCitySaves is a modified version of Save Garage, not the official one. It is 
 
 ## Downloads and setup
 
-- **`ViceCitySaves-0.4.0-source.zip`** — complete source, local browser app, documentation, tests and licenses. Requires Python 3.10+ and curl.
-- **`SHA256SUMS.txt`** — checksum for that archive. This is an integrity checksum, not a signed publisher identity.
-- GitHub's automatically generated **Source code** archives contain the same tagged repository tree.
+- Choose **Source code (zip)** or **Source code (tar.gz)** under **Assets** below. GitHub generates these archives from the `v0.4.0` tag; they contain the complete source, local browser app, documentation, tests and licenses.
+- [Direct ZIP download](https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v0.4.0.zip). Requires Python 3.10+ and curl.
+- This source release has no separately uploaded installer, checksum file or publisher signature.
 
 Extract the ZIP and follow [Install and run](https://github.com/ll2Rawll/ViceCitySaves/blob/v0.4.0/README.md#install-and-run). Instructions cover Windows, macOS and Linux. There is no bundled Python runtime, Windows installer or notarized macOS application in this release.
 

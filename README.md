@@ -49,7 +49,7 @@ Automated tests and real browser import/save/export checks have passed with synt
 
 Choose either the release ZIP or Git:
 
-1. Download **`ViceCitySaves-0.4.0-source.zip`** from [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.4.0), extract it and open a terminal in the extracted folder.
+1. Open [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.4.0) and choose **Source code (zip)** under **Assets**, or [download the v0.4.0 ZIP directly](https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v0.4.0.zip). Extract it and open a terminal in the extracted `ViceCitySaves-0.4.0` folder.
 2. Or clone the repository:
 
    ```sh
@@ -57,7 +57,7 @@ Choose either the release ZIP or Git:
    cd ViceCitySaves
    ```
 
-The release includes `SHA256SUMS.txt` for checking the ZIP. Compare it with `Get-FileHash .\ViceCitySaves-0.4.0-source.zip -Algorithm SHA256` in PowerShell, `shasum -a 256 ViceCitySaves-0.4.0-source.zip` on macOS, or `sha256sum ViceCitySaves-0.4.0-source.zip` on Linux. A checksum detects file changes; it is not a publisher signature.
+GitHub generates the ZIP and tar.gz downloads from the `v0.4.0` tag. This source release has no separately uploaded installer, checksum file or publisher signature. To use the same version through Git, run `git checkout v0.4.0` after cloning.
 
 ### Windows
 
