@@ -45,6 +45,14 @@ class DesktopShell(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'renderer stopped'):
             shell.unsaved_changes(window)
 
+    def test_exports_allow_only_the_current_editors_blob_origin(self):
+        origin = 'http://127.0.0.1:1234'
+        self.assertTrue(shell.internal_url(origin + '/api/state', origin))
+        self.assertTrue(shell.internal_url('blob:' + origin + '/export-id', origin))
+        for target in ['blob:http://127.0.0.1:9999/x', 'blob:https://example.com/x',
+                       'blob:null/x', 'file:///C:/save', origin + '.example.com/x']:
+            self.assertFalse(shell.internal_url(target, origin))
+
     def test_each_backend_has_its_own_secret(self):
         first, second = shell.Backend('.'), shell.Backend('.')
         self.assertNotEqual(first.token, second.token)

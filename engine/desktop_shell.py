@@ -20,6 +20,15 @@ def external_url(url):
     return parsed.scheme in ('http', 'https') and bool(parsed.hostname) and not parsed.username and not parsed.password
 
 
+def internal_url(url, origin):
+    # Export uses blob URLs created by this editor. Let WebView2 deliver them
+    # to its native Save As handler, while rejecting blobs from other origins.
+    target = url[5:] if url.startswith('blob:') else url
+    parsed = urlsplit(target)
+    expected = urlsplit(origin)
+    return (parsed.scheme, parsed.netloc) == (expected.scheme, expected.netloc)
+
+
 class Backend:
     def __init__(self, base):
         self.base = Path(base)
@@ -189,9 +198,7 @@ def run(base):
 
             def navigate(_sender, args):
                 target = str(args.Uri)
-                parsed = urlsplit(target)
-                local = parsed.scheme == 'http' and parsed.netloc == f'127.0.0.1:{backend.port}'
-                if not local and target != 'about:blank':
+                if not internal_url(target, backend.origin) and target != 'about:blank':
                     args.Cancel = True
                     if external_url(target):
                         threading.Thread(target=webbrowser.open, args=(target,), daemon=True).start()

@@ -72,7 +72,7 @@ def check_desktop(exe, base, env, version):
             def evaluate(expression, *args):
                 if args:
                     expression = '(' + expression + ')(' + json.dumps(args[0]) + ')'
-                result = cdp.send('Runtime.evaluate', {'expression': expression, 'returnByValue': True, 'awaitPromise': True})
+                result = cdp.send('Runtime.evaluate', {'expression': expression, 'returnByValue': True, 'awaitPromise': True, 'userGesture': True})
                 assert 'exceptionDetails' not in result, result.get('exceptionDetails')
                 return result['result'].get('value')
 
@@ -89,6 +89,7 @@ def check_desktop(exe, base, env, version):
             page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
             page.locator('[data-sgpm-choice="playstation"]').click()
             page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
+            page.wait_for_timeout(1000)  # let the console chooser's exit animation finish
             state = evaluate("fetch('/api/state').then(r=>r.json())")
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
             assert state['shell'] == 'windows/1.0'
@@ -158,7 +159,7 @@ def check_desktop(exe, base, env, version):
             page.locator('[data-act="tab"][data-tab="money"]').first.click()
             money_input = page.locator(f'input[data-edit="money"][data-inv="{cash["inv"]}"][data-idx="{cash["idx"]}"]')
             original = money_input.input_value()
-            money_input.fill(str(int(original) + 1))
+            money_input.fill(str(float(original) + 1))
             wait_js('window.ViceCityDesktop.hasUnsavedChanges()')
             user32.PostMessageW(hwnd, 0x0010, 0, 0)
             confirmation = Desktop(backend='uia').window(title='Unsaved changes', control_type='Window', process=process.pid)
@@ -173,6 +174,10 @@ def check_desktop(exe, base, env, version):
             assert process.wait(timeout=20) == 0
             engine.wait(timeout=10)
             checks.append('Closing the native window ends its owned editor service')
+    except Exception:
+        ImageGrab.grab().save(root / 'build_out/release/windows-failure.png')
+        print('Desktop windows:', [(w.window_text(), w.process_id()) for w in Desktop(backend='uia').windows()])
+        raise
     finally:
         try:
             children = psutil.Process(process.pid).children(recursive=True)
