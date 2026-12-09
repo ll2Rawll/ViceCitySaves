@@ -116,10 +116,11 @@ def unsaved_changes(window):
 
 
 def run(base):
-    from windows_lifecycle import single_window
+    from windows_lifecycle import single_window, own_desktop_process_tree
     with single_window() as first:
         if not first:
             return
+        own_desktop_process_tree()
         import webview
         backend = Backend(base)
         backend.start()
@@ -205,6 +206,12 @@ def run(base):
                 pass
 
         def monitor():
+            if not window.events.loaded.wait(45) and not approved.is_set():
+                window.create_confirmation_dialog('The app window could not load',
+                                                  'Close ViceCitySaves and run the latest setup to repair the window component.')
+                approved.set()
+                window.destroy()
+                return
             backend.process.wait()
             if not approved.is_set():
                 approved.set()
@@ -216,6 +223,8 @@ def run(base):
         try:
             webview.start(monitor, gui='edgechromium', debug=False, private_mode=False,
                           storage_path=str(user_data / 'webview'))
+            if not window.events.shown.is_set():
+                raise RuntimeError('WebView2 could not create the app window. Run the latest setup to repair it.')
         finally:
             approved.set()
             backend.stop()

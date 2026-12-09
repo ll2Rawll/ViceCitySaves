@@ -3,6 +3,20 @@ import contextlib
 import ctypes
 import time
 from ctypes import wintypes
+from types import SimpleNamespace
+
+_host_job = None
+
+
+def own_desktop_process_tree():
+    """Keep a job handle until OS process teardown, including WebView2 children.
+
+    The host is itself a member: deliberately do not CloseHandle during normal
+    Python cleanup. Windows closes it on exit and ends any remaining children.
+    """
+    global _host_job
+    if _host_job is None:
+        _host_job = ProcessJob(SimpleNamespace(_handle=-1))
 
 
 def kernel32():

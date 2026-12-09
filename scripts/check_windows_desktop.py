@@ -33,6 +33,16 @@ def check_desktop(exe, base, env, version):
         return {p.pid for p in psutil.process_iter(['name'])
                 if (p.info['name'] or '').lower() in ('msedge.exe', 'chrome.exe', 'firefox.exe', 'iexplore.exe')}
 
+    def owned_engines(pid):
+        result = []
+        for child in psutil.Process(pid).children(recursive=True):
+            try:
+                if '--no-browser' in child.cmdline():
+                    result.append(child)
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
+        return result
+
     before_browsers = browser_pids()
     native_env = dict(env)
     native_env.pop('SAVEGARAGE_NO_BROWSER', None)
@@ -58,6 +68,11 @@ def check_desktop(exe, base, env, version):
             context = browser.contexts[0]
             page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
             page.wait_for_function('Boolean(window.ViceCityDesktop)', timeout=45000)
+            # Windows starts with the console chooser. Choose the ordinary local
+            # file route; no console/account connection is made by this test.
+            page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
+            page.locator('[data-sgpm-choice="playstation"]').click()
+            page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
             state = page.evaluate("fetch('/api/state').then(r=>r.json())")
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
             assert state['shell'] == 'windows/1.0'
@@ -79,14 +94,12 @@ def check_desktop(exe, base, env, version):
                 raise AssertionError('Private desktop API accepted a request without its session cookie.')
             checks.append('Private desktop API rejects requests outside its authenticated window')
 
-            children = psutil.Process(process.pid).children(recursive=True)
-            engines = [p for p in children if '--no-browser' in p.cmdline()]
+            engines = owned_engines(process.pid)
             assert len(engines) == 1
             engine = engines[0]
             subprocess.run([str(exe)], cwd=base, env=native_env, timeout=30, check=True)
             assert engine.is_running() and process.poll() is None
-            assert len([p for p in psutil.Process(process.pid).children(recursive=True)
-                        if '--no-browser' in p.cmdline()]) == 1
+            assert len(owned_engines(process.pid)) == 1
             checks.append('Second launch activates the existing app instead of starting another engine')
 
             sys.path.insert(0, str(root / 'tests'))
@@ -96,9 +109,7 @@ def check_desktop(exe, base, env, version):
             source = base / 'SARC0003'
             source.write_bytes(sample)
             # Exercise the editor's real file input and platform detection.
-            picker = page.locator('[data-act="open-local-pick"]')
-            if picker.count():
-                picker.first.click()
+            page.locator('.vc-open-save[data-act="open-local-pick"]').click()
             page.locator('input[data-local-open]').first.set_input_files(str(source))
             page.wait_for_function("fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)", timeout=30000)
             opened = page.evaluate("fetch('/api/state').then(r=>r.json())")
@@ -133,6 +144,10 @@ def check_desktop(exe, base, env, version):
             engine.wait(timeout=10)
             checks.append('Closing the native window ends its owned editor service')
     finally:
+        try:
+            children = psutil.Process(process.pid).children(recursive=True)
+        except psutil.NoSuchProcess:
+            children = []
         if process.poll() is None:
             process.kill()
             process.wait(timeout=10)
@@ -142,6 +157,10 @@ def check_desktop(exe, base, env, version):
             except psutil.TimeoutExpired:
                 engine.kill()
                 raise AssertionError('Desktop process left its engine running.')
+        _, alive = psutil.wait_procs(children, timeout=10)
+        for child in alive:
+            child.kill()
+        assert not alive, 'Desktop process left an embedded renderer running.'
     # Verify forced host termination independently of normal window cleanup.
     process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
     engine = None
@@ -149,16 +168,19 @@ def check_desktop(exe, base, env, version):
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
             assert process.poll() is None
-            candidates = [p for p in psutil.Process(process.pid).children(recursive=True) if '--no-browser' in p.cmdline()]
+            candidates = owned_engines(process.pid)
             if candidates and user32.FindWindowW(None, 'ViceCitySaves'):
                 engine = candidates[0]
                 break
             time.sleep(0.3)
         assert engine is not None
+        children = psutil.Process(process.pid).children(recursive=True)
         process.kill()
         process.wait(timeout=10)
         engine.wait(timeout=10)
-        checks.append('Forced desktop termination also ends the owned editor process')
+        _, alive = psutil.wait_procs(children, timeout=10)
+        assert not alive, 'Forced close left a desktop child process running.'
+        checks.append('Forced desktop termination ends the editor and embedded renderer processes')
     finally:
         if process.poll() is None:
             process.kill()

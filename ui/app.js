@@ -19953,8 +19953,8 @@
     mast.addEventListener('pointerleave', () => aim(0));
   })();
   $('#quit').addEventListener('click', () => {
-    if (!confirm(T('Quit Save Garage? Edits you haven\u2019t saved here are lost.'))) return;
-    dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Save Garage has closed</h1><p>You can close this tab.</p></section></main>'; })
+    if (!confirm(T('Quit ViceCitySaves? Edits you haven\u2019t saved here are lost.'))) return;
+    dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>ViceCitySaves has closed</h1><p>You can close this window.</p></section></main>'; })
       .catch(e => problemToast(e));
   });
 
