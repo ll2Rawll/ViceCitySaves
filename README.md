@@ -24,6 +24,10 @@ See [the detailed design plan](docs/VICECITYSAVES-DESIGN.md) and [validation rep
 
 The fork is pinned to upstream commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. Upstream binary updates cannot install over this fork. Original configuration/protocol names remain for compatibility. Desktop data is stored separately as `ViceCitySaves`; source builds use this checkout's `data/`.
 
+## Cheat unlock research
+
+The inherited editor already includes Completion → Cheats. [The research report](docs/VICECITYSAVES-CHEAT-RESEARCH.md) explains the existing implementation, the 61 supported mappings versus the disputed Super Jump entry, early-story use and the verification performed.
+
 ## License and credits
 
 GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Keep [LICENSE](LICENSE), NOTICE, source availability and attribution when distributing. Artwork has separate credits and is not GPL; see [CREDITS.md](CREDITS.md) and [ui/art/CREDITS.md](ui/art/CREDITS.md). The new V/sunset mark is original to this modification.
