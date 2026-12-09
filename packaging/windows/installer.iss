@@ -33,6 +33,7 @@ AppMutex=Local\ViceCitySaves-Desktop
 
 [Files]
 Source: "..\..\build_out\dist\ViceCitySaves\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\build_out\cache\MicrosoftEdgeWebview2Setup.exe"; Flags: dontcopy
 
 [Icons]
 Name: "{autoprograms}\ViceCitySaves"; Filename: "{app}\ViceCitySaves.exe"; WorkingDir: "{app}"
@@ -43,3 +44,31 @@ Filename: "{app}\ViceCitySaves.exe"; Description: "Open ViceCitySaves"; Flags: n
 
 ; No user-data deletion: uninstalling never removes saves, backups or settings
 ; from %LOCALAPPDATA%\ViceCitySaves.
+
+[Code]
+function HasWebView2: Boolean;
+var
+  Version: String;
+  Key: String;
+begin
+  Key := 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  Result := (RegQueryStringValue(HKCU, Key, 'pv', Version) and (Version <> '') and (Version <> '0.0.0.0')) or
+            (RegQueryStringValue(HKLM32, Key, 'pv', Version) and (Version <> '') and (Version <> '0.0.0.0')) or
+            (RegQueryStringValue(HKLM64, Key, 'pv', Version) and (Version <> '') and (Version <> '0.0.0.0'));
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ExitCode: Integer;
+begin
+  Result := '';
+  if not HasWebView2 then begin
+    WizardForm.StatusLabel.Caption := 'Setting up the ViceCitySaves app window...';
+    ExtractTemporaryFile('MicrosoftEdgeWebview2Setup.exe');
+    if not Exec(ExpandConstant('{tmp}\MicrosoftEdgeWebview2Setup.exe'), '/silent /install', '', SW_HIDE,
+                ewWaitUntilTerminated, ExitCode) then
+      Result := 'Windows could not start the app-window component setup. Please run setup again.'
+    else if not HasWebView2 then
+      Result := 'The app-window component could not be installed. Connect to the internet and run setup again. Your saves have not been changed.';
+  end;
+end;

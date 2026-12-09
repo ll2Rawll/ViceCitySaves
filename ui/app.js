@@ -20297,6 +20297,10 @@
     act('/api/console', {host}, st => { S.manualView = null; onState(st); autoPackReturn(st); });
   });
 
+  // Read-only close-state query for the native window; no Python API is exposed.
+  window.ViceCityDesktop = Object.freeze({hasUnsavedChanges: () => Boolean(
+    !reloading && S.state?.slots?.some(x => editCount(draftOf(x.file), x.file) && dirty(x))
+  )});
   window.addEventListener('beforeunload', e => {
     if (reloading) return;                       // reloadForVersion: the edits come back after the reload
     const s = S.state?.slots?.find(x => editCount(draftOf(x.file), x.file) && dirty(x));

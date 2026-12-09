@@ -3,6 +3,8 @@ setlocal
 cd /d "%~dp0.."
 rem Build in a dedicated Python 3.12 x64 environment with:
 rem python -m pip install -r packaging\windows\requirements.txt
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\prepare_windows_runtime.ps1
+if errorlevel 1 exit /b 1
 python -m PyInstaller packaging\windows\ViceCitySaves.spec --noconfirm --clean --distpath build_out\dist --workpath build_out\work
 if errorlevel 1 exit /b 1
 for /f "delims=" %%V in ('python -c "import json; print(json.load(open('VICECITYSAVES.json'))['version'])"') do set "VCS_VERSION=%%V"

@@ -1,0 +1,168 @@
+"""Exercise the installed native window, embedded renderer and Windows dialogs.
+
+CDP is enabled only by the test process's WebView2 environment variable. The
+shipping app does not set a debugging port or enable developer tools.
+"""
+import ctypes
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from ctypes import wintypes
+from pathlib import Path
+
+
+def check_desktop(exe, base, env, version):
+    import psutil
+    from PIL import ImageGrab
+    from playwright.sync_api import sync_playwright
+    from pywinauto import Desktop
+
+    root = Path(__file__).resolve().parents[1]
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user32.FindWindowW.restype = wintypes.HWND
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+
+    def browser_pids():
+        return {p.pid for p in psutil.process_iter(['name'])
+                if (p.info['name'] or '').lower() in ('msedge.exe', 'chrome.exe', 'firefox.exe', 'iexplore.exe')}
+
+    before_browsers = browser_pids()
+    native_env = dict(env)
+    native_env.pop('SAVEGARAGE_NO_BROWSER', None)
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        debug_port = sock.getsockname()[1]
+    native_env['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = f'--remote-debugging-port={debug_port}'
+    process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
+    checks = []
+    engine = None
+    try:
+        with sync_playwright() as playwright:
+            deadline = time.monotonic() + 90
+            while True:
+                assert process.poll() is None, 'Desktop process stopped before its window loaded.'
+                try:
+                    browser = playwright.chromium.connect_over_cdp(f'http://127.0.0.1:{debug_port}', timeout=2500)
+                    break
+                except Exception:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError('Embedded WebView2 did not start.')
+                    time.sleep(0.5)
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
+            page.wait_for_function('Boolean(window.ViceCityDesktop)', timeout=45000)
+            state = page.evaluate("fetch('/api/state').then(r=>r.json())")
+            assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
+            assert state['shell'] == 'windows/1.0'
+            hwnd = user32.FindWindowW(None, 'ViceCitySaves')
+            assert hwnd, 'Native ViceCitySaves window not found.'
+            rect = wintypes.RECT()
+            assert user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom)).save(root / 'build_out/release/windows-desktop.png')
+            assert not (browser_pids() - before_browsers), 'The app opened an external browser.'
+            checks.append('Dedicated ViceCitySaves window renders the editor without launching a browser')
+
+            origin = page.evaluate('location.origin')
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            try:
+                opener.open(origin + '/api/state', timeout=5)
+            except urllib.error.HTTPError as error:
+                assert error.code == 403
+            else:
+                raise AssertionError('Private desktop API accepted a request without its session cookie.')
+            checks.append('Private desktop API rejects requests outside its authenticated window')
+
+            children = psutil.Process(process.pid).children(recursive=True)
+            engines = [p for p in children if '--no-browser' in p.cmdline()]
+            assert len(engines) == 1
+            engine = engines[0]
+            subprocess.run([str(exe)], cwd=base, env=native_env, timeout=30, check=True)
+            assert engine.is_running() and process.poll() is None
+            assert len([p for p in psutil.Process(process.pid).children(recursive=True)
+                        if '--no-browser' in p.cmdline()]) == 1
+            checks.append('Second launch activates the existing app instead of starting another engine')
+
+            sys.path.insert(0, str(root / 'tests'))
+            from test_platforms import money_jsav
+            import money
+            sample = money_jsav()
+            source = base / 'SARC0003'
+            source.write_bytes(sample)
+            # Exercise the editor's real file input and platform detection.
+            picker = page.locator('[data-act="open-local-pick"]')
+            if picker.count():
+                picker.first.click()
+            page.locator('input[data-local-open]').first.set_input_files(str(source))
+            page.wait_for_function("fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)", timeout=30000)
+            opened = page.evaluate("fetch('/api/state').then(r=>r.json())")
+            cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
+            change = {'inv': cash['inv'], 'idx': cash['idx'], 'kind': 'cash',
+                      'value': cash['value'], 'newValue': 501}
+            body = {'slot': opened['slots'][0]['file'], 'selectionId': opened['selectionId'], 'money': [change]}
+            page.evaluate("body => fetch('/api/patch', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json())", body)
+            page.wait_for_function("fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')", timeout=30000)
+            exported = base / 'native-export-SARC0003'
+            # Use the same blob-download path as the editor's Export button.
+            page.evaluate("""async selection => {
+                const response = await fetch('/api/local-file?selectionId=' + selection);
+                const url = URL.createObjectURL(await response.blob());
+                const link = document.createElement('a');
+                link.href = url; link.download = 'SARC0003'; document.body.append(link); link.click(); link.remove();
+            }""", opened['selectionId'])
+            dialog = Desktop(backend='uia').window(title='Save As', control_type='Window', process=process.pid)
+            dialog.wait('visible', timeout=20)
+            dialog.child_window(auto_id='1001', control_type='Edit').set_edit_text(str(exported))
+            dialog.child_window(title='Save', control_type='Button', auto_id='1').click()
+            deadline = time.monotonic() + 15
+            while not exported.exists() and time.monotonic() < deadline:
+                time.sleep(0.2)
+            assert exported.exists(), 'Native Save As did not write the export.'
+            assert next(item for item in money.scan(exported.read_bytes())['items'] if item['kind'] == 'cash')['value'] == 501
+            assert source.read_bytes() == sample
+            checks.append('Embedded file import, save edit and native Save As export preserve the original file')
+
+            user32.PostMessageW(hwnd, 0x0010, 0, 0)  # normal title-bar close
+            assert process.wait(timeout=20) == 0
+            engine.wait(timeout=10)
+            checks.append('Closing the native window ends its owned editor service')
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=10)
+        if engine is not None:
+            try:
+                engine.wait(timeout=10)
+            except psutil.TimeoutExpired:
+                engine.kill()
+                raise AssertionError('Desktop process left its engine running.')
+    # Verify forced host termination independently of normal window cleanup.
+    process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
+    engine = None
+    try:
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline:
+            assert process.poll() is None
+            candidates = [p for p in psutil.Process(process.pid).children(recursive=True) if '--no-browser' in p.cmdline()]
+            if candidates and user32.FindWindowW(None, 'ViceCitySaves'):
+                engine = candidates[0]
+                break
+            time.sleep(0.3)
+        assert engine is not None
+        process.kill()
+        process.wait(timeout=10)
+        engine.wait(timeout=10)
+        checks.append('Forced desktop termination also ends the owned editor process')
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=10)
+        if engine is not None and engine.is_running():
+            engine.kill()
+    return checks

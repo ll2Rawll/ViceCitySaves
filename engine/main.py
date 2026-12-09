@@ -68,6 +68,10 @@ def _options(argv):
             raise SystemExit('--host must be an IP address, for example 192.168.1.20')
 
 
+def desktop_requested(frozen, platform, argv):
+    return frozen and platform == 'nt' and '--no-browser' not in argv and '--mod' not in argv
+
+
 def run():
     _fix_stdio()
     if len(sys.argv) >= 3 and sys.argv[1] == '--mod':
@@ -78,6 +82,11 @@ def run():
         _options(sys.argv[1:])
         import bootstrap                # installs an update downloaded earlier, before the app's modules load
         bootstrap.run(BASE)
+        if desktop_requested(FROZEN, os.name, sys.argv[1:]):
+            import desktop_shell, desktop_startup
+            with desktop_startup.install_guard():
+                desktop_shell.run(BASE)
+            return
         import app
         if FROZEN and os.name == 'nt':
             import desktop_startup

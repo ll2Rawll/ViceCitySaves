@@ -119,6 +119,8 @@ def check(installer):
             request('/api/quit', b'{}')
             assert process.wait(timeout=20) == 0
             process = None
+            from check_windows_desktop import check_desktop
+            report['checks'].extend(check_desktop(exe, base, env, version))
             setup()
             assert marker.read_text(encoding='utf-8').startswith('Keep user data')
             report['checks'].append('Reinstallation preserves existing user data')

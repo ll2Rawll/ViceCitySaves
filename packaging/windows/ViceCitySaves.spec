@@ -2,7 +2,7 @@
 import json
 import sys
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_submodules, collect_data_files, copy_metadata
 
 root = Path(SPECPATH).parents[1]
 paths = [str(root / name) for name in ('engine', 'engine/workers', 'vendor')]
@@ -31,11 +31,19 @@ modules = sorted(p.stem for p in (root / 'engine').glob('*.py') if p.stem != 'ma
 modules += collect_submodules('xbox_cloud')
 modules += collect_submodules('poc')
 modules += sorted(p.stem for p in (root / 'engine' / 'workers').glob('*.py'))
+modules += ['webview.platforms.winforms', 'webview.platforms.edgechromium', 'clr', 'pythonnet']
 data = [(str(root / name), name) for name in ('ui', 'vendor')]
 data += [(str(root / 'engine' / 'workers'), 'engine/workers'),
          (str(root / 'engine' / 'xbox_cloud' / 'windows'), 'xbox_cloud/windows')]
 data += [(str(root / name), '.') for name in
          ('VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'README.md')]
+data += collect_data_files('webview')
+for dependency in ('pywebview', 'pythonnet', 'clr_loader', 'proxy_tools', 'bottle',
+                   'typing_extensions', 'cryptography', 'psutil', 'cffi', 'pycparser'):
+    data += copy_metadata(dependency)
+python_license = Path(sys.base_prefix) / 'LICENSE.txt'
+if python_license.exists():
+    data += [(str(python_license), 'licenses/python')]
 a = Analysis([str(root / 'engine' / 'main.py')], pathex=paths,
              binaries=[], datas=data, hiddenimports=modules, hookspath=[],
              hooksconfig={}, runtime_hooks=[], excludes=[], noarchive=False)
