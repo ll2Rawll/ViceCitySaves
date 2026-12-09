@@ -35,7 +35,12 @@
     });
     if (focus) tab.focus();
     const status = document.getElementById('copy-status');
-    if (group.dataset.tabs === 'os') status.textContent = '';
+    if (group.dataset.tabs === 'os') {
+      status.textContent = '';
+      const sourceSetup = tab.id !== 'os-tab-windows';
+      document.getElementById('copy-commands').hidden = !sourceSetup;
+      document.querySelector('.install-instruction').hidden = !sourceSetup;
+    }
   };
   document.querySelectorAll('[data-tabs]').forEach(group => {
     const tabs = [...group.querySelectorAll('[role=tab]')];
@@ -83,9 +88,9 @@
 
   const copyButton = document.getElementById('copy-commands');
   const copyStatus = document.getElementById('copy-status');
-  copyButton.hidden = false;
   copyButton.addEventListener('click', async () => {
     const code = document.querySelector('.os-panel:not([hidden]) code');
+    if (!code) return;
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(code.textContent);

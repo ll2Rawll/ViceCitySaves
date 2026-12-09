@@ -60,9 +60,8 @@ def check(axe=None):
             assert page.title() == "ViceCitySaves — Your city. Your rules."
             assert page.locator("h1").count() == 1
             download = page.locator(".button-download")
-            assert download.get_attribute("href") == "https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v0.4.0.zip"
-            assert "Python 3.10+" in page.locator(".setup-note").inner_text()
-            assert "isn’t a one-click installer" in page.locator(".setup-note").inner_text()
+            assert download.get_attribute("href") == "https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.5.0/ViceCitySaves-0.5.0-windows-x64-setup.exe"
+            assert "Python and dependencies are included" in page.locator(".setup-note").inner_text()
             assert page.locator("html").evaluate("e => e.classList.contains('motion-paused')")
             assert page.locator(".motion-toggle").is_disabled()
             assert page.locator(".ticker-track").evaluate("e=>getComputedStyle(e).animationPlayState") == "paused"
@@ -107,6 +106,14 @@ def check(axe=None):
                 page.locator(f"#os-tab-{os}").click()
                 panel = page.locator(f"#os-{os}")
                 assert panel.is_visible()
+                if os == "windows":
+                    assert panel.locator(".setup-steps li").count() == 3
+                    assert panel.locator("code").count() == 0
+                    assert page.locator("#copy-commands").is_hidden()
+                    assert page.locator(".install-instruction").is_hidden()
+                    report["os_panels"].append(os)
+                    continue
+                assert page.locator(".source-download").get_attribute("href").endswith("/v0.5.0.zip")
                 code = panel.locator("code").inner_text()
                 assert "requirements.txt" in code and "--open" in code
                 assert len(code.splitlines()) == 3
