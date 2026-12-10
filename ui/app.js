@@ -1621,6 +1621,8 @@
     const view = viewFor(st);
     if (xboxUI() && !SIDE.includes(view) && (view !== 'edit' || !st.xboxCloud?.editorActive)) {
       S.shownView = 'xbox-' + view; S.mainKey = '';
+      document.body.dataset.vcView = S.shownView;
+      document.getElementById('vc-page-label').textContent = 'Xbox / ' + view;
       window.SGXboxFlow.renderInto(main);
       return;
     }
@@ -2530,27 +2532,21 @@
         <button type="button" data-vc-capabilities>${ic('world')}<span>Explore</span></button>
       </nav>
       <section class="vc-stage" aria-labelledby="vc-welcome-h">
-        <div class="vc-scene" aria-hidden="true"><img src="art/texture-night-city-1600.webp" alt=""></div>
         <div class="vc-intro">
-          <p class="vc-eyebrow"><span></span> A LITTLE VICE. A LOT OF POSSIBILITY.</p>
-          <h1 id="vc-welcome-h">Same city.<br><em>New possibilities.</em></h1>
-          <p class="vc-intro-copy">Your story doesn’t end at the save screen.<br>Make the next chapter yours.</p>
+          <p class="vc-eyebrow"><span></span> YOUR STORY. STILL UNWRITTEN.</p>
+          <h1 id="vc-welcome-h">One city.<br><em>Endless</em><br>possibilities.</h1>
+          <p class="vc-intro-copy">A personal workspace for your next chapter.<br>Your garage, your characters, your world.</p>
           <div class="vc-start-actions">
             <button class="vc-open-save" type="button" ${onThisComputer() ? 'data-act="open-local-pick"' : 'data-vc-preview-open'}>${ic('upload')}<span>Open a save</span>${ic('arrow-right')}</button>
             <button class="vc-connect-link" type="button" data-vc-connect>${ic('console')}Connect a PS5${ic('chevron-right')}</button>
           </div>
           <p class="vc-reassurance">${ic('lock')} Your originals stay untouched. Your possibilities don’t.</p>
         </div>
-        <div class="vc-save-portal" aria-label="No save loaded">
-          <div class="vc-portal-back vc-portal-back-one"></div><div class="vc-portal-back vc-portal-back-two"></div>
-          <div class="vc-portal-face">
-            <div class="vc-portal-top"><span class="vc-monogram" data-no-i18n>V/C</span><span>STORY ARCHIVE<br><b>VOL. 01</b></span>${ic('save')}</div>
-            <div class="vc-portal-art" aria-hidden="true"><span class="vc-orbit vc-orbit-one"></span><span class="vc-orbit vc-orbit-two"></span><span class="vc-orbit vc-orbit-three"></span><svg viewBox="0 0 120 140"><defs><linearGradient id="vc-file-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0b6d1" stop-opacity=".65"/><stop offset="1" stop-color="#a6eee0" stop-opacity=".1"/></linearGradient></defs><path d="M27 10h45l24 25v91a6 6 0 0 1-6 6H27a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z" fill="url(#vc-file-glass)" stroke="#eadcf5" stroke-opacity=".65"/><path d="M72 10v26h24M40 69l18 28 22-41" fill="none" stroke="#f4e8f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vc-portal-plus">+</span></div>
-            <div class="vc-portal-copy"><span class="vc-empty-label">NO SAVE LOADED</span><h2>Room for a new story.</h2><p>Bring a save. We’ll take it from here.</p></div>
-            <div class="vc-portal-foot"><span>PS5 / XBOX / VICTORY / WHIPLASH</span>${ic('arrow-right')}</div>
-          </div>
-          <span class="vc-portal-coordinate" data-no-i18n>25°46′ N &nbsp; 80°11′ W &nbsp; / &nbsp; VICE CITY</span>
-        </div>
+        <figure class="vc-city-cover">
+          <img src="art/texture-sunset-palms-1600.webp" alt="Palm trees over the Vice City waterfront at sunset" width="1600" height="900" fetchpriority="high">
+          <div class="vc-cover-index" aria-hidden="true"><span>VCS / FIELD GUIDE</span><span>01</span></div>
+          <figcaption><span class="vc-cover-kicker">LEONIDA, AFTER HOURS</span><strong>A city worth<br>coming back to.</strong><span class="vc-cover-status">${ic('save')} No save loaded <span aria-hidden="true">${ic('arrow-right')}</span></span></figcaption>
+        </figure>
         <div class="vc-stage-foot"><span>BUILT FOR THE WAY YOU PLAY</span><span>SINGLE PLAYER. ENDLESS POSSIBILITIES.</span><span class="vc-scroll-cue">EXPLORE BELOW ${ic('chevron-down')}</span></div>
       </section>
       <details class="vc-connection-sheet" data-keep="vcConnect" id="vc-connect" ${S.keep.vcConnect || S.searching || list || returnFile ? 'open' : ''}>
@@ -3146,7 +3142,8 @@
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
-      ${home ? head + stepGuide('edit') + autoNote + (multi ? row : '') : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
+      ${home ? '' : '<div class="vc-editor-layout">'}
+      ${home ? head + stepGuide('edit') + autoNote + (multi ? row : '') : sectionNav(sel) + '<div class="vc-editor-content">' + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
       ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? '' : `${WDC_HOST}
@@ -3157,7 +3154,8 @@
       ${home ? taskHub(s) : ''}
       ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
       <section ${home ? 'id="panel" aria-labelledby="glance-h"' : `role="tabpanel" id="panel" aria-labelledby="tab-${sel}"`}>${home ? `<h2 class="h3 glance-h" id="glance-h">At a glance</h2>` : ''}${panel(s)}</section>
-      ${home && otherWays ? `<div class="edit-more">${otherWays}</div>` : ''}`;
+      ${home && otherWays ? `<div class="edit-more">${otherWays}</div>` : ''}
+      ${home ? '' : '</div></div>'}`;
   }
 
   // the home of the Edit step: what people come to do, each a card with what it covers and its edits so far; the other
@@ -13397,7 +13395,10 @@
   }
   function pmPin() {
     const nav = document.querySelector('.edit-nav');
-    const h = nav ? Math.round(nav.getBoundingClientRect().height) + 8 : 0;
+    // Only a horizontal sticky header occupies the workbench's top edge.
+    // The editorial tool index sits beside it (or scrolls normally on phones).
+    const beside = nav?.parentElement.classList.contains('vc-editor-layout') && getComputedStyle(nav.parentElement).display === 'grid';
+    const h = nav && !beside && getComputedStyle(nav).position === 'sticky' ? Math.round(nav.getBoundingClientRect().height) + 8 : 16;
     if (h && document.documentElement.style.getPropertyValue('--pm-top') !== h + 'px') document.documentElement.style.setProperty('--pm-top', h + 'px');
     // MY MODS: the Your cars strip sticks under that bar too; the 3D view and the search box stick under the strip
     const pick = document.querySelector('.ge-pick'), h2 = h + (pick ? Math.round(pick.getBoundingClientRect().height) + 6 : 0);
@@ -19985,9 +19986,11 @@
     if (e.target.matches?.('.ge-sw') && geSwatchKey(e)) return;
     // the section buttons and sub-tabs are tabs: the arrow keys, Home and End move between them, Enter or Space opens one
     const t = e.target.closest?.('.round[role="tab"], .ga-tab[role="tab"]');
-    if (!t || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    if (!t) return;
     const list = t.closest('[role="tablist"]');
-    const tabs = list ? $$('[role="tab"]', list) : $$('.round[role="tab"]'), i = tabs.indexOf(t), back = (e.key === 'ArrowLeft') !== (document.documentElement.dir === 'rtl');
+    const vertical = list?.getAttribute('aria-orientation') === 'vertical';
+    if (!(vertical ? ['ArrowUp', 'ArrowDown', 'Home', 'End'] : ['ArrowRight', 'ArrowLeft', 'Home', 'End']).includes(e.key)) return;
+    const tabs = list ? $$('[role="tab"]', list) : $$('.round[role="tab"]'), i = tabs.indexOf(t), back = vertical ? e.key === 'ArrowUp' : (e.key === 'ArrowLeft') !== (document.documentElement.dir === 'rtl');
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (back ? -1 : 1) + tabs.length) % tabs.length;
     e.preventDefault(); tabs[next].focus();
   });

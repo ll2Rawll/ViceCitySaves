@@ -2,7 +2,9 @@
 
 A static, dependency-free GitHub Pages site. Source files live in `website/` on `main`; the deployable copy lives at the root of `gh-pages`. The target URL is https://ll2rawll.github.io/ViceCitySaves/.
 
-The design uses an oversized condensed type system, two angled character-art panels, a dark print texture, a horizontal ticker, a tabbed tour of actual screenshots, an interactive BuckMe receipt, platform-specific install commands and native disclosure FAQs. Motion is transform-based, pointer work runs only on pointer events, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
+The Night Editorial layout pairs a dark green workspace with warm ivory type, coral actions and arched character artwork. The editor tour uses a horizontal feature index, followed by an interactive BuckMe statement, platform-specific install panels and disclosure FAQs. Credits and the 404 page share the same typography and spacing. `editorial.css` contains the layout layer; the original interaction hooks remain in place.
+
+Motion is transform-based, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
 
 ## Run locally
 

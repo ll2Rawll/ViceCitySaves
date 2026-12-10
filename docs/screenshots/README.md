@@ -1,6 +1,6 @@
 # ViceCitySaves screenshots
 
-These are captures of the actual local browser application made on 9 December 2026. They show the shipped After Hours interface, not the separate Night Service design prototype.
+These are captures of the actual local browser application made on 10 December 2026. They show the Night Editorial redesign on the review branch, not the separate Night Service design prototype.
 
 | File | What it shows |
 |---|---|
@@ -8,7 +8,7 @@ These are captures of the actual local browser application made on 9 December 20
 | `after-hours-mobile.png` | The same home screen at phone width |
 | `buckme-reserve.png` | The $50 million selection on a synthetic Premium-account fixture |
 | `military-garage.png` | Military builds and an armed APC staged in a synthetic garage fixture |
-| `wheel-workbench.png` | Marshall tyre/rim geometry on a synthetic Banshee in the actual 3D viewer |
+| `wheel-workbench.png` | The wheel workbench and blocked unsupported Marshall selections on a synthetic Banshee in the actual 3D viewer |
 
 Synthetic fixtures contain no player saves or real account data. Editor rendering and serialized part words do not prove in-game appearance, handling or payout behavior. Some floating application controls and sticky positioning were disabled only during component captures to keep the whole component visible.
 

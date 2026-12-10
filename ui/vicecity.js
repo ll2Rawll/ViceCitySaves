@@ -4,8 +4,16 @@
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   // The redesign is intentionally dark, including for returning users of the old light default.
   document.documentElement.dataset.vcTheme = 'dark';
-  document.querySelector('meta[name="theme-color"]').content = '#080b10';
+  document.querySelector('meta[name="theme-color"]').content = '#121514';
   document.querySelector('.vc-topbar').append(document.querySelector('#status'));
+  // Match keyboard semantics to the responsive editor index.
+  const syncToolIndex = () => {
+    const list = document.querySelector('.vc-editor-layout .sections');
+    if (list) list.setAttribute('aria-orientation', getComputedStyle(list).flexDirection === 'column' ? 'vertical' : 'horizontal');
+  };
+  new MutationObserver(syncToolIndex).observe(document.querySelector('main'), {childList:true, subtree:true});
+  addEventListener('resize', syncToolIndex);
+  syncToolIndex();
   const preview = document.documentElement.dataset.preview === 'true';
   if (preview) {
     const banner = document.createElement('div');
