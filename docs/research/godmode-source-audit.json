@@ -1,0 +1,3065 @@
+{
+  "scope": "Static public source inspection; no physical console or player save tested.",
+  "interpretation": "Direct native-call counts do not include imported or indirect calls and do not identify the target entity.",
+  "sources": {
+    "structs": {
+      "url": "https://raw.githubusercontent.com/ragetools/vi-natives/a8b349159fd28da7a86da203204b39dc5d92173c/structs/b930.json",
+      "sha256": "2a115f2f75e7b0fd64505ede0295a8a8ff74c7bfa99e1e6e5490bc77bdf6ffd0"
+    },
+    "scripts": {
+      "url": "https://raw.githubusercontent.com/ragetools/vi-data/83e3ab27f58fd6afef54bd1ba0d0a09052468b33/scripts.json",
+      "sha256": "bb5ea33bf953182e9031aa2c25f746fbb21dfdd2205d30e6c8b80c35e0081282"
+    }
+  },
+  "build": "xboxsx-930",
+  "program_count": 746,
+  "player_save": {
+    "type": "CPlayerPedSaveStructure",
+    "base": "CBaseSaveObject",
+    "base_field_count": 0,
+    "fields": [
+      {
+        "hash": "0x4E97DF33",
+        "name": null,
+        "type": "uint"
+      },
+      {
+        "hash": "0x0C928991",
+        "name": "Position",
+        "type": "Vec3V"
+      },
+      {
+        "hash": "0x2B1468F0",
+        "name": null,
+        "type": "bool"
+      },
+      {
+        "hash": "0x0834E1D0",
+        "name": "fHealth",
+        "type": "float"
+      },
+      {
+        "hash": "0x4802ABF7",
+        "name": "fMaxHealth",
+        "type": "float"
+      },
+      {
+        "hash": "0x1AB99A0D",
+        "name": "ProjDecalPerSessionRandomSeed",
+        "type": "int"
+      },
+      {
+        "hash": "0x1B02CAF4",
+        "name": "DiscoverableMemoryData",
+        "type": "array<struct CPlayerPedSaveStructure__SDiscoverableMemorySaveData, 7>"
+      }
+    ],
+    "unresolved_fields": [
+      {
+        "hash": "0x4E97DF33",
+        "name": null,
+        "type": "uint"
+      },
+      {
+        "hash": "0x2B1468F0",
+        "name": null,
+        "type": "bool"
+      }
+    ]
+  },
+  "native_labels": {
+    "0x7FB384F8DD8F14DF": "SET_PLAYER_INVINCIBLE",
+    "0x3BD903475A3C78C9": "SET_ENTITY_INVINCIBLE",
+    "0xBD98CF676638B3A1": "_SET_WANTED_SUPPRESSED",
+    "0x11DC91E6D75B42D3": "SET_MAX_WANTED_LEVEL",
+    "0x8A9EF83DB9739893": "_SET_FORCE_LAW_IGNORE_PED",
+    "0xFB5814D79144F589": "STAT_SET_CHEAT_IS_ACTIVE"
+  },
+  "drone_programs": [
+    {
+      "hash": "0x77F08DCA",
+      "name": "dronerace",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD934E3EC",
+      "name": "droneracinghub",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    }
+  ],
+  "direct_call_sites_by_program": [
+    {
+      "hash": "0x26AEA22E",
+      "name": "acthub",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8AD37FC4",
+      "name": "activityhub",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x16966C32",
+      "name": "airportheistdrone",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 22,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xF93F51FF",
+      "name": "airportheistdroneintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x974213CC",
+      "name": "airportheistfinale",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 18,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 6,
+        "_SET_FORCE_LAW_IGNORE_PED": 5,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x09C642EE",
+      "name": "airportheistrecruit",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xDBC26220",
+      "name": "airportheistrecruitintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x274A038C",
+      "name": "airportheistscope",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x22B017C9",
+      "name": "antiquechase",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 9,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7DDDED1A",
+      "name": "antiquegive",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x5EC51E5B",
+      "name": "antiquesearch",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 10,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x21193D88",
+      "name": "arcadegamehunter",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC8A2CAC4",
+      "name": "arcadegamesurvivor",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 14,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD5258221",
+      "name": "backseatholdup",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x73E0C081",
+      "name": "bankheistfinale",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 142,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 4,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x51656EA9",
+      "name": "beachinfluencer",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFD559AC6",
+      "name": "billionaireconfront",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xDE343EEE",
+      "name": "billionairefinale",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 124,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7937EE84",
+      "name": "billionairefun",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 53,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE1986541",
+      "name": "billionairehouseattack",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0B496285",
+      "name": "billionairemotel",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 28,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 6,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8F03F4F9",
+      "name": "billionairepenthouse",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 137,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x92E4B039",
+      "name": "billionairepickup",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 44,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 2,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0CB10EF9",
+      "name": "billionairered",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 15,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1E1804F6",
+      "name": "billionairewheelchairescape",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 73,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE29ED539",
+      "name": "bridgejumpers",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1CCE7D2B",
+      "name": "circlesofhelldrugtrip",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x098C0329",
+      "name": "clubdeal",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 70,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 5,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x21734AC6",
+      "name": "clubheli",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 44,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 3,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xDA8B7054",
+      "name": "clublaunchparty",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 30,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x93C25F1F",
+      "name": "clubmeet",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x54E02CA3",
+      "name": "clubpromoter",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x6BDA3A96",
+      "name": "clubscuffle",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 14,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xEDFB7F73",
+      "name": "clubstealcar",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 6,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x4049D28B",
+      "name": "clubtowerblock",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 15,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3A73C1AD",
+      "name": "clubvideo",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 8,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x339E3DC1",
+      "name": "clubvideoaftermath",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x91247C37",
+      "name": "coastguardcargoship",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA38F3719",
+      "name": "coastguardraid",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 36,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA71512E5",
+      "name": "coastguardsnifferdog",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 11,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1AD09E00",
+      "name": "coastguardstealhelis",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 63,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC41C3DEF",
+      "name": "compoundcriminalcartheftring",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x96C8A5C5",
+      "name": "compoundkingfishersbreedingcamp",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xEA776004",
+      "name": "conveniencestoregator",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7E299CB7",
+      "name": "copscatter",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 1,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xCA6D261C",
+      "name": "criminalfail",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 6,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3F825ED2",
+      "name": "cryptonut",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC00BE7F1",
+      "name": "cubanintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x4DEB9A45",
+      "name": "dealermissingperson",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC2143D0D",
+      "name": "deviantcomplete",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x32BC00F2",
+      "name": "dirtracerfinale",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 15,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xAD760ABE",
+      "name": "dirtracerfinaleintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x530A87AA",
+      "name": "discoverables",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x2AF71DD2",
+      "name": "drivebyai",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xEFA57AFC",
+      "name": "drivebyplayer",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x77F08DCA",
+      "name": "dronerace",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x448DB034",
+      "name": "duitractor",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3A4319F1",
+      "name": "dumpsterped",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9E3660FC",
+      "name": "finalecredits",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE27526D0",
+      "name": "freewaychallenge",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x91AEEEBB",
+      "name": "freewayprotests",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x17CA1D94",
+      "name": "gamemodes",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0E8E47D1",
+      "name": "gamemodes.story000",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 14,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xBD8809A2",
+      "name": "gangescape",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC9BD000B",
+      "name": "gangexecution",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x77EDAB43",
+      "name": "gunnut",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x220B60AA",
+      "name": "bankheistprepcartelkidnap",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 22,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB01828C8",
+      "name": "cubanvaultrobbery",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 3,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x36E7F7BD",
+      "name": "worldevents.enterprises.story000",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1689EF4B",
+      "name": "treasurehuntercharter",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 12,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x834813F8",
+      "name": "robberbankjobintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3696363D",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE47A9882",
+      "name": "worldevents.shops",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 9,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x6AF44AE3",
+      "name": "introbankaccount",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB56B941D",
+      "name": "tipstealdrugsmotel",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0FF67B9B",
+      "name": "hangoutpartnerfreeroamintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x65F482F2",
+      "name": "ecogroupfinaleintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 22,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7A1DF6CC",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x41A9F97B",
+      "name": "airportheistdatahack",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 10,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9EB1DB98",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x68F2E830",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x83ED64DD",
+      "name": "tipstealdrugsportgellhorn1",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFEDF9406",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 27,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xF47A3FA5",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x44605999",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8035BC3A",
+      "name": "clubgetevidence",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 11,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 12,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x05DFEEA1",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 18,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC287757F",
+      "name": "keysbossshoprent",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9E0594CA",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x217EF147",
+      "name": "tipstealdrugslittlecuba",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE28D7F79",
+      "name": "ecogroupmonkeylabintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xDF844FC3",
+      "name": "keysbossneighborrentaftermath",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x733CDC85",
+      "name": "airportheistgangintegration",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 6,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1A704378",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 6,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x666760C3",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB63FE7D7",
+      "name": "americas.worldevents.storymission",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x033D1CB3",
+      "name": "treasurehunterplane",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 31,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB48AC667",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 8,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA21D5243",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xAB797626",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC785865F",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9A215B09",
+      "name": "frienddrinkbar",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x31DB86D3",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xCFBACD79",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 10,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 2,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x55A12034",
+      "name": "motelgetpainkillersintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x719EC040",
+      "name": "tipstealdrugsportgellhorn2",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xAC68011A",
+      "name": "tipstealdrugsbalserocontainer",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x232799FC",
+      "name": "keysbossneighborrent",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7F9BE28B",
+      "name": "safehousetaxiflashback",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0AB5C84D",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD96BEF2A",
+      "name": "tipstealdrugssouthside",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x774BF99E",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFC5335B8",
+      "name": "bankheistprepstealsafe",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 150,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x584FB364",
+      "name": "hotelrager",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9EDAAB12",
+      "name": "americas.worldevents.activities",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 14,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8BBF08B3",
+      "name": "billionairemeetboss",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xCF622C02",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 2,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFB6941C8",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 8,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xF8BD9EFE",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xDA769E21",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x5CBDA7AE",
+      "name": "streetracerlearntheropes",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8588F643",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8833C1BC",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x80B5A349",
+      "name": "ecogroupfracking",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 10,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1A152111",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA2845437",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 38,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE01162B1",
+      "name": "safehousemovefurniture",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD934E3EC",
+      "name": "droneracinghub",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8F5EF958",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xEB70469C",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA65F57A9",
+      "name": "ecogroupfinale",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 35,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFA91B547",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 13,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD8FDE5E2",
+      "name": "introplaneshepherd",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 34,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x4FA9B1F3",
+      "name": "showroomtrailercardeliver",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 7,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC61E6C4E",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1B8BD131",
+      "name": "worldevents.arcadegames.story000",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 6,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB72410B4",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x404C7603",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x88A997D7",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 4,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE289503D",
+      "name": "treasurehunterplaneintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 18,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD8551F3F",
+      "name": "dirtracerconvoyrobberyintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3062D9F2",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x709D0CD9",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xF0399F7A",
+      "name": "tipstealdrugsoceanbeach",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9BB3A5AA",
+      "name": "bankheistpreprescuesafecracker",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 17,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD9C74CC8",
+      "name": "treasurehunterrivalintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x91B50D5D",
+      "name": "robberbankjob",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 50,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 12,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x5D6C72C6",
+      "name": "bankheistpreppickupbombs",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xEE3186AF",
+      "name": "billionaireprecinctassault",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 46,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 4,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x57D93009",
+      "name": "keysbossshoprentintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x6CC339F8",
+      "name": "recoverdroptip2",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x100E8832",
+      "name": "emergentsnipertarget",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x14407421",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 31,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7D7CD65E",
+      "name": "ecogroupaquarium",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 18,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x557D0EB1",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 24,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE0DEB6BB",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 8,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFD270058",
+      "name": "tipstealdrugsemeraldsprings",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xF88ECFB8",
+      "name": "dirtracerconvoyrobbery",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 8,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x713FD424",
+      "name": "smugglerrecoverplane",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 4,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x50ECFB6F",
+      "name": "hangoutpartnerhotelpoolside",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x12A06BC0",
+      "name": "motelgetpainkillers",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 7,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x40CCCF6C",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x303574B3",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA29B7E66",
+      "name": "drunkthiefbeergrab",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB4A14A2F",
+      "name": "keysbossradarstation",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 13,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x21CE9FF5",
+      "name": "dirtracerprepjob",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA06A51D6",
+      "name": "airportheistcateringtruck",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1E8470FE",
+      "name": "stuntpromoterlaunchparty",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0045711D",
+      "name": "ecogroupmonkeylab",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x359B4F78",
+      "name": "robbergetawaydriver",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 18,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 3,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x0B3B63A5",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7F6F5CF3",
+      "name": "hauntedfreewaycarfire",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x1B980624",
+      "name": "beachlifeguardlivestreaming",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x74D0BE71",
+      "name": "ecogroupaquariumintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x2ECB03A7",
+      "name": "tipstealdrugspelicanvalley",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3DBF3026",
+      "name": "dirtracermallrobbery",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 26,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x6C653E50",
+      "name": "arcadegamepuzzleadventure",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x08F8EFD2",
+      "name": "treasurehunterrivalatsea",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x99A94129",
+      "name": "airportheistarmouredtruck",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 24,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 10,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD9585ADA",
+      "name": "airportheisttailbodybuildersintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xCDC14107",
+      "name": "hauntedfreeway",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x66F9B315",
+      "name": "hauntedwarehouse",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB6CB0CEB",
+      "name": "headerdata",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xFA5C5AC6",
+      "name": "hightechfishing",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 13,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE991E78D",
+      "name": "introairboat",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 55,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x72E73A29",
+      "name": "introboatchase",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 23,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x541853B2",
+      "name": "introprison",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 275,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB5DDD565",
+      "name": "introprologue",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 11,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 3,
+        "_SET_FORCE_LAW_IGNORE_PED": 3,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x78BC8DD8",
+      "name": "keysbosscleanup",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 3,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x15AA1361",
+      "name": "keysbossplanedinnerdate",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 11,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x16CF2774",
+      "name": "keysbossplanedinnerdateaftermath",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB1F4E430",
+      "name": "keysgroceries",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 8,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x7F62B89E",
+      "name": "lifeguardtower",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 8,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xA84E304A",
+      "name": "m7torturewarehouse",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x2E193303",
+      "name": "moneycardealership",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC734C960",
+      "name": "moneyescort",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 54,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3CBE07F9",
+      "name": "moneyhotelmeet",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x50D5CF7B",
+      "name": "moneykidnap",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 23,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xCF4876EA",
+      "name": "moneypartyhard",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 12,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x054F6C98",
+      "name": "motelambulance",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 3,
+        "SET_ENTITY_INVINCIBLE": 14,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x9A376125",
+      "name": "motelmontage",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 28,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 7,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB8987E7B",
+      "name": "motelmontageintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8B52C44C",
+      "name": "motelmudclub",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xE94F3148",
+      "name": "muggingmobilityscooter",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xBF544A02",
+      "name": "murderisland",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x781A4398",
+      "name": "nakedjohn",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x48391B87",
+      "name": "native",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x71BD9CF7",
+      "name": "nieauthored",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xDAC40147",
+      "name": "psychic",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xB87825F4",
+      "name": "robberboatchase",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 15,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x61184E47",
+      "name": "robberdeathambush",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 52,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x87478AB6",
+      "name": "robbergetvehicle",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 25,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x5A02B3C4",
+      "name": "roguedeputydrummer",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x79996B4F",
+      "name": "saharadelivery",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xF78BC0FA",
+      "name": "sexrobots",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 16,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x08D17348",
+      "name": "shared",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 3,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xC3607FD5",
+      "name": "shared.story000",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 1
+      }
+    },
+    {
+      "hash": "0xE50F05DA",
+      "name": "stalledwatercraft",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 14,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x074C5C69",
+      "name": "storyhubs",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 4,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x822FD795",
+      "name": "stuntinfluencer",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3C80C1E9",
+      "name": "stuntpromoterdirectedstunt06",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 6,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD5EFF4B9",
+      "name": "stuntpromoterdirectedstunt08",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xD59B6512",
+      "name": "stuntpromoterpitchintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x8AD062FC",
+      "name": "stuntpromoterplaneintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xBFF74FEF",
+      "name": "survivalcompoundtrap",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 2,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x2FC90815",
+      "name": "syntheticslab",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x39A5590D",
+      "name": "tenebraeluxaftermath",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x845B6EB2",
+      "name": "ufoseeker",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x3B87E6A5",
+      "name": "vehicleracing",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 5,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x33CD097C",
+      "name": "vehicletip",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 6,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0x96FDB369",
+      "name": "visitcow",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 1,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    },
+    {
+      "hash": "0xBAB1B2FB",
+      "name": "worldevents",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 3,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0
+      }
+    }
+  ],
+  "save_to_protection_path_verified": false,
+  "gameplay_or_reload_verified": false,
+  "decompiled_files": [
+    {
+      "file": "prog13_9866af61.c",
+      "sha256": "c7213a8c710a5aa1e332be8b8a608d69f2b2c0b39fafda08c5d6dd7c7e7c1e00"
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "sha256": "48d933eea9c25442342d98fe1640dd5796c1297d15a028a84baa9c0555151584"
+    },
+    {
+      "file": "prog5_08d17348.c",
+      "sha256": "e0a1671ae4af114c12837c62629b94cd526e18b4674ffff35d987a624ef80a7d"
+    },
+    {
+      "file": "prog6_c3607fd5.c",
+      "sha256": "081b11e4602b9295eccab1f6d391a5209574f05fdadd728f878a66f02ea88f37"
+    },
+    {
+      "file": "prog8_17ca1d94.c",
+      "sha256": "22e7b2f05bc484bfc8238ecd74651dccf6c9c6ac627411574f3d2a84f5fe2a48"
+    }
+  ],
+  "decompiled_hash_call_sites": [
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_20cd7",
+      "line": 28411,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 2
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_21402",
+      "line": 28730,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_342d8",
+      "line": 45035,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_34557",
+      "line": 45144,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_7aeeb",
+      "line": 103366,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_7b633",
+      "line": 103678,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 2
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_7bf35",
+      "line": 104027,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog14_e47a9882.c",
+      "function": "func_7c37b",
+      "line": 104189,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog5_08d17348.c",
+      "function": "func_1648bf",
+      "line": 334010,
+      "calls": {
+        "SET_MAX_WANTED_LEVEL": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog5_08d17348.c",
+      "function": "func_7a0777",
+      "line": 1768141,
+      "calls": {
+        "SET_MAX_WANTED_LEVEL": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog5_08d17348.c",
+      "function": "func_8c362a",
+      "line": 1994938,
+      "calls": {
+        "SET_MAX_WANTED_LEVEL": 1
+      },
+      "stack_underflow_markers": 19
+    },
+    {
+      "file": "prog5_08d17348.c",
+      "function": "func_991818",
+      "line": 2154302,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 2
+      },
+      "stack_underflow_markers": 2
+    },
+    {
+      "file": "prog6_c3607fd5.c",
+      "function": "func_118ea",
+      "line": 15500,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog6_c3607fd5.c",
+      "function": "func_4a909",
+      "line": 65404,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog6_c3607fd5.c",
+      "function": "func_9ca8d",
+      "line": 132096,
+      "calls": {
+        "STAT_SET_CHEAT_IS_ACTIVE": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog8_17ca1d94.c",
+      "function": "func_294ec4",
+      "line": 546405,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 2
+      },
+      "stack_underflow_markers": 1
+    }
+  ],
+  "drone_bodies_missing_from_supplied_dump": [
+    "0x77F08DCA",
+    "0xD934E3EC"
+  ],
+  "decompiler_limit": "PS5 free-roam dump, partial function recovery; matching hashes do not prove Xbox behavior."
+}
