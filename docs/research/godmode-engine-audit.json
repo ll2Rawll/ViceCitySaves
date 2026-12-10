@@ -1,0 +1,185 @@
+{
+  "repository": "q8j-dev/gta-6-decompile",
+  "commit": "63a8050170fcc8ce56dbbf81d8b141711d4eca4a",
+  "method": "Read-only source-text anchor checks; no game code executed",
+  "source_anchor_checks_passed": true,
+  "native_labels_independently_verified": false,
+  "save_to_protection_path_verified": false,
+  "gameplay_or_reload_verified": false,
+  "limitations": [
+    "The input is an imperfect reconstructed source tree, not original source.",
+    "Matching offsets or generated struct aliases alone do not prove object identity.",
+    "Initialization values do not rule out later restoration by a load handler.",
+    "These runtime addresses and offsets are not identified JSAV fields."
+  ],
+  "evidence": [
+    {
+      "check": "player_native_wrapper",
+      "path": "src/americas/src/sub_story/game/vehicles/vehicles_144508020.c",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/vehicles/vehicles_144508020.c",
+      "sha256": "fc6e3482ca48c21d2234d8f4fbfbb3e35a20b8c0ab6096c9bb885f4ffbf1c515",
+      "bytes": 794,
+      "anchors": [
+        {
+          "text": "0x7fb384f8dd8f14df",
+          "lines": [
+            15
+          ]
+        },
+        {
+          "text": "sub_1445109e0(",
+          "lines": [
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "check": "player_runtime_write",
+      "path": "src/americas/src/sub_story/game/vehicles/vehicles_14450f5e0.c",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/vehicles/vehicles_14450f5e0.c",
+      "sha256": "cec79cae2b008e761f288922d9292dbeec47f9c0c664af723e0d7c2d3077e437",
+      "bytes": 63290,
+      "anchors": [
+        {
+          "text": "void sub_1445109e0(",
+          "lines": [
+            1168
+          ]
+        },
+        {
+          "text": "v2->f0x1078_64",
+          "lines": [
+            1178
+          ]
+        },
+        {
+          "text": "v3->f0x14c_8 = a2;",
+          "lines": [
+            1180
+          ]
+        }
+      ]
+    },
+    {
+      "check": "candidate_component_allocation",
+      "path": "src/americas/src/sub_story/game/peds/peds_143cb18c0.cpp",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/peds/peds_143cb18c0.cpp",
+      "sha256": "5cc6780a5a43af0405d35f06d8bcdcd0ac676e01755ae7cb903b2c1fc93d1cc3",
+      "bytes": 31320,
+      "anchors": [
+        {
+          "text": "class_1465a7470",
+          "lines": [
+            300
+          ]
+        },
+        {
+          "text": "self->f0x1078_64 = (uint64_t)v42;",
+          "lines": [
+            301
+          ]
+        }
+      ]
+    },
+    {
+      "check": "candidate_component_initial_value",
+      "path": "src/americas/src/sub_story/game/audio/audio_145de5f50.cpp",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/audio/audio_145de5f50.cpp",
+      "sha256": "e05b2db3ee073e60f8092625bacee8474a26d55321941d32fa233bd9ae825771",
+      "bytes": 1761,
+      "anchors": [
+        {
+          "text": "class_1465a7470::ctor()",
+          "lines": [
+            9
+          ]
+        },
+        {
+          "text": "this->f0x14c_8 = 0;",
+          "lines": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "check": "wanted_native_wrapper",
+      "path": "src/americas/src/sub_story/game/peds/peds_143e91e30.c",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/peds/peds_143e91e30.c",
+      "sha256": "1adcd45f45cbba8ce07c268142c08257348666cd44bad6ed7684a87848ca2f3d",
+      "bytes": 704,
+      "anchors": [
+        {
+          "text": "0xbd98cf676638b3a1",
+          "lines": [
+            13
+          ]
+        },
+        {
+          "text": "sub_143e952a0(",
+          "lines": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "check": "wanted_runtime_write",
+      "path": "src/americas/src/sub_story/game/peds/peds_143e952a0.c",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/peds/peds_143e952a0.c",
+      "sha256": "bef0f70558c6b22e3a6fb10c5db82426b6ea3afe5ffd5b26829f80aeb8aaf45c",
+      "bytes": 295,
+      "anchors": [
+        {
+          "text": "g_14a1e8940",
+          "lines": [
+            8
+          ]
+        },
+        {
+          "text": "a1 << 7",
+          "lines": [
+            8
+          ]
+        },
+        {
+          "text": "0x7f",
+          "lines": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "check": "wanted_initial_value",
+      "path": "src/americas/src/sub_story/game/peds/peds_145d19e50.c",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/peds/peds_145d19e50.c",
+      "sha256": "407339c031b88f697b2ccdbd915a7756529b39d626f29cc137415439c354b776",
+      "bytes": 2311,
+      "anchors": [
+        {
+          "text": "*(uint8_t *)&g_14a1e8940 = 0;",
+          "lines": [
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "check": "initializer_call",
+      "path": "src/americas/src/sub_story/game/streaming/streaming_142ee7970.cpp",
+      "url": "https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/streaming/streaming_142ee7970.cpp",
+      "sha256": "84b113732d576c4554378027d0cb0fbf8df1fa3f39f9c6c077ea3232eb6479f8",
+      "bytes": 126444,
+      "anchors": [
+        {
+          "text": "sub_145d19e50();",
+          "lines": [
+            829
+          ]
+        }
+      ]
+    }
+  ]
+}

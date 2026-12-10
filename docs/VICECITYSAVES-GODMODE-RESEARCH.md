@@ -145,7 +145,68 @@ Two additional saved-state candidates were inspected:
 | `ScriptLaw` / `HeatRequestSaveData` | The same project reports all-zero identifier records in ordinary saves; its [position/heat research](https://github.com/spk-c/ViceHex/blob/d122c85844764ba5f3dc2895e74489691af6c92a/docs/WORLD_POSITION_RESEARCH.md) explicitly distinguishes stored heat records from a wanted-level meter. | Zeroing identifiers is not a demonstrated never-wanted edit. No protection-restoring reader was identified. |
 | `ScriptItemEffect` / `ItemEffectSaveData` | Named saved records exist; the script-name database identifies `ItemEffectSaveData` as type hash `0xF3EC43BE`, distinct from the JSON member hash `0xAF2DD1C2`. | No saved effect identifier and load handler applying player immunity were recovered. The name alone does not establish that arbitrary runtime effects can be inserted. |
 
-**Next required evidence:** an untouched decrypted Xbox story save from the user's current build, and, if the glitch can be reproduced and saved, a matching capture made with the effect active. These can narrow candidate records; establishing activation still requires a successful cold-load test and a reversible, minimal transplant. No speculative protection patch or new app toggle was shipped in this follow-up.
+**Useful additional evidence:** paired ordinary/protected Xbox saves could narrow candidate records. They are not the only research route; public engine and script analysis can continue without them or an exact installed-version number. Establishing an editor feature still requires a specific restoration path and a successful cold-load test. No speculative protection patch or new app toggle was shipped in this follow-up.
+
+## Expanded search: reconstructed Xbox engine and trainer implementation
+
+The next pass set the installed-build question aside and downloaded the complete public [q8j-dev reconstructed Xbox source tree][engine-tree] at commit `63a8050170fcc8ce56dbbf81d8b141711d4eca4a`. Its catalogue describes 441,667 functions recovered from `game_scarlett_master.exe`; 413,113 source/header/symbol/document files were locally indexed. These are different counts. The repository reports approximately 75% normalized instruction matching, so it must not be treated as completely accurate original source. Generated directory names and struct aliases are also not reliable semantic labels.
+
+### Concrete runtime write and initialization paths
+
+1. The [player-native wrapper][player-wrapper] identifies hash `0x7FB384F8DD8F14DF` and calls `sub_1445109e0`. Its [worker][player-worker] looks up the player, obtains a component pointer at `+0x1078`, and writes the requested boolean to that component at `+0x14c`. The public native name remains a medium-confidence identification; inspecting the code does not independently verify its gameplay effect.
+2. The [candidate component allocation][component-allocation] constructs `class_1465a7470` and stores it at `+0x1078`. That class's [constructor][component-constructor] explicitly initializes `+0x14c` to zero. This is a useful creation-path lead, not a discovered serialized field. Matching offsets and generated aliases alone are insufficient to prove object identity across every caller.
+3. The wanted-suppression [worker][wanted-bit] sets or clears bit 7 in `g_14a1e8940`, preserving the lower seven bits. A [global initializer][wanted-init] clears this byte. Its [caller][engine-init] invokes that initializer among other engine initialization routines.
+
+These findings identify candidate live state and its initial values. **They do not prove that loading a save cannot reapply protection.** A shipped load handler, deferred event or activity update might do so. The source searches and inspected save callbacks did not identify that connection. Neither `+0x14c` nor `g_14a1e8940` is an identified JSAV key or save-file offset.
+
+The text search included the player-save type and unresolved field hashes in hexadecimal and decimal, the protection workers, and their references. It found no identified player-save-to-protection implementation. That is an incomplete static result: computed references, virtual dispatch, external script payloads and imperfect decompilation limit what literal searches can establish.
+
+### The trainer supplies actions, not a save-loading mechanism
+
+The public [VISE example trainer][vise-trainer] contains concrete implementations of both requested toggles:
+
+- Invincibility calls `ENTITY::SET_ENTITY_INVINCIBLE` on the player ped.
+- Never-wanted sets the maximum wanted level to zero, requests police-ignore, and clears the current wanted level. Its off path restores a maximum of six.
+
+These calls are made by a runtime scripting host. This source was inspected, not run or independently gameplay-tested. The repository does not establish a stock-Xbox save-only installation path. Copying the Luau text or native hashes into a save would not provide that runtime host or make the game execute them.
+
+### Other public sources checked
+
+| Source | What it added | Relevant limit |
+|---|---|---|
+| [SmittyWerbenJJ script archives][smitty] | Both `Decompiled Scripts.zip` and `Scripts.rar` were downloaded, Git-blob hashes checked, and contents inventoried. | The archives contain decompiled C text, not the missing raw drone payloads/type-dispatch metadata. Neither contains the two drone-race program bodies. |
+| [Puyodead1 reverse-engineering tools][puyodead] | Script/archive format documentation and a script reader. | A parser does not supply the absent activity payload. |
+| [LeonidaForge research][leonida] | Script-format and resource research, including a larger catalogue of studied payloads. | No usable drone start/abort/load implementation was recovered from the published material inspected. |
+| [DurtyFree data dumps][durtyfree] | Model, weapon and enum data. | These catalogues do not implement player protection or its restoration. |
+| [GTA VI reverse-engineering index][re-index] | Additional public project discovery. | An index entry is not evidence of save-persistent protection. |
+
+The broader search therefore found substantial reverse-engineered code and actionable runtime entry points. It still did **not** produce an Xbox save transformation that activates both effects. The most promising unresolved route remains a persisted activity/effect record whose shipped reader reapplies protection after loading. The missing evidence is that reader and its accepted record values, not merely a newer build number or the existence of a god-mode native.
+
+### Reproduce the engine-source checks
+
+The new [read-only engine audit](../scripts/audit_protection_engine.py) checks eight pinned source locations, records file SHA-256 values and line anchors, and never extracts archive members or executes game code:
+
+```sh
+python scripts/audit_protection_engine.py \
+  --source-tar /path/to/gta-6-decompile-63a8050170fcc8ce56dbbf81d8b141711d4eca4a.tar.gz \
+  --out /path/to/godmode-engine-audit.json
+```
+
+All eight source checks passed against the downloaded tree. The [recorded result](research/godmode-engine-audit.json) explicitly leaves native semantics, save-triggered activation and gameplay/reload verification unverified. This research update does not change the application or claim that invincibility/never-wanted is now supported.
+
+[engine-tree]: https://github.com/q8j-dev/gta-6-decompile/tree/63a8050170fcc8ce56dbbf81d8b141711d4eca4a
+[player-wrapper]: https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/vehicles/vehicles_144508020.c
+[player-worker]: https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/vehicles/vehicles_14450f5e0.c
+[component-allocation]: https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/peds/peds_143cb18c0.cpp
+[component-constructor]: https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/audio/audio_145de5f50.cpp
+[wanted-init]: https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/peds/peds_145d19e50.c
+[engine-init]: https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/streaming/streaming_142ee7970.cpp
+[vise-trainer]: https://github.com/letilav0/VISE/blob/4d43b071dc22fdd2a0ecc2e04ffb71a490cf17bc/scripts/examples/vise_trainer.luau
+[smitty]: https://github.com/SmittyWerbenJJ/GTA6-Decompiled-Scripts/tree/404dbc3ba4b492c8d68f0380f69a57b4ea84b792
+[puyodead]: https://github.com/Puyodead1/gta6-reverse-engineering
+[leonida]: https://github.com/leonidaforge/research
+[durtyfree]: https://github.com/DurtyFree/gta-vi-data-dumps
+[re-index]: https://github.com/Ahmet-Dedeler/awesome-gta6-reverse-engineering
 
 [scripts]: https://github.com/ragetools/vi-data/blob/83e3ab27f58fd6afef54bd1ba0d0a09052468b33/scripts.json
 [structs]: https://github.com/ragetools/vi-natives/blob/a8b349159fd28da7a86da203204b39dc5d92173c/structs/b930.json
