@@ -269,6 +269,7 @@ For unresolved problems, use the app's **Show details** information and the [iss
 | [Validation report](docs/VICECITYSAVES-VALIDATION.md) | Test runs, browser checks, synthetic fixtures and gaps in coverage |
 | [BuckMe research](docs/VICECITYSAVES-BUCKME-RESEARCH.md) | Account tiers, pending transactions, exact totals and payout limits |
 | [Vehicle research](docs/VICECITYSAVES-VEHICLE-RESEARCH.md) | Military builds, delivery reports, Marshall wheel parts and preview limitations |
+| [Vehicle speed and damage values](docs/VEHICLE-VALUES-RESEARCH.md) | Candidate saved protection flags, handling metadata, and a read-only save checker |
 | [Cheat research](docs/VICECITYSAVES-CHEAT-RESEARCH.md) | Unlock-state writes and the 61/62-entry discrepancy |
 | [God mode and drone-race research](docs/VICECITYSAVES-GODMODE-RESEARCH.md) | Runtime protection, active-cheat limits and a reproducible Xbox cold-load experiment |
 | [Design documentation](docs/VICECITYSAVES-DESIGN.md) | The current interface direction |

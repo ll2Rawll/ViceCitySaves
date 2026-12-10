@@ -28,6 +28,8 @@ No player saves, account identifiers, authentication tokens or console data are 
 
 The invincibility finding is an evidence limit, not a proof that every possible save-triggered mechanism is impossible. The [existing protection investigation](VICECITYSAVES-GODMODE-RESEARCH.md) documents runtime natives such as `SET_ENTITY_INVINCIBLE` and `SET_ENTITY_PROOFS`. A runtime function/address is not a known serialized vehicle field. The missing evidence is a repeatable save → cold load → protection result on the target game build.
 
+The [vehicle-value follow-up](VEHICLE-VALUES-RESEARCH.md) found six candidate protection booleans in a separate published `CSaveGarages` schema and numeric damage multipliers in handling metadata. Neither is mapped to the current inventory-backed garage records. It includes a read-only JSAV checker to look for the candidate fields without inserting or changing them.
+
 ## Architecture and feature audit
 
 | Area | Inspection and existing protections | Result / remaining limits |
