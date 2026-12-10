@@ -379,6 +379,7 @@
     save_mod_no_stock: 'That slot always holds a part on this car, so it can’t be left empty. Pick one of its parts.',
     // parts from other cars (garage.py PARTS FROM OTHER CARS, experimental)
     save_partswap_unsupported: 'A part from another car is for a slot this car doesn’t have, so nothing was written. Pick a part marked Fits or May not show.',
+    save_wheel_swap_unsafe: 'Monster-truck wheel transplants are blocked after an Xbox delivery-crash report. Remove those wheel picks. If they are already saved, open Garage and choose Restore this car’s wheels.',
     save_mod_slot_locked: 'That slot holds a part the game manages itself on this car, so it is left alone.',
     save_mod_no_record: 'A car added without a record has no parts to change. Pick the car record for it.',
     save_vehicle_active: 'That car is the one the game has a character driving, and the only one it tracks, so Save Garage leaves it. Switch to another car in the game and save, then try again.',
@@ -10163,7 +10164,53 @@
     const [leadT, leadSteps] = GA3_LEAD[sub];
     const mineStep = sub !== 'mine' ? -1 : Object.keys(S.ga.open).some(k => k.startsWith(s.file + ':') && S.ga.open[k]) ? 2 : S.ga.garageKey ? 1 : 0;
     const lead = `<div class="ga3-lead"><p class="ga3-lead-t">${leadT}</p>${ga3Steps(leadSteps, mineStep)}</div>`;
-    return head + expBar + `<div class="ga-sum" id="ga-sum">${gaSummary(s, plan)}</div>` + gaSubTabs(s, plan, sub) + `<div class="ga-stage" id="ga-stage" role="tabpanel" aria-labelledby="ga-tab-${sub}">${lead}${body}</div>`;
+    return head + gaWheelRecovery(s) + expBar + `<div class="ga-sum" id="ga-sum">${gaSummary(s, plan)}</div>` + gaSubTabs(s, plan, sub) + `<div class="ga-stage" id="ga-stage" role="tabpanel" aria-labelledby="ga-tab-${sub}">${lead}${body}</div>`;
+  }
+
+  function gaWheelRisk(file, v) {
+    const policy = S.garage[file]?.wheelPolicy, g = gaDraft(file);
+    if (!policy) return false;
+    const unsafe = w => policy.blockedParts.includes(w) && !(policy.nativeParts[v.model] || []).includes(w);
+    const put = new Set(), drop = new Set();
+    for (const m of Object.values(g.mm[v.key] || {})) {
+      if (m.hidden || m.gone) continue;
+      const off = new Set([...(m.offW || []), ...(m.goneW || [])]);
+      (m.put || []).filter(w => !off.has(w)).forEach(w => put.add(w));
+      (m.drop || []).forEach(w => drop.add(w));
+    }
+    for (const part of Object.values(g.mods[v.key] || {})) if (part) put.add(part);
+    for (const pick of Object.values(g.swaps[v.key] || {})) if (pick?.part) put.add(pick.part);
+    return [...put].some(unsafe) || (v.mods?.words || []).some(w => unsafe(w) && !drop.has(w));
+  }
+
+  function gaWheelRecovery(s) {
+    const cars = (S.garage[s.file]?.vehicles || []).filter(v => gaWheelRisk(s.file, v));
+    if (!cars.length) return '';
+    return `<section class="panel vc-wheel-recovery" aria-label="Wheel recovery"><h3>Restore wheels after a delivery crash</h3>
+      <p>These cars contain monster-truck wheel parts or have them in pending edits. Restore each car’s own rims and tyres, then save your edits before sending the save back.</p>
+      ${cars.map(v => `<div class="row"><strong>${esc(v.label || v.model)}</strong><button type="button" class="btn" data-act="ga-wheel-repair" data-key="${v.key}" ${v.mods?.wheelRestore?.available ? '' : 'disabled'}>Restore this car’s wheels</button><span>${esc(v.mods?.wheelRestore?.note || 'Restore an unedited backup of this car.')}</span></div>`).join('')}</section>`;
+  }
+
+  function gaRestoreWheels(file, key) {
+    const G = S.garage[file], v = G?.vehicles?.find(x => x.key === key), repair = v?.mods?.wheelRestore;
+    if (!repair?.available) return;
+    const g = gaDraft(file), wheel = new Set(G.wheelPolicy.wheelParts);
+    const wheelSlot = name => /^(?:rims?|tyres?|tires?)(?:_|$)/i.test(name);
+    for (const bucket of ['mods', 'swaps']) {
+      for (const slot of Object.keys(g[bucket]?.[key] || {})) if (wheelSlot(slot)) delete g[bucket][key][slot];
+      if (g[bucket]?.[key] && !Object.keys(g[bucket][key]).length) delete g[bucket][key];
+    }
+    const kept = {};
+    for (const [id, m] of Object.entries(g.mm[key] || {})) {
+      const put = (m.put || []).filter(w => !wheel.has(w)), drop = (m.drop || []).filter(w => !wheel.has(w));
+      if (put.length || drop.length || m.rows?.length) kept[id] = {...m, put, drop};
+    }
+    // Clear wheel edits from older saved drafts too, so aggregation cannot put
+    // the rejected parts back or remove the restored wheels a second time.
+    kept.wheelRepair = {clean: true, from: '', put: repair.put, drop: repair.drop};
+    g.mm[key] = kept;
+    gaTidy(file); gaRender();
+    toast('Wheel restore is ready. Save edits to write the repaired copy. Other vehicle parts are kept.');
   }
 
   // Segmented sub-navigation bar inside Garage: Your garages · Add a car · Police & emergency · Edition & Special · Garages and properties
@@ -12620,6 +12667,10 @@
   const PM_BADGE = '<span class="pm-badge" title="Merge Cars (My Mods), a feature by expcodes ported into Save Garage">My Mods</span>';
   const PM_MINE = 'Merge Cars (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. These part merges are experimental and largely untested on console, so keep a backup of your save.';
   const pmGarage = () => S.models3d?.manifest?.garage || {};
+  const pmBlockedWheel = part => {
+    const policy = S.garage[S.slot]?.wheelPolicy, car = geCar();
+    return policy && policy.blockedParts.includes(part) && !(policy.nativeParts[car?.model] || []).includes(part);
+  };
   const pmWrites = (file, car) => car.kind === 'car' && !!car.v.modEdit;   // MY MODS: forced, no Experimental needed
   function pmStore(file, car, make) {
     if (pmWrites(file, car)) { const g = gaDraft(file); if (make) g.mm[car.v.key] ||= {}; return g.mm[car.v.key] || {}; }
@@ -12789,7 +12840,7 @@
     return {put: [m.part], drop: [...new Set(drop)].filter(w => w !== m.part)};
   }
   // a slot's parts as picture tiles (drawn by viewer3d.js Thumbs as they scroll into view); a click picks the part
-  const pmTiles = (m, slot, parts, cur, act) => parts.length ? `<div class="pm-tiles">${parts.map((p, i) => `<button type="button" class="pm-tile${p === cur ? ' is-on' : ''}" data-act="${act}" data-slot="${esc(slot)}" data-part="${p}" aria-pressed="${p === cur}" title="${esc(`Part ${i + 1}`)}"><img data-pm-thumb="${m}:${p}" alt="${esc(`Part ${i + 1}`)}" width="72" height="72"><span>${i + 1}</span></button>`).join('')}</div>` : '';
+  const pmTiles = (m, slot, parts, cur, act) => parts.length ? `<div class="pm-tiles">${parts.map((p, i) => `<button type="button" class="pm-tile${p === cur ? ' is-on' : ''}" data-act="${act}" data-slot="${esc(slot)}" data-part="${p}" aria-pressed="${p === cur}" ${act === 'pm-pick' && pmBlockedWheel(p) ? 'disabled' : ''} title="${esc(act === 'pm-pick' && pmBlockedWheel(p) ? 'Unavailable after an Xbox delivery-crash report' : `Part ${i + 1}`)}"><img data-pm-thumb="${m}:${p}" alt="${esc(`Part ${i + 1}`)}" width="72" height="72"><span>${i + 1}</span></button>`).join('')}</div>` : '';
   async function pmThumbs() {
     const imgs = [...main.querySelectorAll('img[data-pm-thumb]:not([src])')];
     if (!imgs.length) return;
@@ -13102,7 +13153,7 @@
   }
   function pmPanel(s, car, src, mode) {
     const G = pmGarage(), wheels = mode === 'wheels';
-    const wheelIntro = wheels ? `<div class="vc-wheel-guide"><h5>Borrow the wheel parts.</h5><p>Choose a donor, then its rims and tyres separately. To try monster-truck parts, browse the ’20 Marshall when its wheel geometry is available.</p><p>Experimental: the preview positions and lifts the car for display. It does not write suspension height, tyre grip, collision clearance or a handling conversion. Check the result in-game.</p></div>` : '';
+    const wheelIntro = wheels ? `<div class="vc-wheel-guide"><h5>Wheels & tyres.</h5><p>Marshall monster-wheel transplants onto other cars are unavailable after an Xbox delivery-crash report. Use the regular Mod shop’s model-supported Rims and Wheel size options. A car already affected can be repaired using Restore this car’s wheels at the top of Garage.</p><p>Other donor swaps remain experimental. The preview does not write suspension height, tyre grip, collision clearance or a handling conversion.</p></div>` : '';
     if (!src.gv || !Object.keys(G).length || !G3D_MOD_SYNC) return wheelIntro + `<p class="note mm-empty">${ic('eye')} ${wheels ? 'Load the 3D view to read the donor-part catalogue. If the asset service is unavailable, no wheel parts can be selected here. The regular Mod shop’s Rims and Wheel size lists remain available.' : 'Load the 3D view (left) to use My Mods on this car.'}</p>`;
     const ids = Object.keys(G).filter(h => !wheels || G3D_MOD_SYNC.wheelDonorSlots(G[h]).length);
     const set = pmStore(s.file, car), donor = PM.donor[car.id] && G[PM.donor[car.id]] ? PM.donor[car.id] : null, d = donor && G[donor];
@@ -13130,7 +13181,7 @@
       const cur = set[x.slot]?.from === donor ? set[x.slot].part : '';
       const stock = p => Object.values(d.configs).some(c => c.slots[x.slot] === p);
       return `<div class="ge-slot${cur ? ' is-changed' : ''}"><label for="pm-${x.slot}">${ic(/rims|tyres/.test(x.name) ? 'gauge' : /livery/.test(x.name) ? 'sparkles' : 'wrench')}<span>${esc(x.name)}</span></label>
-        <select id="pm-${x.slot}" data-pm-slot="${x.slot}"><option value="">Not taken</option>${x.parts.map((p, i) => `<option value="${p}"${p === cur ? ' selected' : ''}>${esc(`Part ${i + 1}${stock(p) ? ' · factory' : ''}`)}</option>`).join('')}</select>
+        <select id="pm-${x.slot}" data-pm-slot="${x.slot}"><option value="">Not taken</option>${x.parts.map((p, i) => `<option value="${p}"${p === cur ? ' selected' : ''}${pmBlockedWheel(p) ? ' disabled' : ''}>${esc(`Part ${i + 1}${stock(p) ? ' · factory' : ''}${pmBlockedWheel(p) ? ' · unavailable: crash risk' : ''}`)}</option>`).join('')}</select>
         ${pmTiles(donor, x.slot, x.parts, cur, 'pm-pick')}
         ${cur ? '<span class="ga-flag new">On this car</span>' : ''}</div>`;
     }).join('') : '';
@@ -13158,6 +13209,7 @@
     if (!donor || !src.gv) return;
     const set = pmStore(s.file, car, true);
     if (d.pmSlot !== undefined) {
+      if (pmBlockedWheel(el.value)) { toast('This monster-wheel transplant is unavailable after an Xbox crash report.'); return; }
       if (el.value) { const m = {from: donor, slot: d.pmSlot, part: el.value}; set[d.pmSlot] = {...m, ...pmWords(car, src, m)}; }
       else if (set[d.pmSlot]?.from === donor) delete set[d.pmSlot];
     } else {
@@ -18700,6 +18752,7 @@
     if (row && !e.target.closest('a, button, input, select, label, textarea') && W3.viewer) { w3dPick(row.dataset.w3dRow); return; }
     if (!b || b.disabled) return;
     const a = b.dataset.act;
+    if (a === 'ga-wheel-repair') { gaRestoreWheels(S.slot, b.dataset.key); return; }
     if (a === 'pb-close') {                     // a problem card's Close: a toast hides, a card next to a control goes
       if (toastEl.contains(b)) { toastEl.classList.remove('show'); toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); toastEl.removeAttribute('aria-label'); }
       else b.closest('.pb-near')?.remove();

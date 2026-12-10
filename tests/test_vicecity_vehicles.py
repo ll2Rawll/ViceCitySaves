@@ -90,26 +90,74 @@ def test_real_catalogue_donor_part_round_trip_preserves_other_sections():
     assert g.read(undone)['vehicles'][0]['mods']['words'] == before['mods']['words']
 
 
-def test_marshall_wheel_words_replace_banshee_wheels_and_round_trip():
-    # Real part metadata: savegarage.dev/assets3d/manifest.json, generated 2026-12-07T19:35:56Z.
-    # This checks serialization only; it does not prove wheel size, collision or handling in-game.
+def affected_wheels_fixture(b):
+    """Reproduce the old writer's bytes without going through the new guard."""
+    car, = g.read(b)['vehicles']
+    save = fl.Save(b)
+    payload = fl.payload(save.text(g.SEC_VEH), g.SEC_VEH)
+    record = next(r for r in payload[g.K_RECORDS] if r[g.K_REC_ID] & g.M32 == int(car['key'], 16))
+    words = [w for w in g.record_words(g._record_raw(record)) if w not in {0x65930fdf, 0xe00aa295}]
+    raw, crc = g.record_set_words(g._record_raw(record), words + [0x08eee0a0, 0xd651eac4])
+    record[g.K_REC_BYTES] = {'$content': 'char_array', '$data': list(raw)}
+    record[g.K_REC_CRC] = crc
+    save.set_text(g.SEC_VEH, synth.code_section(g.SEC_VEH, payload))
+    return save.build()
+
+
+@pytest.mark.parametrize('part', ['08eee0a0', '1979189d', '1ad78475', '66a19d20', '8a20641d', 'd651eac4'])
+@pytest.mark.parametrize('route', ['mmSwaps', 'partSwaps', 'force'])
+def test_monster_meshes_cannot_be_written_through_any_swap_route(part, route):
     b = empty_garage()
     b, _ = g.apply(b, {'add': [{'model': BANSHEE, 'spot': free_spot(b)}]})
-    before, = g.read(b)['vehicles']
-    own = ['65930fdf', 'e00aa295']  # this complete Banshee donor's rims and tyres
-    donor = ['08eee0a0', 'd651eac4']  # Marshall configuration 0 rims and tyres
-    assert set(own) <= set(before['mods']['words'])
-    choice = {'mmSwaps': [{'key': before['key'], 'put': donor, 'drop': own}]}
-    out, _ = g.apply(b, choice)
-    after, = g.read(out)['vehicles']
-    assert after['model'] == BANSHEE
-    assert set(donor) <= set(after['mods']['words'])
-    assert not set(own) & set(after['mods']['words'])
-    assert g.apply(out, choice) == (out, [])
-    raw = raw_record(out, after['key'])
+    car, = g.read(b)['vehicles']
+    choice = {route: [{'key': car['key'], 'put': [part]}]}
+    if route == 'force':
+        choice = {'experimental': True, 'mods': [{'key': car['key'], 'set': {'rims': part}, 'force': True}]}
+    with pytest.raises(fl.FeatureError, match='wheel_swap_unsafe'):
+        g.apply(b, choice)
+    assert not set(['08eee0a0', 'd651eac4']) & set(car['mods']['words'])
+
+
+def test_affected_car_can_restore_its_own_wheels_without_losing_other_edits():
+    b = empty_garage()
+    b, _ = g.apply(b, {'add': [{'model': BANSHEE, 'spot': free_spot(b)}]})
+    car, = g.read(b)['vehicles']
+    bumper = next(p['part'] for p in g.partswap_catalogue(BANSHEE, fl.hexid(g.J('ganado')))['parts'] if p['slot'] == 'bumper_f')
+    b, _ = g.apply(b, {'mmSwaps': [{'key': car['key'], 'put': [bumper]}]})
+    damaged = affected_wheels_fixture(b)
+    affected, = g.read(damaged)['vehicles']
+    repair = affected['mods']['wheelRepair']
+    assert repair['available']
+    assert set(repair['put']) == {'65930fdf', 'e00aa295'}
+    assert set(repair['detected']) == {'08eee0a0', 'd651eac4'}
+    choice = {'mmSwaps': [{'key': affected['key'], 'put': repair['put'], 'drop': repair['drop']}]}
+    repaired, _ = g.apply(damaged, choice)
+    after, = g.read(repaired)['vehicles']
+    assert after['mods']['wheelRepair'] is None
+    assert set(after['mods']['words']) == set(g.read(b)['vehicles'][0]['mods']['words'])
+    assert bumper in after['mods']['words']
+    assert g.apply(repaired, choice) == (repaired, [])
+    s0, s1 = fl.Save(damaged), fl.Save(repaired)
+    assert {e[0] for e, a, c in zip(s0.ents, s0.secs, s1.secs) if a != c} == {g.SEC_VEH}
+    raw = raw_record(repaired, after['key'])
     assert g.record_set_words(raw, list(g.record_words(raw)))[0] == raw
-    undone, _ = g.apply(out, {'mmSwaps': [{'key': before['key'], 'put': own, 'drop': donor}]})
-    assert set(g.read(undone)['vehicles'][0]['mods']['words']) == set(before['mods']['words'])
+    with pytest.raises(fl.FeatureError, match='wheel_swap_unsafe'):
+        g._check_new_wheel_transplants(b, damaged)
+
+
+def test_native_marshall_and_supported_shared_wheels_remain_allowed():
+    import vehiclewheels as wheels
+    b = empty_garage()
+    b, _ = g.apply(b, {'experimental': True, 'add': [{'model': '49863e9c', 'spot': free_spot(b)}]})
+    car, = g.read(b)['vehicles']
+    assert car['mods']['wheelRepair'] is None
+    assert not wheels.blocked(wheels.MARSHALL, wheels.MONSTER_PARTS)
+    for model in wheels.WHEELS:
+        assert not wheels.blocked(model, wheels.own(model))
+    for part in wheels.MONSTER_PARTS:
+        with pytest.raises(fl.FeatureError, match='wheel_swap_unsafe'):
+            g._check_partswap(int(BANSHEE, 16), [('rims', part)])
+    assert wheels.defaults(0x12345678, []) is None
 
 
 def test_wheel_picker_includes_config_only_tyres_and_filters_invalid_parts():
@@ -136,3 +184,39 @@ console.log(JSON.stringify(G.wheelDonorSlots(d)));"""
     result = subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, check=True)
     assert {r['slot']: r['parts'] for r in json.loads(result.stdout)} == {
         '11111111': ['aaa00001'], '22222222': ['aaa00002']}
+
+
+def test_recovery_clears_stale_wheel_drafts_but_keeps_unrelated_picks():
+    b = empty_garage()
+    b, _ = g.apply(b, {'add': [{'model': BANSHEE, 'spot': free_spot(b)}]})
+    data = g.read(b)
+    script = r'''
+const assert = require('node:assert/strict');
+const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
+const G = JSON.parse(require('node:fs').readFileSync(0, 'utf8')), v = G.vehicles[0], key = v.key;
+const S = {garage: {save: G}};
+const draft = {mm: {}, mods: {}, swaps: {}};
+const gaDraft = () => draft, gaTidy = () => {}, gaRender = () => {}, toast = () => {};
+const code = js.slice(js.indexOf('  function gaWheelRisk('), js.indexOf('  // Segmented sub-navigation bar inside Garage'));
+eval(code + `
+  assert.equal(gaWheelRisk('save', v), false);
+  draft.mm[key] = {saved: {clean: true, saved: true, put: ['08eee0a0', 'd651eac4', '12345678'], drop: ['65930fdf', 'e00aa295', '12345679']}};
+  draft.mods[key] = {rims: '08eee0a0', bumper_f: '23456789'};
+  assert.equal(gaWheelRisk('save', v), true);
+  gaRestoreWheels('save', key);
+  assert.equal(gaWheelRisk('save', v), false);
+  assert.deepEqual(draft.mm[key].saved.put, ['12345678']);
+  assert.deepEqual(draft.mm[key].saved.drop, ['12345679']);
+  assert.deepEqual(draft.mods[key], {bumper_f: '23456789'});
+  assert.deepEqual(draft.mm[key].wheelRepair.put, ['65930fdf', 'e00aa295']);
+  // Already-written foreign wheels are accounted for until the repair is staged.
+  draft.mm[key] = {};
+  v.mods.words.push('08eee0a0', 'd651eac4');
+  assert.equal(gaWheelRisk('save', v), true);
+  v.mods.wheelRestore.drop.push('08eee0a0', 'd651eac4');
+  gaRestoreWheels('save', key);
+  assert.equal(gaWheelRisk('save', v), false);
+`);
+'''
+    result = subprocess.run(['node', '-e', script, str(ROOT / 'ui/app.js')], input=json.dumps({k: data[k] for k in ('vehicles', 'wheelPolicy')}), capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

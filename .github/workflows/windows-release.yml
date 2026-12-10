@@ -40,6 +40,7 @@ jobs:
           python -m unittest discover -s tests -p test_desktop_shell.py -v
           python -m unittest discover -s tests -p test_vicecity_fork.py -v
           python -m unittest discover -s tests -p test_xboxsave.py -v
+          python -m pytest tests/test_vicecity_vehicles.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py -q
       - name: Build, install, launch, upgrade and uninstall
         shell: cmd
         run: scripts\build_windows.bat

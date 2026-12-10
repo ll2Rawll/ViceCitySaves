@@ -942,6 +942,7 @@ import garagepolicevariants as gpv
 import garagetracker as gt
 import garagestock as gs
 import garagevariants as gvar
+import vehiclewheels as vwheels
 import garagearmed as garm
 import money
 import savedit
@@ -1977,6 +1978,8 @@ def _check_mods(mh, pairs, force=False):
     sl = gmods.slots(mh)
     out = {}
     for slot, part in pairs:
+        if vwheels.blocked(mh, [part]):
+            raise fl.FeatureError('wheel_swap_unsafe')
         if slot not in sl:
             if not force:
                 raise fl.FeatureError('mod_wrong_slot')
@@ -2129,6 +2132,8 @@ def _swap_spec(raw):
 
 def _swap_changes(st, sw):
     """(new words, rows to take out) for a PART SWAP on a car of state st (_car_mods)."""
+    if vwheels.blocked(st['model'], sw['put']):
+        raise fl.FeatureError('wheel_swap_unsafe')
     words = list(st['words'])
     slot_of = {}
     for slot, ss in st['slots'].items():
@@ -2369,6 +2374,25 @@ def _apply_mods(b, req):
     return out, log
 
 
+@functools.lru_cache(maxsize=1)
+def _wheel_parts():
+    return vwheels.ALL_PARTS | frozenset(w for w, slot in gmods.LOOSE_SLOT.items() if slot in vwheels.SLOTS)
+
+
+def _wheel_repair(st, only_affected=True):
+    """A reversible, model-specific wheel recipe; do not infer gameplay safety."""
+    bad = vwheels.blocked(st['model'], st['words'])
+    if only_affected and not bad:
+        return None
+    donor = _donor(st['model'], False)
+    defaults = vwheels.defaults(st['model'], _build_words(donor)) if donor else None
+    return {'available': bool(defaults), 'detected': [fl.hexid(w) for w in sorted(bad)],
+            'put': [fl.hexid(w) for w in (defaults or [])],
+            'drop': [fl.hexid(w) for w in st['words'] if w in _wheel_parts()],
+            'note': 'Restore this model\u2019s own rims and tyres. Other parts and save progress are kept.'
+                    if defaults else 'No unambiguous original wheel recipe is available. Restore an unedited backup.'}
+
+
 def _mods_view(st):
     """read()'s view of a car's mods (_car_mods state): {'words': the record's words less tracker words, 'slots': {slot:
     {'part': hex or None (stock), 'item': the row's item hex or None, 'locked': bool}}}; None when they can't be
@@ -2377,6 +2401,8 @@ def _mods_view(st):
         return None
     own = gmods.slots(st['model'])
     out = {'words': [fl.hexid(w) for w in st['words'] if w not in TRACKER_WORDS],
+           'wheelRepair': _wheel_repair(st),
+           'wheelRestore': _wheel_repair(st, only_affected=False),
            'slots': {sl: {'part': fl.hexid(ss['word']) if ss['word'] is not None else None,
                           'item': fl.hexid(ss['rows'][0]['item']) if len(ss['rows']) == 1 else None,
                           'locked': ss['locked']} for sl, ss in st['slots'].items()}}
@@ -2512,6 +2538,8 @@ def _check_partswap(mh, pairs):
     sl, slot_of = gmods.slots(mh), _swap_slot_of()
     out = {}
     for slot, part in pairs:
+        if vwheels.blocked(mh, [part]):
+            raise fl.FeatureError('wheel_swap_unsafe')
         if part in PARTSWAP_NEVER:
             raise fl.FeatureError('mod_tracker')
         if slot not in gps.SLOTS:
@@ -5463,7 +5491,25 @@ def apply(b, choice):
         log += tlog
         if req['autosave'] and len(out) > AUTOSAVE_MAX:
             raise fl.FeatureError('autosave_too_big')
+    if out != b:
+        _check_new_wheel_transplants(b, out)
     return out, log
+
+
+def _check_new_wheel_transplants(before, after):
+    # Cover copied/shared builds and future garage writers as well as the normal
+    # mod routes. Existing affected cars remain readable and repairable.
+    def found(data):
+        records = fl.payload(fl.Save(data).text(SEC_VEH), SEC_VEH)[K_RECORDS]
+        result = {}
+        for record in records:
+            raw = _record_raw(record)
+            if raw is not None:
+                result[record[K_REC_ID] & M32] = vwheels.blocked(_record_model(raw), record_words(raw) or ())
+        return result
+    old = found(before)
+    if any(parts - old.get(key, set()) for key, parts in found(after).items()):
+        raise fl.FeatureError('wheel_swap_unsafe')
 
 
 def _apply(b, req):
@@ -6100,6 +6146,11 @@ def read(b):
                               'weapons': [fl.hexid(w) for w in garm.ARMED[mh]['weapons']]}
                              if mh in garm.ARMED and mh in CALLABLE and d is not None else None})
     out['catalogue'] = cat
+    out['wheelPolicy'] = {'monsterModel': fl.hexid(vwheels.MARSHALL),
+                          'blockedParts': [fl.hexid(w) for w in sorted(vwheels.MONSTER_PARTS)],
+                          'nativeParts': {fl.hexid(m): [fl.hexid(w) for w in sorted(vwheels.own(m) & vwheels.MONSTER_PARTS)]
+                                          for m in vwheels.WHEELS if vwheels.own(m) & vwheels.MONSTER_PARTS},
+                          'wheelParts': [fl.hexid(w) for w in sorted(_wheel_parts())]}
     out['slotDefault'] = fl.hexid(SLOT_DEFAULT)
     # the mod editor's slots and options (MODS; EXPERIMENTAL): for the models of the save's cars, and which models Add a
     # car can add with a record

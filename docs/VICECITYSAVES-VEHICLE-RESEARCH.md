@@ -1,5 +1,7 @@
 # Military vehicles and parts from other cars
 
+> **Update — v0.6.1:** An Xbox delivery crash was reported after a monster-wheel swap. Unsupported Marshall wheel transplants are now blocked, and Garage offers targeted wheel recovery. The earlier preview/write tests below are historical save-format evidence, not gameplay validation. See [Wheel recovery](WHEEL-RECOVERY.md).
+
 Research checked 9 December 2026. ViceCitySaves uses Save Garage 1.56.0 at `1ce831edcaaba47e45a57733a44b97c83ffeb064`. This report distinguishes source-code support, player reports and our own synthetic-save checks. We have not tested these changes in the game on a console.
 
 ## What is possible

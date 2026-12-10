@@ -85,10 +85,9 @@ def main():
         marshall = page.get_by_role('button', name='Browse Marshall wheel parts', exact=True)
         expect(marshall).to_be_enabled(timeout=60000)
         marshall.click()
-        page.locator('[data-pm-slot="85be39be"]').select_option('d651eac4')
-        page.locator('[data-pm-slot="5fbd8e4d"]').select_option('08eee0a0')
-        expect(page.locator('[data-pm-slot="85be39be"]')).to_have_value('d651eac4')
-        expect(page.locator('[data-pm-slot="5fbd8e4d"]')).to_have_value('08eee0a0')
+        expect(page.locator('[data-pm-slot="85be39be"] option[value="d651eac4"]')).to_be_disabled()
+        expect(page.locator('[data-pm-slot="5fbd8e4d"] option[value="08eee0a0"]')).to_be_disabled()
+        expect(page.locator('[data-act="pm-pick"][data-part="d651eac4"]')).to_be_disabled()
         page.locator('[data-act="pm-pickcar"]').click()
         expect(page.locator('[data-act="pm-tab"][data-tab="wheels"]')).to_have_attribute('aria-selected', 'true')
         marshall.click()
@@ -120,8 +119,8 @@ def main():
         assert apc.get('slotModel') and G._record_model(raw) == 0x2189d250
         assert set(garagearmed.ARMED[0x2189d250]['weapons']) <= set(G.record_words(raw))
         banshee, = [c for c in cars if c['model'] == BANSHEE]
-        assert {'d651eac4', '08eee0a0'} <= set(banshee['mods']['words'])
-        assert not {'65930fdf', 'e00aa295'} & set(banshee['mods']['words'])
+        assert not {'d651eac4', '08eee0a0'} & set(banshee['mods']['words'])
+        assert {'65930fdf', 'e00aa295'} <= set(banshee['mods']['words'])
         assert source.read_bytes() == original
         # A separate page with 3D disabled checks the honest unavailable-data fallback.
         offline = browser.new_page()
@@ -137,7 +136,7 @@ def main():
         expect(page.locator('.vc-stage')).to_be_visible()
         assert not errors, errors
         browser.close()
-    print('PASS: eight models, Experimental gate, armed APC and real Marshall tyres/rims on a Banshee, both panels at six widths, mobile save, reload and export; original untouched; no JS errors. Not an in-game fitment test.')
+    print('PASS: eight models, Experimental gate, armed APC and blocked unsupported Marshall wheel selection, both panels at six widths, mobile save, reload and export; original untouched; no JS errors. Not an in-game fitment test.')
 
 
 if __name__ == '__main__':
