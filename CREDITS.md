@@ -254,3 +254,13 @@ Modified from the projects above, November 2026:
   writes the value the forum method uses, "Deliver it to both characters" writes the game's own delivered-and-read
   value. Reported by eversi1ver, from a GTA forum post. Story mode only; not tested on a PS5 on a save past Chapter 4
   yet, where the activity normally can no longer be started.
+
+### Night Collection references
+
+The 20 custom vehicle builds use Save Garage's existing model/part catalogue and
+3D Showroom. Geometry-study thumbnails in `ui/assets/street-builds` were rendered
+from the published Save Garage 3D assets; they do not supply new livery artwork.
+Stock handling identifiers, body health and wheel-scale references were checked
+against [DurtyFree's GTA VI data dumps](https://github.com/DurtyFree/gta-vi-data-dumps)
+at `d8c6bc8dfaa7c1456336f5fdaf74aca85a457e13`. These values are metadata references,
+not custom handling or invincibility edits. See [the collection audit](docs/STREET-BUILDS-AUDIT.md).

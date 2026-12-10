@@ -4791,9 +4791,9 @@
     const wearable = kind === 'garment' && r.from === 'assets' && r.item && !!w3dChar(r.who);
     let turning = kind === 'garment' && motionOK(), wear = wearable && info.wear === '1';
     const gv = veh ? r.garage : null;
-    const configs = gv ? Object.keys(gv.configs) : veh ? Object.keys(r.configs || {}) : [];
+    const configs = info.words ? [] : gv ? Object.keys(gv.configs) : veh ? Object.keys(r.configs || {}) : [];
     // a game configuration look opens on its own configuration (info.config, data-config on its 3D button)
-    const gvFirst = gv ? (/^\d{1,3}$/.test(info.config || '') && gv.configs[info.config] ? info.config
+    const gvFirst = gv && info.words && G3D_MOD_SYNC ? G3D_MOD_SYNC.closestConfig(gv, info.words) : gv ? (/^\d{1,3}$/.test(info.config || '') && gv.configs[info.config] ? info.config
       : Object.keys(gv.configs).find(n => gv.configs[n].exact) ?? configs[0]) : null;
     d.innerHTML = `<div class="dialog-box lightbox-box m3d-box">
       <div class="lightbox-head">
@@ -4815,7 +4815,7 @@
         ${kind === 'garment' ? `<button type="button" class="btn small quiet" data-m3d="spin" aria-pressed="false" disabled>Turntable</button>` : ''}
       </div>
       ${wearable ? `<div class="m3d-opts"><label class="toggle small"><input type="checkbox" role="switch" data-m3d-wear disabled${wear ? ' checked' : ''}><span class="track" aria-hidden="true"></span> ${esc(T(`On ${whoName(r.who)}`))}</label></div>` : ''}
-      ${veh && (r.paint?.length || gv) ? `<div class="m3d-opts"><label class="m3d-opt">Paint colour <input type="color" value="${esc(gv?.configs[gvFirst]?.paint || '#b01818')}" data-m3d-paint disabled></label>` : veh && configs.length ? '<div class="m3d-opts">' : ''}${veh && configs.length ? `<label class="m3d-opt">Configuration <select data-m3d-config disabled>${gv ? '' : '<option value="">Standard</option>'}${configs.map(c => `<option value="${esc(c)}" data-no-i18n${c === gvFirst ? ' selected' : ''}>${esc(c)}${gv?.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}${veh && (r.paint?.length || gv || configs.length) ? '</div>' : ''}
+      ${veh && !info.words && (r.paint?.length || gv) ? `<div class="m3d-opts"><label class="m3d-opt">Paint colour <input type="color" value="${esc(gv?.configs[gvFirst]?.paint || '#b01818')}" data-m3d-paint disabled></label>` : veh && configs.length ? '<div class="m3d-opts">' : ''}${veh && configs.length ? `<label class="m3d-opt">Configuration <select data-m3d-config disabled>${gv ? '' : '<option value="">Standard</option>'}${configs.map(c => `<option value="${esc(c)}" data-no-i18n${c === gvFirst ? ' selected' : ''}>${esc(c)}${gv?.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}${veh && !info.words && (r.paint?.length || gv || configs.length) ? '</div>' : ''}
       ${r.from === 'assets' ? `<div class="m3d-opts">${m3dQualitySel('m3d-opt', 'data-m3d-q')}</div>${m3dWhyNote()}` : ''}
       ${r.from === 'assets' ? `<p class="note m3d-src">${esc(T('Model from Save Garage 3D assets'))} <span data-no-i18n>(${esc(host)})</span>.</p>` : ''}
       <div class="m3d-foot"></div>
@@ -4876,7 +4876,12 @@
           if (C.hair && !(g.hair && g.slot === 'hair')) await viewer.setSlot('base-hair', m3dTier(C.hair), {defer: true, ...opts});
           await viewer.setSlot('piece', m3dTier(g.src), {layer: g.layer, hides: g.hides, tint: g.tint, defer: true, ...opts});
           viewer.cull(); viewer.frame(); viewer.highlight(null);
-        } else if (gv) await viewer.loadAssembly((await g3dModule()).assemble(gv, gvFirst, viewer.quality), opts);
+        } else if (gv) {
+          const mod3d = await g3dModule();
+          const cfg = info.words ? mod3d.closestConfig(gv, info.words) : gvFirst;
+          const mods = info.words ? mod3d.modsFromWords(gv, cfg, info.words) : {};
+          await viewer.loadAssembly(mod3d.assemble(gv, cfg, viewer.quality, {mods}), opts);
+        }
         else if (veh) await viewer.loadVehicle(r.src, {paint: r.paint, ...opts});
         else if (r.from === 'assets' && r.tint) { viewer.clear(); await viewer.setSlot('piece', r.src, {tint: r.tint, ...opts}); }
         else await viewer.show(r.src, opts);
@@ -9977,7 +9982,7 @@
   async function vshRead(file, kind, text) {
     Object.assign(VSH, {err: null, detail: '', cars: null, pick: 0, target: '', plate: '', name: null, trial: null, checking: false, added: {}});
     let r;
-    try { r = await api('/api/garage/import', kind === 'code' ? {file, code: text} : {file, text}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+    try { r = await api('/api/garage/import', kind === 'build' ? {file, car: text} : kind === 'code' ? {file, code: text} : {file, text}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
     if (r.refused || !Array.isArray(r.cars) || !r.cars.length) { VSH.err = r.refused || 'share_bad_file'; VSH.detail = r.detail || ''; }
     else { VSH.cars = r.cars; vshChoose(file, 0); }
     gaRender();
@@ -9993,7 +9998,8 @@
   }
   function vshCard(s, plan, x) {
     const G = S.garage[s.file], X = gaIndex(G), m = X.byId.get(x.car.model), sm = x.summary || {}, chk = x.check || {};
-    const title = m?.label || chk.label || x.car.model, t = vshTargets(s.file, plan);
+    const curated = STREET.data?.builds.find(b => b.code === x.code);
+    const title = x.sent?.label ? `${x.sent.label} · ${m?.label || x.car.model}` : m?.label || chk.label || x.car.model, t = vshTargets(s.file, plan);
     const chips = [...(sm.upgrades || []).map(u => `<span class="ga-mod-chip is-have">${ic('check')}${esc(u)}</span>`),
       ...(sm.parts || []).map(p => `<span class="ga-mod-chip is-part">${esc(p)}</span>`),
       ...(sm.installed || []).map(p => `<span class="ga-mod-chip is-part">${esc(p)}</span>`),
@@ -10002,8 +10008,8 @@
       : `<span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(sm.plate || '')}</span>`;
     const app = sm.appName ? `<span class="ga-mod-chip is-name" title="${esc(T('Its name in the phone’s vehicle app'))}">${ic('tag')}<span data-no-i18n>${esc(sm.appName)}</span></span>` : '';
     const facts = `<p class="w3e-fine vsh-facts"><span>${esc(`${nf.format(sm.words || 0)} parts in its record`)}</span> <span aria-hidden="true">·</span> <span>${esc(sm.rows === 1 ? '1 row under the car' : `${nf.format(sm.rows || 0)} rows under the car`)}</span>${x.sent?.note ? ` <span aria-hidden="true">·</span> <span data-no-i18n>${esc(x.sent.note)}</span>` : ''}</p>`;
-    const head = `<div class="ga-vcard-top"><div class="ga-vcard-media">${gaPic(m, 'ga-vcard-pic')}</div><div class="ga-vcard-body">
-        <div class="ga-vcard-title"><span class="nm" data-no-i18n>${esc(title)}</span>${chk.class ? `<span class="ga-vcard-sub">${esc(gaClass(chk.class))}</span>` : ''}${gaM3d(m)}</div>
+    const head = `<div class="ga-vcard-top"><div class="ga-vcard-media">${curated ? `<img class="ga-vcard-pic" src="/assets/street-builds/${esc(curated.id)}.webp" alt="Geometry study; livery not shown">` : gaPic(m, 'ga-vcard-pic')}</div><div class="ga-vcard-body">
+        <div class="ga-vcard-title"><span class="nm" data-no-i18n>${esc(title)}</span>${chk.class ? `<span class="ga-vcard-sub">${esc(gaClass(chk.class))}</span>` : ''}${curated ? `<button class="btn small quiet" data-act="street-preview" data-build="${esc(curated.id)}">Explore in 3D</button>` : gaM3d(m)}</div>
         ${chk.variant ? `<p class="w3e-fine"><span>Configuration:</span> <span data-no-i18n>${esc(chk.variant)}</span></p>` : ''}
         <div class="ga-car-meta">${plate}${app}</div>${facts}${chips ? `<div class="ga-car-meta vsh-parts">${chips}</div>` : ''}</div></div>`;
     if (x.refused) return `<div class="vsh-card is-bad">${head}<div class="w3e-note is-bad" role="alert">${ic('sign-caution')}<div><p>${esc(vshSays(x.refused))}</p>
@@ -10139,13 +10145,73 @@
     $(`[data-vsh="${k}"]`)?.focus({preventScroll: true});
   }
 
+  // Curated builds reuse the validated Share & import destination/trial/undo flow.
+  const STREET = {data: null, loading: false, error: false, filter: 'All'};
+  async function streetBuildLoad() {
+    if (STREET.loading) return;
+    STREET.loading = true; STREET.error = false;
+    try {
+      const data = await api('/api/garage/builds');
+      if (!Array.isArray(data.builds) || !data.builds.length) throw new Error('No builds');
+      STREET.data = data;
+    } catch { STREET.error = true; }
+    STREET.loading = false;
+    if (S.tab === 'garage' && S.ga.sub === 'builds') gaRender();
+  }
+  function streetBuildTab(s) {
+    if (!STREET.data) {
+      if (!STREET.loading && !STREET.error) streetBuildLoad();
+      return STREET.error ? `<div class="empty" role="status"><p>Couldn’t load the custom builds.</p><button class="btn" data-act="street-retry">Try again</button></div>`
+        : '<p role="status">Loading the collection…</p>';
+    }
+    const data = STREET.data, exp = gaExpOn(s.file);
+    const builds = data.builds.filter(b => STREET.filter === 'All' || b.class === STREET.filter || b.theme === STREET.filter);
+    const filters = ['All', 'Supercars', 'Sports', 'Street art', 'Optical art', 'Retro-futurism', 'Circuit', 'Sculpture'];
+    return `<section class="street-collection" aria-label="Custom builds">
+      <header class="street-hero"><div><p class="street-kicker">VICE CITY CUSTOMS / VOL. 01</p><h3>Built to stand out.</h3><p>Twenty distinct machines. Real model-specific aero, curated wheels and maximum supported upgrade stages.</p></div><div class="street-edition" aria-label="20 builds">20<span>THE NIGHT COLLECTION</span></div></header>
+      <div class="street-intro"><p>${esc(data.note)} These complete builds are experimental and await console testing.</p><p>${esc(data.previewNote)}</p></div>
+      <div class="street-filters" role="group" aria-label="Filter custom builds">${filters.map(f => `<button class="btn small quiet" data-act="street-filter" data-filter="${esc(f)}" aria-pressed="${STREET.filter === f}">${esc(f)}</button>`).join('')}</div>
+      <p class="note" role="status">${builds.length} builds${STREET.filter === 'All' ? ' · 9 supercars + 11 sports cars' : ''}</p>
+      ${!exp ? '<p class="callout info">Enable Experimental above to choose a garage destination. You can explore every design first.</p>' : ''}
+      <div class="street-grid">${builds.map(b => `<article class="street-card" data-street-build="${esc(b.id)}">
+        <div class="street-photo"><img src="/assets/street-builds/${esc(b.id)}.webp" alt="Geometry study of ${esc(b.title)} on the ${esc(b.label)}" width="640" height="360" loading="lazy"><span>${esc(b.theme)}</span><small>Geometry study · livery not shown</small></div>
+        <div class="street-card-body"><p class="street-model">${esc(b.label)} <span>${esc(b.class)}</span></p><h4>${esc(b.title)}</h4><p class="street-description">${esc(b.description)}</p>
+          <ul class="street-specs" aria-label="Performance upgrades">${b.performance.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+          <details class="street-details"><summary>Build sheet <span>${b.parts.length} chosen parts</span></summary><dl>${b.parts.map(p => `<div><dt>${esc(p.label)}</dt><dd>${esc(p.name)}</dd></div>`).join('')}</dl>
+            <p class="note">Stock reference: body health ${esc(b.stock.bodyHealth)} · handling profile ${esc(b.stock.handling || 'Unknown')}. These are reference values, not durability or speed edits. Original tyres and sizing retained.</p>
+          </details>
+          <div class="street-actions"><button class="btn small quiet" data-act="street-preview" data-build="${esc(b.id)}">${ic('car')}Explore in 3D</button><button class="btn small primary" data-act="street-choose" data-build="${esc(b.id)}" ${exp ? '' : 'disabled'}>Choose garage ${ic('arrow-right')}</button></div>
+        </div></article>`).join('')}</div>
+    </section>`;
+  }
+  async function streetBuildAct(a, button) {
+    if (a === 'street-retry') { streetBuildLoad(); gaRender(); return; }
+    if (a === 'street-filter') { STREET.filter = button.dataset.filter; gaRender(); $(`[data-act="street-filter"][data-filter="${CSS.escape(STREET.filter)}"]`)?.focus({preventScroll:true}); return; }
+    const s = slotOf(S.slot), build = STREET.data?.builds.find(b => b.id === button.dataset.build);
+    if (!s || !build) return;
+    if (a === 'street-preview') {
+      button.disabled = true;
+      try {
+        if (!S.models3d?.manifest) await m3dLoad(true);
+        await g3dModule();
+        openM3d({kind:'vehicle', key:build.model, title:build.title, sub:build.label + ' · ' + STREET.data.previewNote, words:build.car.words}, button);
+      } catch { toast('Couldn’t load the 3D study. Try again when the model assets are available.', 'error'); }
+      finally { button.disabled = false; }
+    }
+    if (a === 'street-choose' && gaExpOn(s.file)) {
+      vshReset(s.file); S.ga.sub = 'share'; gaRender();
+      await vshRead(s.file, 'build', build.car);
+    }
+  }
+
   function panelGarage(s) {
     const G = S.garage[s.file];
     const head = `<div class="section-head"><h2>Garage</h2>${testedBadge('garage')}
         <p>Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></div>`;
     if (G.problem) return head + `<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div>`;
-    const plan = gaPlan(s.file), sub = ['mine', 'studio', 'merge', 'add', 'military', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
+    const plan = gaPlan(s.file), sub = ['mine', 'studio', 'merge', 'add', 'builds', 'military', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
     const body = sub === 'add' ? gaAddCar(s, plan)
+      : sub === 'builds' ? streetBuildTab(s)
       : sub === 'military' ? vcMilitary(s, plan)
       : sub === 'share' ? vshTab(s, plan)
       : sub === 'police' ? gaPolice(s, plan)
@@ -10233,6 +10299,7 @@
       ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
       ['merge', 'Merge Cars', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
+      ['builds', 'Custom builds', 'sparkles', '20', 0],
       ['military', 'Military', 'car', nf.format(X.models.filter(m => m.class === 'Military').length), Object.values(g.add).filter(a => X.byId.get(a.model)?.class === 'Military').length],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
       ['special', 'Edition & Special', 'trophy', nf.format(edSpecCount), specPicks],
@@ -10446,6 +10513,7 @@
     studio: ['Try new parts and a livery on a car in 3D.', ['Pick a car', 'Pick a part for each place on the car', GA3_SAVE]],
     merge: ['My Mods: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
+    builds: ['Twenty complete designs, made around each car’s own model and supported parts.', ['Explore a build', 'Choose a garage spot', GA3_SAVE]],
     military: ['Military vehicles with complete saved builds. Delivery and weapon behavior vary by model.', ['Enable Experimental', 'Pick a vehicle and free spot', 'Check its phone listing', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],
@@ -17396,6 +17464,7 @@
     ['Mod shop', [W_EDIT, W_GA], 'mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning', {tab: 'garage', ga: 'studio'}],
     ['Merge Cars · Wheels & tyres', [W_EDIT, W_GA], 'donor custom parts monster truck marshall tyres tires wheels rim transplant', {tab: 'garage', ga: 'merge', find: 'Wheels & tyres'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
+    ['Custom builds', [W_EDIT, W_GA], '20 curated supercars sports rims street art max upgrades custom cars', {tab: 'garage', ga: 'builds'}],
     ['Military vehicles', [W_EDIT, W_GA], 'military army tank rhino apc buzzard cargobob lazer patriot ridgway valkyrie armed scooterbrothers', {tab: 'garage', ga: 'military'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
@@ -19479,13 +19548,14 @@
     }
     if (a.startsWith('pm-')) { pmAct(b); return; }   // MY MODS: PART MERGE
     if (a.startsWith('ge-')) { geAct(b); return; }   // the Garage's 3D editor
+    if (a.startsWith('street-')) { streetBuildAct(a, b).catch(() => toast('Couldn’t open this build. Try again.', 'error')); return; }
     if (a.startsWith('ga-')) {                  // Garage
       const s = slotOf(S.slot), G = s && S.garage[s.file];
       if (!G || G.failed || G.problem) return;
       const g = gaDraft(s.file), list = () => { const m = $('#ga-models'); if (m) m.innerHTML = gaModelList(s, gaPlan(s.file), gaCanAdd(s.file, gaPlan(s.file))); };
       if (a === 'ga-sub') {
         const sub = b.dataset.sub;
-        if (['mine', 'studio', 'merge', 'add', 'military', 'police', 'special', 'props', 'share'].includes(sub)) { S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
+        if (['mine', 'studio', 'merge', 'add', 'builds', 'military', 'police', 'special', 'props', 'share'].includes(sub)) { S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
       if (a.startsWith('ga-pol-')) { gpAct(b); return; }

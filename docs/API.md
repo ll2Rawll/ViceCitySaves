@@ -2692,3 +2692,16 @@ Connected Storage journal is local runtime recovery data and contains no authent
 automatically retried. The existing local format APIs and PlayStation transfer endpoints keep their original meaning.
 Errors: `xbox_windows_required` (not Windows; refused before a job starts), `xbox_confirm_needed` (upload or restore
 without `"confirmed": true`), `bad_request` (an unknown action or folder), and the `xbox_` codes of the job.
+
+## Curated street builds
+
+`GET /api/garage/builds` is a read-only catalogue. It returns `builds` (20 curated
+model-specific designs), `experimental: true`, `tested: false`, a capability note,
+a geometry-preview limitation note, and pinned stock-data source metadata.
+Each build includes its title, model/class, design description, chosen parts,
+performance labels, stock references, portable `code`, and validated `car`.
+
+Placement uses the existing `POST /api/garage/import` trial and `garage.shared`
+edit. The catalogue endpoint does not select a save, allocate a garage spot, or
+write data. Maximum upgrade-stage labels do not establish top speed, and no
+permanent vehicle-invincibility setting is exposed.

@@ -22,6 +22,15 @@ The preserved engine is Save Garage **1.56.0**, pinned to commit `1ce831edcaaba4
 
 Automated tests and real browser import/save/export checks have passed with synthetic saves. This fork has **not independently completed physical-console testing**. Individual features retain their upstream experimental restrictions; read the [verification report](docs/VICECITYSAVES-VALIDATION.md) before treating a feature as tested in the game.
 
+## Custom builds on this branch
+
+The **Night Collection** adds 20 model-specific designs under **Garage → Custom builds**:
+all nine catalogue supercars and eleven sports cars, with build sheets, geometry studies,
+maximum supported upgrade stages, garage selection and undo. This source-branch feature
+is not included in the linked v0.6.1 installer. See the [project audit and full collection](docs/STREET-BUILDS-AUDIT.md)
+and [gallery preview](docs/screenshots/street-builds-desktop.png). Permanent invincibility
+and measured top speeds are not verified save features; the complete builds await console testing.
+
 ## In this README
 
 - [Install and run](#install-and-run)

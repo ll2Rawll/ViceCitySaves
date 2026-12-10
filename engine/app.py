@@ -6481,6 +6481,9 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
                 return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+        if path == '/api/garage/builds':               # static curated builds; never reads or writes a save
+            import streetbuilds
+            return self._send(200, streetbuilds.catalogue())
         if path == '/api/garage/mods':                 # the Garage mod editor's slots and options for some models (static data)
             try:
                 import garage

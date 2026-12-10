@@ -1,0 +1,805 @@
+{
+  "manifestSha256": "1594edcddcf30d569298857d7c5977c9e744310e5d7a970a376cc018c1a07efa",
+  "source": "https://savegarage.dev/assets3d/manifest.json",
+  "views": [
+    {
+      "id": "cheetah2",
+      "h": "0d4e5f4d",
+      "n": "6",
+      "paint": "#ccc6c6",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "0f84e6d4",
+          "name": "High-end Inset Classic Five Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "f0187c8c",
+          "name": "Retro Street Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "66e36189",
+          "name": "Flat Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "0849c4f4",
+          "name": "Retro Race Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "add580c4",
+          "name": "Retro Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "94fc44d7",
+          "name": "Sport Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "emerus",
+      "h": "4ee74355",
+      "n": "2",
+      "paint": "#0d001c",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "fc2e2bca",
+          "name": "Dinka SPL Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "d755970d",
+          "name": "Competition Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "37b6dbb3",
+          "name": "Dual Winged Skirts"
+        },
+        {
+          "slot": "diffuser",
+          "part": "dd92b772",
+          "name": "Performance Diffuser"
+        }
+      ],
+      "missing": [
+        "fae7257c"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "furia",
+      "h": "3944d5a0",
+      "n": "6",
+      "paint": "#161616",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "568675d0",
+          "name": "10s Race Sport Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "60a445f3",
+          "name": "Race Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "9a333f9f",
+          "name": "Dual Finned Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "0fcf31a5",
+          "name": "Track Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "24d82af6",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "05e8d807",
+          "name": "Race Hood"
+        }
+      ],
+      "missing": [
+        "51e510e0"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "infernus2",
+      "h": "ac33179c",
+      "n": "5",
+      "paint": "#262642",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "aec5f204",
+          "name": "Bolted 90s Telephone Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "0e5f3d22",
+          "name": "Retro Street Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "4329ba79",
+          "name": "Extruded Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "549c409f",
+          "name": "Retro Race Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "c78dca1a",
+          "name": "Adjustable Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "ce0ce10d",
+          "name": "Race Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "italirsx",
+      "h": "bb78956a",
+      "n": "4",
+      "paint": "#68352e",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "0442c780",
+          "name": "TORQ Ruff Weld Mega Deeps"
+        },
+        {
+          "slot": "splitter",
+          "part": "f67520e3",
+          "name": "Performance Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "9ea3a999",
+          "name": "Aggressive Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "ed558dd9",
+          "name": "Bunny Spoiler"
+        },
+        {
+          "slot": "diffuser",
+          "part": "d879e31c",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "2f41e8a4",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [
+        "00d34c67"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "tempesta",
+      "h": "1044926f",
+      "n": "14",
+      "paint": "#751640",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "4857bd68",
+          "name": "Forgbilt Domed Turbofan Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "b30411a3",
+          "name": "Custom Splitter w/ Winglets"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "e186d29a",
+          "name": "High Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "f76e9f00",
+          "name": "Aggressive Top Mounted Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "1c362147",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "cc55e90b",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "thrax",
+      "h": "3e3d1f59",
+      "n": "4",
+      "paint": "#635549",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "9af48061",
+          "name": "SOB Deep Multispokes"
+        },
+        {
+          "slot": "splitter",
+          "part": "7b0dd834",
+          "name": "Curved Winged Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "d439ad52",
+          "name": "Dual Finned Skirts"
+        },
+        {
+          "slot": "diffuser",
+          "part": "eb2be964",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "c248c010",
+          "name": "Race Hood"
+        }
+      ],
+      "missing": [
+        "00d34c67"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "vitello",
+      "h": "78529595",
+      "n": "10",
+      "paint": "#793b0d",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "be2840d8",
+          "name": "Forgbilt Short Open Fives"
+        },
+        {
+          "slot": "splitter",
+          "part": "69348d3f",
+          "name": "Competition Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "c58c2253",
+          "name": "Dual Finned Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "763b09cf",
+          "name": "Track Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "a37a3201",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "578c8531",
+          "name": "Performance Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "zorrusso",
+      "h": "d757d97d",
+      "n": "8",
+      "paint": "#160d22",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "23c19047",
+          "name": "Aero 10s Sport Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "93ceeb87",
+          "name": "Aggressive Splitter w/ Bolt-on Fins"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "e9a88aa3",
+          "name": "Dual Finned Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "168840c8",
+          "name": "Flat Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "91c30b7e",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "9204c54e",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [
+        "19692de9"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "banshee",
+      "h": "c1e908d2",
+      "n": "9",
+      "paint": "#60636a",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "685f00ae",
+          "name": "Sensei Turbofan Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "c5c753aa",
+          "name": "Street Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "3bbb86c8",
+          "name": "Square Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "aff3de1b",
+          "name": "GT Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "e2e42003",
+          "name": "Curved Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "addf10d3",
+          "name": "Street Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "carbonizzare",
+      "h": "7b8ab45f",
+      "n": "4",
+      "paint": "#4f0d0d",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "3830351a",
+          "name": "Forgbilt Fractal Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "1f1d0dd8",
+          "name": "Curved Winged Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "d1f075b4",
+          "name": "Curved Dual Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "fa22c45e",
+          "name": "Competition Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "56e011d0",
+          "name": "Performance Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "4c45d967",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "comet7",
+      "h": "440851d8",
+      "n": "2",
+      "paint": "#0d7a7d",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "9af48061",
+          "name": "SOB Deep Multispokes"
+        },
+        {
+          "slot": "splitter",
+          "part": "e608f6d4",
+          "name": "Thick Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "e258d8be",
+          "name": "Dual Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "8eadc7cd",
+          "name": "Top Mounted Race Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "8fa2b4a9",
+          "name": "Angular Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "49c07ca9",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "cometretro",
+      "h": "c189e231",
+      "n": "0",
+      "paint": "#401616",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "0db15945",
+          "name": "Sensei Rounded Fives"
+        },
+        {
+          "slot": "splitter",
+          "part": "f3b620f4",
+          "name": "Curved Winged Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "5123db14",
+          "name": "Custom Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "2137908e",
+          "name": "Large Ducktail"
+        },
+        {
+          "slot": "diffuser",
+          "part": "84df6bbe",
+          "name": "Multi-part Adjustable Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "c365a46c",
+          "name": "Performance Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "coquette",
+      "h": "067bc037",
+      "n": "11",
+      "paint": "#b0b0af",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "0a5f577b",
+          "name": "Open Casket 10s Sport Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "74a9628e",
+          "name": "Race Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "9eaf1d58",
+          "name": "Ramp Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "9c9730a5",
+          "name": "Aggressive Top Mounted Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "b86d11f7",
+          "name": "Race Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "d8d4d11c",
+          "name": "Inset Hood"
+        }
+      ],
+      "missing": [
+        "00d34c67"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "coquette4",
+      "h": "98f65a5e",
+      "n": "6",
+      "paint": "#af860d",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "e2090ccb",
+          "name": "Split Spoke 10s Sport Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "683686be",
+          "name": "Race Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "4ac484b0",
+          "name": "Short Aggressive Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "dadb61c9",
+          "name": "Aggressive Top Mounted Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "88a299cc",
+          "name": "Race Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "ac81d94d",
+          "name": "Race Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "growler",
+      "h": "4dc079d7",
+      "n": "5",
+      "paint": "#35472e",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "5bbc6431",
+          "name": "SOB Large Track Turbofan Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "808a7d83",
+          "name": "Thick Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "c1c9fcdb",
+          "name": "Short Finned Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "1dc934d1",
+          "name": "Top Mounted Race Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "0133ffef",
+          "name": "Race Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "3576e748",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [
+        "00d34c67"
+      ],
+      "liveryShown": false
+    },
+    {
+      "id": "neon",
+      "h": "91ca96ee",
+      "n": "2",
+      "paint": "#9095a1",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "097f5bb7",
+          "name": "Forged Pincer 10s Sport Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "645bbe11",
+          "name": "Street Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "970c53c6",
+          "name": "Short Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "1f0d1428",
+          "name": "Large Ducktail"
+        },
+        {
+          "slot": "diffuser",
+          "part": "f2d333a8",
+          "name": "Flat Street Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "8578f0c1",
+          "name": "Ridged Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "schafter3",
+      "h": "a774b5a6",
+      "n": "17",
+      "paint": "#161616",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "e2da9028",
+          "name": "Forgbilt Flat Classic Sixes"
+        },
+        {
+          "slot": "splitter",
+          "part": "0def0bcc",
+          "name": "Splitter w/ Bolted Winglets"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "e7043419",
+          "name": "Race Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "295afdd8",
+          "name": "Lipped Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "329f78e5",
+          "name": "Flat Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "bb5d2f76",
+          "name": "Vented Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "sentinelclassic2",
+      "h": "fc878c91",
+      "n": "5",
+      "paint": "#89260d",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "4daa5d6e",
+          "name": "Deep Dish Snowflakes"
+        },
+        {
+          "slot": "splitter",
+          "part": "667655ba",
+          "name": "Retro Street Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "9346fa4d",
+          "name": "Two Tier Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "f1dc3d61",
+          "name": "Flat Adjustable Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "f7cf289c",
+          "name": "Custom Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "c941b1ee",
+          "name": "Raised Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "sultan",
+      "h": "39da2754",
+      "n": "11",
+      "paint": "#939291",
+      "geometry": [
+        {
+          "slot": "rims",
+          "part": "7a09a403",
+          "name": "K.G Speed Turbofan Rims"
+        },
+        {
+          "slot": "splitter",
+          "part": "ef5bcb12",
+          "name": "Competition Splitter"
+        },
+        {
+          "slot": "skirt_splitter",
+          "part": "fdacfbce",
+          "name": "Flat Winged Skirts"
+        },
+        {
+          "slot": "spoiler",
+          "part": "43dc90d2",
+          "name": "Tall Flat Wing"
+        },
+        {
+          "slot": "diffuser",
+          "part": "11fe7a53",
+          "name": "Multi-part Adjustable Diffuser"
+        },
+        {
+          "slot": "bonnet",
+          "part": "94da0394",
+          "name": "Performance Hood"
+        }
+      ],
+      "missing": [],
+      "liveryShown": false
+    }
+  ]
+}
