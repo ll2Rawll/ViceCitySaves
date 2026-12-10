@@ -85,8 +85,12 @@ def _garages(save):
                 report['issues'].append(f'SafeHouses[{hi}].VehiclesSavedInThisSafeHouse[{vi}] is not an object')
                 continue
             proofs = {name: _boolean(vehicle, key) for name, key in PROOFS.items()}
+            pointer = f'/{fl.CODE}/{fl.key(GARAGES)}/{SAFEHOUSES}/{hi}/{SAVED_VEHICLES}/{vi}'
             row = {'safehouse_index': hi, 'vehicle_index': vi,
                    'used': _boolean(vehicle, USED), 'proofs': proofs,
+                   'json_pointer': pointer,
+                   'proof_locations': {name: f'{pointer}/{key}' for name, key in PROOFS.items()
+                                       if key in vehicle},
                    'all_six_boolean_fields_present': all(v['state'] == 'present' for v in proofs.values())}
             model = vehicle.get(MODEL)
             if type(model) is int and 0 <= model <= 0xffffffff:

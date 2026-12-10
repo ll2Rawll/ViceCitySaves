@@ -31,6 +31,14 @@ CSaveGarages (0x42258530)
         CSaveGarages__CSavedVehicle (0x977F7171)
 ```
 
+The exact candidate JSON location for a bullet-protection value is:
+
+```text
+/$0x7a47cb05/$0x72194fcc/$0x58daf7c3/<house index>/$0x26533c8a/<vehicle index>/$0x8e3df16a
+```
+
+The final key changes for the other five fields in the table. This is a JSON Pointer template within the Garages section, not a byte address. The inspector now emits `json_pointer` for each candidate entry and `proof_locations` only for fields actually present, with the array indices filled in. A missing field gets no purported location.
+
 The editor and published save-section dictionary name section `72194fcc` **Garages**. The inspector checks this candidate parent chain inside that section. This is a schema-based search, not confirmation that the game uses this chain for ordinary owned cars. Empty or unused structures may exist; a present `true` value would still require checking the target vehicle, the load path and cold-load behavior. Even all six flags would not establish immunity to every destruction mechanism.
 
 Evidence against assuming this is already supported:
@@ -62,6 +70,25 @@ The stock `DefaultBodyHealth = 1000` values in the collection are catalogue refe
 
 The [existing protection research](VICECITYSAVES-GODMODE-RESEARCH.md) identifies runtime functions such as `SET_ENTITY_PROOFS`. Their availability does not establish a save-based way to call them or preserve their effects.
 
+## Runtime locations traced in the follow-up
+
+The pinned public decompilation contains this concrete call chain:
+
+| Location | Observed source behavior |
+|---|---|
+| [`sub_143c14ac0`](https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/SaveLoad/saveload_143c14ac0.c#L10) | Handler embeds native hash `0x9076f4470511f663`, extracts entity/mask/boolean arguments and calls `sub_145bf2b60`. |
+| [`sub_145bf2b60`](https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/SaveLoad/saveload_145bf2b60.c#L11) | Resolves the entity, gets its component through `sub_14157b710`, then calls `sub_145bf2bc0`. |
+| [`sub_145bf2bc0`](https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/SaveLoad/saveload_145bf2b60.c#L30) | Splits the supplied mask into flags and calls `sub_1403dd960` with individual flag indices. |
+| [`sub_1403dd960`](https://github.com/q8j-dev/gta-6-decompile/blob/63a8050170fcc8ce56dbbf81d8b141711d4eca4a/src/americas/src/sub_story/game/text/text_1403dd5e0.cpp#L189) | Sets or clears a bit in the resolved component's 32-bit field at memory offset `0x10`. This is a runtime component field, not a serialized garage-record location. |
+
+The handler's embedded hash independently matches the pinned [SET_ENTITY_PROOFS native entry](https://github.com/ragetools/vi-natives/blob/a8b349159fd28da7a86da203204b39dc5d92173c/natives/ENTITY/SetEntityProofs.md). That entry labels bits `01/02/04/08/10` as bullet/fire/explosion/collision/melee protection. Its reported gameplay test concerns a player ped, not these garage vehicles; this project did not repeat it. Tyre puncture prevention is not established by that five-bit mapping.
+
+The source paths contain `SaveLoad`, but the repository's placement metadata explicitly marks those paths **inferred from the call graph and neighboring code**. The path name is not evidence that a save restores these runtime flags. The `CSavedVehicle` booleans have not been connected to this call chain. Runtime addresses and component flag indices must not be used as save-file offsets.
+
+A further scan covered 413,130 C/C++/header files for the saved structure's 23 field hashes and six parent/section hashes, accepting hexadecimal, unsigned decimal and signed decimal constants. It found no literal matches. Calls to the protection worker/setter and anonymous fields at the candidate byte offsets were also inspected. Matching offsets in unrelated anonymous structures did not establish a saved-vehicle loader. These remain source-search limits, not evidence that the game cannot save protection.
+
+The 12 cached uploaded files available in this workspace were inspected read-only. All matched the project's two synthetic browser-test inputs byte for byte: eight layout fixtures (30,784 bytes), four garage fixtures (7,728 bytes). None contains the candidate Garages section. No real player save was available, and no missing fields were inserted.
+
 ## Read-only save checker
 
 Run against a **decrypted JSAV** file with the project's Python environment:
@@ -74,6 +101,7 @@ The command prints JSON to stdout. It does not edit, rebuild or export the input
 
 - Whether the candidate Garages section/parent chain is present, absent or unrecognized.
 - Candidate entries by array index and optional model hash; the six fields as present booleans, missing or invalid-type. Missing is never interpreted as false. The `bUsed` field is reported separately.
+- Exact JSON Pointers to each existing candidate field, so its location can be resolved without guessing byte offsets.
 - The current Vehicles section's record count, recognized garage/street layouts and trailing tag/length/flag patterns. Unknown layouts remain unknown.
 
 It omits plates, coordinates, account identifiers and raw record bytes. It does not search arbitrary nested objects, reinterpret typed-array wrappers or invent missing fields. Duplicate JSON keys/sections are reported as unrecognized. The report always states that gameplay and the protection mapping are unverified.
@@ -111,3 +139,5 @@ Targeted validation:
 ```
 
 Result: **82 passed** (39 new inspector checks and 43 existing collection checks). Python compilation and `git diff --check` also passed. These tests establish scoped detection, boolean typing, malformed-container handling, omission of unrelated/private fields, input preservation, and compatibility with all 20 imported builds. They do not establish physical-console behavior. No game files, player saves, production API behavior or collection values were changed in this research follow-up.
+
+After adding exact JSON locations, the **39 inspector checks passed again**, including resolving each emitted pointer to the correct boolean and emitting no location for a missing field.

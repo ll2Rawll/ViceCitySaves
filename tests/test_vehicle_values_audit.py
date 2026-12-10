@@ -36,6 +36,12 @@ def test_exact_path_reports_booleans_without_claiming_effect_or_exposing_private
     assert row['used'] == {'state': 'present', 'value': True}
     assert {name: value['value'] for name, value in row['proofs'].items()} == {
         name: record[key] for name, key in audit.PROOFS.items()}
+    parsed = json.loads(section(record))
+    for name, pointer in row['proof_locations'].items():
+        value = parsed
+        for part in pointer.split('/')[1:]:
+            value = value[int(part)] if isinstance(value, list) else value[part]
+        assert value is record[audit.PROOFS[name]]
     assert not result['gameplay_verified']
     assert not result['inventory_vehicles']['protection_mapping_verified']
     assert 'PRIVATE PLATE' not in json.dumps(result) and '91827.625' not in json.dumps(result)
@@ -62,6 +68,7 @@ def test_missing_fields_are_missing_not_false_and_unrelated_copies_are_ignored()
     report = audit.audit_bytes(raw)['garages']
     row, = report['records']
     assert all(v == {'state': 'missing'} for v in row['proofs'].values())
+    assert row['proof_locations'] == {}
     assert row['used'] == {'state': 'missing'}
     assert not row['all_six_boolean_fields_present']
 
