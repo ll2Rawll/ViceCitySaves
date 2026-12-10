@@ -7882,6 +7882,7 @@
     const h = OE.hist[file]; if (!h?.length) return false;
     const x = JSON.parse(h.pop()), snap = x && 'oe' in x ? x : {oe: x, reclear: null};
     draftOf(file).outfitEditor = snap.oe;
+    if ('outfits' in snap) draftOf(file).outfits = snap.outfits;
     if (snap.reclear) { const [who, slot] = snap.reclear; ofSetDraft(file, who, ofPicks(file, who), [...ofClears(file, who), slot], ofPlaces(file, who)); }
     return true;
   }
@@ -8966,7 +8967,7 @@
     const usedSlots = plan ? Math.min(lim, plan.filled) : Math.max(0, lim - projFree), pct = lim > 0 ? Math.min(100, Math.round(100 * usedSlots / lim)) : 0;
     // 1.53.0 redesign: the outfit slots meter, then one list at a time: Ready-made outfits, Story outfits or Your outfit
     // slots (S.wd.ofView, as big toggles; Find a feature opens the right one)
-    const nStory = ofStoryList(c).length, views = [['ready', 'Ready-made outfits', 'hanger', ready.length], ...(nStory ? [['story', 'Story outfits', 'flag', nStory]] : []), ['slots', 'Your outfit slots', 'grid', occupied.length]];
+    const nStory = ofStoryList(c).length, views = [['afterhours', 'After Hours', 'hanger', 20], ['ready', 'Ready-made outfits', 'hanger', ready.length], ...(nStory ? [['story', 'Story outfits', 'flag', nStory]] : []), ['slots', 'Your outfit slots', 'grid', occupied.length]];
     const view = views.some(v => v[0] === S.wd.ofView) ? S.wd.ofView : 'ready';
     const viewBar = `<div class="wd3-views" role="group" aria-label="${esc(T('Which outfits'))}">${views.map(([k, label, icon, n]) => `<button type="button" class="wd3-view${view === k ? ' is-on' : ''}" data-act="wd-ofview" data-v="${k}" aria-pressed="${view === k}">
         ${ic(icon)}<span class="wd3-view-lbl">${esc(label)}</span><span class="wd3-view-n" data-no-i18n>${nf.format(n)}</span></button>`).join('')}</div>`;
@@ -8993,7 +8994,7 @@
       ${c.leftovers ? `<p class="note of-leftovers">${c.leftovers === 1 ? 'One outfit slot holds a name but no garments: the game emptied it and doesn’t list it.'
         : esc(`${nf.format(c.leftovers)} outfit slots hold a name but no garments: the game emptied them and doesn’t list them.`)} Save Garage counts these as empty and may put an outfit there (not tested on a PS5 yet).</p>` : ''}
       ${viewBar}
-      <div class="wd3-view-body">${view === 'story' ? ofStory(s, c) : view === 'slots' ? (slots || `<div class="of-slots"><h4>Your outfit slots</h4>${empty('No outfit slots are in use yet.', 'hanger')}</div>`) : `${readyView}${ofModded(s, c)}`}</div>`;
+      <div class="wd3-view-body">${view === 'afterhours' ? mdCollectionHtml(s, c) : view === 'story' ? ofStory(s, c) : view === 'slots' ? (slots || `<div class="of-slots"><h4>Your outfit slots</h4>${empty('No outfit slots are in use yet.', 'hanger')}</div>`) : `${readyView}${ofModded(s, c)}`}</div>`;
   }
   // ---- Story outfits (1.53.0, outfits.py STORY OUTFITS): the game's own story and mission looks of the character,
   // built from the game's outfit data as the PS5-tested Overnight Charges and Coming Home are (src 'game'). Grouped by
@@ -9093,9 +9094,76 @@
   const mdName = (who, id) => oshPieceName(who, id) || ofGarmentName({id}) || `0x${id.toUpperCase()}`;
   const mdEvidence = {ps5: 'Seen on a PS5', game: 'In the game’s own outfits', untested: 'Not tested yet'};
   // the slot the Outfit editor's draft holds this look in, if any
-  const mdAt = (file, who, lk) => Object.entries(draftOf(file).outfitEditor?.[who]?.slots || {}).find(([, t]) => t && JSON.stringify(t) === JSON.stringify(lk.target))?.[0] || null;
+  const mdSignature = kits => JSON.stringify((kits || []).map(k => Array.isArray(k) ? k : [k.id, k.state]).sort((a, b) => a[0].localeCompare(b[0])));
+  const mdAt = (file, who, lk) => ofSlotPlan(file, who)?.rows.find(r => r.occupied && r.listed !== false &&
+    mdSignature(r.edited ? r.target?.kits : r.kits) === mdSignature(lk.target.kits))?.slot || null;
+  const mdSaved = (s, who, row, lk) => row && (!row.edited ||
+    mdSignature(s.applied?.outfitEditor?.[who]?.slots?.[row.slot]?.kits) === mdSignature(lk.target.kits));
   // a free slot for a look: listed, not the one worn, empty after every staged change and not taken by a pick's add
-  const mdFreeSlot = (file, who) => ofSlotPlan(file, who)?.rows.find(r => !r.occupied && r.listed !== false && !r.worn && !r.by)?.slot || null;
+  const mdVacant = r => !r.occupied && r.listed !== false && !r.worn && (!r.by || r.by === 'clear' || r.by === 'editor');
+  const mdFreeSlot = (file, who) => ofSlotPlan(file, who)?.rows.find(mdVacant)?.slot || null;
+  const mdCollection = who => mdLooks(who).filter(lk => lk.group === 'afterhours');
+  const mdSelected = (file, who) => mdCollection(who).filter(lk => (S.wd.mdSel?.[ofSelKey(file, who)] || []).includes(lk.id) && !mdAt(file, who, lk));
+  const mdSelect = (file, who, ids) => { (S.wd.mdSel ||= {})[ofSelKey(file, who)] = [...new Set(ids)]; };
+  // Recompute room after each oeSet: story picks, active/hidden slots and edits
+  // share the same slot plan. A batch is one Undo step, including any clears.
+  function mdStage(file, who, looks) {
+    const snapshot = JSON.stringify({oe: draftOf(file).outfitEditor || {}, outfits: draftOf(file).outfits || {}});
+    const history = OE.hist[file] ||= [], before = history.length;
+    const added = [], left = [];
+    for (const lk of looks) {
+      if (mdAt(file, who, lk)) continue;
+      const slot = mdFreeSlot(file, who);
+      if (!slot || !ofLeft(file, who)) { left.push(lk.id); continue; }
+      oeSet(file, who, slot, JSON.parse(JSON.stringify(lk.target)));
+      if (mdAt(file, who, lk)) added.push(lk.id); else left.push(lk.id);
+    }
+    if (added.length) history.splice(before, history.length - before, snapshot);
+    return {added, left};
+  }
+  function mdCollectionHtml(s, c) {
+    if (!MD.data) {
+      if (!MD.failed) mdLoad();
+      return `<p class="note">${MD.failed ? 'The outfit collection could not load.' : 'Loading the outfit collection…'}</p>${MD.failed ? '<button type="button" class="btn small" data-act="of-mdretry">Try again</button>' : ''}`;
+    }
+    const who = c.key, all = mdCollection(who);
+    if (!all.length) return '';
+    const selected = new Set(mdSelected(s.file, who).map(lk => lk.id));
+    const free = Math.min(ofLeft(s.file, who), ofSlotPlan(s.file, who)?.rows.filter(mdVacant).length || 0);
+    const remaining = all.filter(lk => !mdAt(s.file, who, lk)).length;
+    return `<section class="ah-collection" aria-label="After Hours outfit collection">
+      <div class="ah-heading"><div><span class="ah-eyebrow">VICE CITY SAVES / AFTER HOURS</span><h4>40 looks. Two alter egos.</h4>
+        <p>${esc(`20 experimental looks for ${whoName(who)}. Costume and NPC pieces remixed into tactical, creature, neon and surreal outfits.`)}</p></div>
+        <div class="ah-capacity"><b>${free}</b><span>free saved-outfit slots</span></div></div>
+      <p class="note">The game has 10 visible saved-outfit slots per character. Add all fills available slots in collection order and leaves the rest selected. Existing outfits stay in place.</p>
+      <p class="ah-model-note">Model studies from the built-in viewer. Game textures, garment states and clipping may differ. These are custom combinations, not exclusive unlocks.</p>
+      <div class="ah-toolbar"><button type="button" class="btn small" data-act="of-mdselectall" data-who="${who}" ${remaining ? '' : 'disabled'}>Select all remaining</button>
+        <button type="button" class="btn small quiet" data-act="of-mdclear" data-who="${who}" ${selected.size ? '' : 'disabled'}>Clear selection</button>
+        <button type="button" class="btn small" data-act="of-mdbatch" data-who="${who}" ${selected.size && free ? '' : 'disabled'}>${esc(`Add selected (${selected.size})`)}</button>
+        <button type="button" class="btn small primary" data-act="of-mdbatch" data-who="${who}" data-all="true" ${remaining && free ? '' : 'disabled'}>${esc(`Add all that fit (${Math.min(remaining, free)})`)}</button>
+        <button type="button" class="btn small quiet" data-act="oe-undo" ${OE.hist[s.file]?.length ? '' : 'disabled'}>Undo</button>
+        <button type="button" class="btn small quiet" data-act="wd-sub" data-sub="editor">Review / save</button></div>
+      <details class="ah-transfer"><summary>Saved outfits, trunks and experimental pieces</summary>
+        <p>These combinations have passed the editor checks, but have not been tested in-game. Masks or costume pieces may be removed when equipped. There is no verified invisible outfit in this collection.</p>
+        <ol><li>Add your choices here, review them in the Outfit editor, then press Save edits to this save.</li>
+          <li>Load the edited save in-game. In the wardrobe, use Add to trunk for up to 5 outfits per character, then change at the car trunk.</li></ol>
+        <p>Automatic trunk assignment is not available: its save location has not been verified. Mascot heads may come off even from a trunk. Collection names appear here; the game uses its generic Outfit label.</p>
+      </details>
+      <ul class="ah-grid">${all.map((lk, i) => {
+        const at = mdAt(s.file, who, lk), picked = selected.has(lk.id), key = `md:${lk.id}`, open = !!S.wd.ofOpen?.[key];
+        const slot = at && ofSlotPlan(s.file, who)?.rows.find(r => r.slot === at);
+        return `<li class="ah-card${picked ? ' is-selected' : ''}${at ? ' is-added' : ''}" data-mdid="${esc(lk.id)}">
+          <div class="ah-art"><img src="${esc(lk.image)}" alt="${esc(lk.title)} model preview" width="480" height="600" loading="lazy"><span class="ah-number">${String(i + 1).padStart(2, '0')}</span><span class="ah-theme">${esc(lk.theme)}</span></div>
+          <div class="ah-card-body"><h5 data-no-i18n>${esc(lk.title)}</h5><p>${esc(lk.description)}</p>
+            <span class="wd-tag of-tag-exp">Experimental</span>${lk.trunkPieces?.length ? '<span class="wd-tag">Mask / tank: use trunk in-game</span>' : ''}
+            <div class="ah-card-actions">${at ? `<span class="of-srow-state is-on">${esc(`${mdSaved(s, who, slot, lk) ? 'Saved' : 'Staged'} in Outfit ${slot?.number || ''}`)}</span>` :
+              `<button type="button" class="btn small quiet" data-act="of-mdtoggle" data-who="${who}" data-id="${esc(lk.id)}" aria-pressed="${picked}" aria-label="${esc(`${picked ? 'Deselect' : 'Select'} ${lk.title}`)}">${picked ? 'Selected' : 'Select'}</button><button type="button" class="btn small" data-act="of-mdadd" data-who="${who}" data-id="${esc(lk.id)}" ${free ? '' : 'disabled'}>Add outfit</button>`}
+              <button type="button" class="btn small quiet of-pv-btn" data-act="of-preview" data-id="${esc(key)}" aria-expanded="${open}">${open ? 'Hide preview' : '3D preview'}</button>${oshMenu(`md:${who}:${lk.id}`, lk.title)}</div>
+            ${open ? outfitPreviewHtml({who, title: lk.title, compact: true, art: null, photoKey: '', key3d: `md:${who}:${lk.id}`,
+              kits: lk.target.kits.map(([id, state]) => ({id, state, name: null, displayName: mdName(who, id)}))}) : ''}</div></li>`;
+      }).join('')}</ul>
+    </section>`;
+  }
   function mdRow(s, c, lk, room) {
     const who = c.key, at = mdAt(s.file, who, lk), key = `md:${lk.id}`, isOpen = !!S.wd.ofOpen?.[key];
     const names = lk.target.kits.map(([id]) => mdName(who, id));
@@ -9116,7 +9184,7 @@
   function ofModded(s, c) {
     if (!MD.data) { if (!MD.failed) mdLoad(); return ''; }
     // 1.54.0: the costume looks (engine moddedlooks.py, group 'costume') have their own list, Costume looks
-    const all = mdLooks(c.key), list = all.filter(lk => lk.group !== 'costume'), cos = all.filter(lk => lk.group === 'costume');
+    const all = mdLooks(c.key), list = all.filter(lk => lk.group === 'modded'), cos = all.filter(lk => lk.group === 'costume');
     if (!all.length) return '';
     const room = !!mdFreeSlot(s.file, c.key) && ofLeft(s.file, c.key) > 0;
     return (list.length ? `<div class="of-story of-modded" id="of-modded"><h4>Tryhard and modded</h4>
@@ -9131,6 +9199,7 @@
   // Adding picks the outfits listed first, as many as there are empty slots, and keeps any clears/replaces already chosen;
   // Clear picks drops that character's picks and replaces, and keeps the slots removed under Your outfit slots
   async function onOutfits(a, b) {
+    if (a === 'of-mdretry') { MD.failed = false; mdLoad(); return; }
     if (a === 'of-preview') {
       const id = b.dataset.id;
       if (!id) return;
@@ -9160,6 +9229,32 @@
     }
     const s = slotOf(S.slot);
     if (!s || !ofData(s.file)) return;
+    if (['of-mdtoggle', 'of-mdselectall', 'of-mdclear'].includes(a)) {
+      const who = b.dataset.who, sel = new Set(mdSelected(s.file, who).map(lk => lk.id));
+      if (a === 'of-mdclear') sel.clear();
+      else if (a === 'of-mdselectall') mdCollection(who).filter(lk => !mdAt(s.file, who, lk)).forEach(lk => sel.add(lk.id));
+      else if (mdCollection(who).some(lk => lk.id === b.dataset.id)) {
+        if (sel.has(b.dataset.id)) sel.delete(b.dataset.id); else sel.add(b.dataset.id);
+      }
+      mdSelect(s.file, who, [...sel]); wdRender(true);
+      $(`[data-act="${a}"][data-who="${CSS.escape(who)}"]${b.dataset.id ? `[data-id="${CSS.escape(b.dataset.id)}"]` : ''}`)?.focus({preventScroll: true});
+      return;
+    }
+    if (a === 'of-mdbatch') {
+      const who = b.dataset.who;
+      if (!oeChar(s.file, who)) await oeLoad(s.file);
+      const c = oeChar(s.file, who);
+      if (!c || c.problem) { toast(oeErr[c?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
+      const looks = b.dataset.all === 'true' ? mdCollection(who) : mdSelected(s.file, who);
+      const result = mdStage(s.file, who, looks);
+      if (result.added.length) (OE.sel[s.file] ||= {})[who] = mdAt(s.file, who, looks.find(lk => lk.id === result.added[0]));
+      mdSelect(s.file, who, result.left);
+      toast(`${result.added.length} outfits staged. ${result.left.length} did not fit and remain selected. Review in the Outfit editor, then save edits. Trunk assignment must be done in-game.`, result.added.length ? 'ok' : '',
+        result.added.length ? {act: 'oe-undo', label: T('Undo')} : undefined);
+      wdRender(true);
+      $('.ah-transfer summary')?.focus({preventScroll: true});
+      return;
+    }
     // Story outfits: Add to a free slot stages that one outfit, as a pick (1.53.0)
     if (a === 'of-sadd') {
       const who = b.dataset.who, id = b.dataset.id;
@@ -9176,6 +9271,7 @@
       if (!oeChar(s.file, who)) await oeLoad(s.file);
       const c = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
       if (!c || c.problem) { toast(oeErr[c?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
+      if (mdAt(s.file, who, lk)) { toast('This outfit is already saved or staged.'); return; }
       if (!slot || !ofLeft(s.file, who)) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
       oeSet(s.file, who, slot, JSON.parse(JSON.stringify(lk.target)));
       (OE.sel[s.file] ||= {})[who] = slot;
@@ -17442,6 +17538,7 @@
     ['Saved outfits', [W_EDIT, W_WD], 'outfits saved ready-made share code', {tab: 'wardrobe', wd: 'outfits'}],
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
+    ['After Hours', [W_EDIT, W_WD, 'Saved outfits'], 'custom modded outfits rare costume cyborg demon neon creature bulk collection', {tab: 'wardrobe', wd: 'outfits', ofv: 'afterhours', find: '40 looks. Two alter egos.'}],
     ['Your outfit slots', [W_EDIT, W_WD, 'Saved outfits'], 'empty replace remove outfit slot download outfits file', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Your outfit slots'}],
     ['Import a shared outfit', [W_EDIT, W_WD, 'Outfit editor'], 'share code SG1 outfit file import paste', {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit'}],
     ['Outfit editor', [W_EDIT, W_WD], 'outfit editor build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask try on other characters', {tab: 'wardrobe', wd: 'editor'}],
@@ -19493,7 +19590,7 @@
         W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return;
       }
       if (a === 'wd-ofview') {                   // Saved outfits: Ready-made, Story or Your outfit slots (1.53.0 redesign)
-        W.ofView = ['ready', 'story', 'slots'].includes(b.dataset.v) ? b.dataset.v : 'ready'; wdRender(true);
+        W.ofView = ['afterhours', 'ready', 'story', 'slots'].includes(b.dataset.v) ? b.dataset.v : 'ready'; wdRender(true);
         $(`[data-act="wd-ofview"][data-v="${W.ofView}"]`)?.focus({preventScroll: true}); return;
       }
       if (a === 'wd-gearcat') { W.sub = 'weapons'; W.gearCat = b.dataset.cat === 'gear' ? 'gear' : 'weapons'; W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return; }

@@ -184,7 +184,7 @@ class Looks(unittest.TestCase):
         self.assertEqual(r['l-co-bunny']['trunkPieces'], ['7f442986'])
         self.assertEqual(r['j-co-mascot-orange']['trunkPieces'], [])            # a mascot head: no tip
         self.assertEqual(r['j-co-doctor']['trunkPieces'], ['a5897208'])
-        self.assertEqual({lk['group'] for lk in r.values()}, {'modded', 'costume'})
+        self.assertEqual({lk['group'] for lk in r.values()}, {'modded', 'costume', 'afterhours'})
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')

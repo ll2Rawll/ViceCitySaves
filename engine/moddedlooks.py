@@ -321,6 +321,11 @@ COSTUME_LOOKS = [
 ]
 LOOKS += COSTUME_LOOKS
 
+# Authored remixes live separately so the older, individually evidenced looks
+# keep their original recipes and evidence. The same writer checks every group.
+from afterhourslooks import LOOKS as AFTER_HOURS
+LOOKS += AFTER_HOURS
+
 
 def experimental(look):
     """A look relies on a combination the in-game wardrobe doesn't offer, or a costume piece outside its outfit."""
@@ -345,8 +350,12 @@ def read():
         t = target(lk)
         out[lk['who']].append({'id': lk['id'], 'title': lk['title'], 'base': lk.get('base'), 'anime': bool(lk.get('anime')),
                                'group': lk.get('group') or 'modded',
+                               'theme': lk.get('theme'), 'description': lk.get('description'),
+                               'image': f"/assets/afterhours/{lk['id']}.webp" if lk.get('group') == 'afterhours' else None,
                                'target': t, 'experimental': experimental(lk),
                                'code': outfitshare.encode(lk['who'], [tuple(k) for k in t['kits']], GENERIC, 0),
                                'trunkPieces': O.trunk_pieces(t['kits']),
                                'combos': [{'id': c, **COMBOS[c]} for c in lk['combos']]})
-    return {'feature': FEATURE, 'looks': out, 'risk': 'experimental'}
+    return {'feature': FEATURE, 'looks': out, 'risk': 'experimental',
+            'collectionLimits': {'savedPerCharacter': 10, 'trunkPerCharacter': 5,
+                                 'trunkAssignment': False, 'invisibilityVerified': False}}

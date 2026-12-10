@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Uses the application's actual model viewer; no synthetic costume artwork. -->
+<html><head><meta charset="utf-8"><title>After Hours renderer</title>
+<script type="importmap">{"imports":{"three":"/ui/vendor/three/build/three.module.min.js","three/addons/":"/ui/vendor/three/examples/jsm/"}}</script>
+<style>body{margin:0;background:#111522}#stage{width:480px;height:600px}</style></head>
+<body><div id="stage"></div><script type="module">
+import {Viewer} from '/ui/viewer3d.js';
+const v = new Viewer(document.getElementById('stage'), {view:[0.2,0.05,1],quality:'hd',floor:false,lights:'studio'});
+v.renderer.setPixelRatio(1); v.resize();
+window.shot = async job => {
+  await v.loadBase({url:'/assets/'+job.base.file,meshopt:true},{meshLayers:job.base.mesh_layers});
+  for (const g of job.garments) await v.setSlot(g.item_id,{url:'/assets/'+g.file,meshopt:true},
+    {layer:g.layer,hides:g.hides,tint:g.colours_baked === false ? g.preset_rgb : null,defer:true});
+  v.cull();v.frame();v.render();
+  return v.renderer.domElement.toDataURL('image/webp',0.9);
+};
+</script></body></html>
