@@ -73,7 +73,10 @@
     "0xBD98CF676638B3A1": "_SET_WANTED_SUPPRESSED",
     "0x11DC91E6D75B42D3": "SET_MAX_WANTED_LEVEL",
     "0x8A9EF83DB9739893": "_SET_FORCE_LAW_IGNORE_PED",
-    "0xFB5814D79144F589": "STAT_SET_CHEAT_IS_ACTIVE"
+    "0xFB5814D79144F589": "STAT_SET_CHEAT_IS_ACTIVE",
+    "0x9076F4470511F663": "SET_ENTITY_PROOFS",
+    "0x46F179E0F2F92ADD": "SET_ENTITY_CAN_BE_DAMAGED",
+    "0x3CDC5451252F7504": "SET_POLICE_IGNORE_PLAYER"
   },
   "drone_programs": [
     {
@@ -85,7 +88,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -97,11 +103,29 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     }
   ],
   "direct_call_sites_by_program": [
+    {
+      "hash": "0x1F209FEF",
+      "name": "abandonedresearchoutpost",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
     {
       "hash": "0x26AEA22E",
       "name": "acthub",
@@ -111,7 +135,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -123,7 +150,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -135,7 +165,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -147,7 +180,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -159,7 +195,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 6,
         "_SET_FORCE_LAW_IGNORE_PED": 5,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 9,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -171,7 +210,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -183,7 +225,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -195,7 +240,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -207,7 +255,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -219,7 +270,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -231,7 +285,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -243,7 +300,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -255,7 +315,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 6,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x9055121A",
+      "name": "atmmugging",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x84386A09",
+      "name": "atmrobbery",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 35,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -267,7 +360,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -279,7 +375,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 4,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -291,7 +390,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -303,7 +405,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -315,7 +420,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 7,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -327,7 +435,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -339,7 +450,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -351,7 +465,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 6,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 12,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -363,7 +480,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 25,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -375,7 +495,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 2,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x9E9018E1",
+      "name": "billionairepregnant",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -387,7 +525,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -399,7 +540,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xD75EBAA9",
+      "name": "boatdisaster",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 8,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -411,7 +570,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x07DE3DEE",
+      "name": "bustedcheater",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x5B7112B4",
+      "name": "carjackingfightback",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -423,7 +615,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 5,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xC7F64CE1",
+      "name": "circlesofhellhouse",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -435,7 +645,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 5,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 3,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -447,7 +660,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 3,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 8,
+        "SET_ENTITY_CAN_BE_DAMAGED": 21,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -459,7 +675,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -471,7 +690,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -483,7 +705,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -495,7 +720,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -507,7 +735,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 6,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -519,7 +750,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 91,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -531,7 +765,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 8,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 12,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -543,7 +780,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -555,7 +795,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 28,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -567,7 +810,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 11,
+        "SET_ENTITY_CAN_BE_DAMAGED": 12,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -579,7 +825,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -591,7 +840,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 10,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -603,7 +855,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -615,7 +870,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x2C2805FA",
+      "name": "compoundm7weedgrow",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 6,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -627,7 +900,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -639,7 +915,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 1,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -651,7 +930,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -663,7 +945,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -675,7 +960,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 1
+      }
+    },
+    {
+      "hash": "0x3E98463B",
+      "name": "cubanintrointro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 1
       }
     },
     {
@@ -687,7 +990,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -699,7 +1005,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -711,7 +1020,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 13,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -723,7 +1035,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -735,7 +1050,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 7,
+        "SET_ENTITY_CAN_BE_DAMAGED": 3,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -747,7 +1065,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -759,7 +1080,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -771,7 +1095,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -783,7 +1110,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -795,7 +1125,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x6AA9BFB8",
+      "name": "emergencylanding",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x0784D728",
+      "name": "farmhouseemergency",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -807,7 +1170,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -819,7 +1185,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -831,7 +1200,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -843,7 +1215,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -855,7 +1230,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -867,7 +1245,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -879,7 +1260,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x4688E4A2",
+      "name": "gasfillup",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 6,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -891,7 +1290,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -903,7 +1305,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -915,7 +1320,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 3,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -927,7 +1335,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x513A67D9",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x931FA321",
+      "name": "airportheisttrainingmontage",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -939,7 +1380,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 14,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -951,7 +1395,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x6785FD93",
+      "name": "ecogroupaquariumprotest",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -963,7 +1425,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -975,7 +1440,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x477258F8",
+      "name": "dirtracerjoboffer",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -987,7 +1470,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -999,7 +1485,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x5358DC46",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1011,7 +1515,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1023,7 +1530,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 24,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1035,7 +1545,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1047,7 +1560,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1059,7 +1575,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1071,7 +1590,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1083,7 +1605,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1095,7 +1620,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1107,7 +1635,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xD86390D8",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1119,7 +1665,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xEBC937A3",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 7,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1131,7 +1695,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 12,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 8,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1143,7 +1710,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1155,7 +1725,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1167,7 +1740,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x7C24F811",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1179,7 +1770,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1191,7 +1785,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1203,7 +1800,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1215,7 +1815,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1227,7 +1830,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1239,7 +1845,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x73251590",
+      "name": "robberkilldriver",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 7,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1251,7 +1875,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1263,7 +1890,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1275,7 +1905,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1287,7 +1920,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1299,7 +1935,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 20,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1311,7 +1950,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x94AB1724",
+      "name": "skymessagechamber",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1323,7 +1980,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1335,7 +1995,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1347,7 +2010,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 2,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1359,7 +2025,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1371,7 +2040,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1383,7 +2055,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1395,7 +2070,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1407,7 +2085,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1419,7 +2100,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1431,7 +2115,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1443,7 +2130,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1455,7 +2145,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 7,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xE37E6C8F",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xBF6596C1",
+      "name": "mlminitiationintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1467,7 +2190,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x78EFA8EC",
+      "name": "emergencylandingcrashsite",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 10,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1479,7 +2220,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 12,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1491,7 +2235,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xCCE0BB42",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1503,7 +2265,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 2,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1515,7 +2280,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1527,7 +2295,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1539,7 +2310,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1551,7 +2325,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1563,7 +2340,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1575,7 +2355,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1587,7 +2370,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 6,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1599,7 +2385,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1611,7 +2400,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1623,7 +2415,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1635,7 +2430,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1647,7 +2445,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xA4DA4D5B",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1659,7 +2475,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1671,7 +2490,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 2
       }
     },
     {
@@ -1683,7 +2505,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x3401D520",
+      "name": "moteldrivetotown",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1695,7 +2535,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1707,7 +2550,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 7,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 9,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1719,7 +2565,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1731,7 +2580,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xC02E9873",
+      "name": "ecogroupmonkeylabprotestintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1743,7 +2610,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1755,7 +2625,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1767,7 +2640,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 4,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x03FD29B7",
+      "name": "ecogroupmonkeylabprotest",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x54BCD37D",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1779,7 +2685,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1791,7 +2700,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1803,7 +2715,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xBD0A8D9B",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1815,7 +2745,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 3,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1827,7 +2760,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1839,7 +2775,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1851,7 +2790,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1863,7 +2805,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 12,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1875,7 +2820,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1887,7 +2835,55 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 4,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 14,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x73A92201",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xA4426A53",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x378AC7BF",
+      "name": "ecogroupaquariumprotestintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1899,7 +2895,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1911,7 +2910,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xF43C5B2E",
+      "name": "farmmonstermanwarehousefinale",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 6,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1923,7 +2940,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1935,7 +2955,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1947,7 +2970,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 6,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1959,7 +2985,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1971,7 +3000,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1983,7 +3015,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -1995,7 +3030,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 7,
+        "SET_ENTITY_CAN_BE_DAMAGED": 6,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2007,7 +3045,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 4,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2019,7 +3060,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2031,7 +3075,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2043,7 +3090,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2055,7 +3105,55 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x95A73DEB",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xFA5110C5",
+      "name": "emergentmeleeexpert",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x6B668875",
+      "name": "planesmugglingdoublecross",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 19,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2067,7 +3165,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2079,7 +3180,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 5,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2091,7 +3195,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2103,7 +3210,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2115,7 +3225,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 5,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2127,7 +3240,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 9,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2139,7 +3255,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 3,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x3D03F188",
+      "name": "treasurehuntercharterintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2151,7 +3285,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2163,7 +3300,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2175,7 +3315,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xEF4199F8",
+      "name": null,
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2187,7 +3345,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2199,7 +3360,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2211,7 +3375,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2223,7 +3390,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2235,7 +3405,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2247,7 +3420,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 10,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 15,
+        "SET_ENTITY_CAN_BE_DAMAGED": 11,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2259,7 +3435,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2271,7 +3450,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2283,7 +3465,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 5,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x8BC9BB11",
+      "name": "hauntedwarehousereturn",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2295,7 +3495,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2307,7 +3510,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2319,7 +3525,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2331,7 +3540,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2343,7 +3555,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2355,7 +3570,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 3,
         "_SET_FORCE_LAW_IGNORE_PED": 3,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 8
       }
     },
     {
@@ -2367,7 +3585,10 @@
         "_SET_WANTED_SUPPRESSED": 3,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2379,7 +3600,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2391,7 +3615,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2403,7 +3630,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2415,7 +3645,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2427,7 +3660,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2439,7 +3675,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2451,7 +3690,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2463,7 +3705,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2475,7 +3720,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 22,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2487,7 +3735,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2499,7 +3750,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2511,7 +3765,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 7,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2523,7 +3780,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2535,7 +3795,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2547,7 +3810,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2559,7 +3825,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2571,7 +3840,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 8,
+        "SET_ENTITY_CAN_BE_DAMAGED": 2,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2583,7 +3855,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2595,7 +3870,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x2DAA3DE8",
+      "name": "nighttimeunloading",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2607,7 +3900,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2619,7 +3915,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 3,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2631,7 +3930,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2643,7 +3945,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2655,7 +3960,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2667,7 +3975,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2679,7 +3990,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2691,7 +4005,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 3,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2703,7 +4020,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 1
+        "STAT_SET_CHEAT_IS_ACTIVE": 1,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xD7FA93B8",
+      "name": "skymessageraid",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 5,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2715,7 +4050,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2727,7 +4065,25 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 4,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x2AE53D60",
+      "name": "stuckvehicle",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 5,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2739,7 +4095,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2751,7 +4110,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2763,7 +4125,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xB49C5821",
+      "name": "stuntpromoterdirectedstunt08intro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0x2250628A",
+      "name": "stuntpromoterpitch",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 3,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2775,7 +4170,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2787,7 +4185,40 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xE379E0D9",
+      "name": "stuntpromotertrials",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
+      }
+    },
+    {
+      "hash": "0xD32A80A5",
+      "name": "stuntpromotertrialsintro",
+      "calls": {
+        "SET_PLAYER_INVINCIBLE": 0,
+        "SET_ENTITY_INVINCIBLE": 0,
+        "_SET_WANTED_SUPPRESSED": 0,
+        "SET_MAX_WANTED_LEVEL": 0,
+        "_SET_FORCE_LAW_IGNORE_PED": 0,
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2799,7 +4230,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2811,7 +4245,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2823,7 +4260,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2835,7 +4275,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2847,7 +4290,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 4,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2859,7 +4305,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 0,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2871,7 +4320,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 1,
+        "SET_ENTITY_CAN_BE_DAMAGED": 1,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     },
     {
@@ -2883,7 +4335,10 @@
         "_SET_WANTED_SUPPRESSED": 0,
         "SET_MAX_WANTED_LEVEL": 0,
         "_SET_FORCE_LAW_IGNORE_PED": 0,
-        "STAT_SET_CHEAT_IS_ACTIVE": 0
+        "STAT_SET_CHEAT_IS_ACTIVE": 0,
+        "SET_ENTITY_PROOFS": 2,
+        "SET_ENTITY_CAN_BE_DAMAGED": 0,
+        "SET_POLICE_IGNORE_PLAYER": 0
       }
     }
   ],
@@ -2909,6 +4364,10 @@
     {
       "file": "prog8_17ca1d94.c",
       "sha256": "22e7b2f05bc484bfc8238ecd74651dccf6c9c6ac627411574f3d2a84f5fe2a48"
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "sha256": "033b7d0b0f7bd3f96bd86b300221879e504a750fda6ac0afe2a819e0e227eb70"
     }
   ],
   "decompiled_hash_call_sites": [
@@ -2995,6 +4454,24 @@
     },
     {
       "file": "prog5_08d17348.c",
+      "function": "func_241833",
+      "line": 541053,
+      "calls": {
+        "SET_ENTITY_PROOFS": 2
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog5_08d17348.c",
+      "function": "func_2b3daa",
+      "line": 648194,
+      "calls": {
+        "SET_ENTITY_PROOFS": 2
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog5_08d17348.c",
       "function": "func_7a0777",
       "line": 1768141,
       "calls": {
@@ -3049,12 +4526,147 @@
     },
     {
       "file": "prog8_17ca1d94.c",
+      "function": "func_19e71f",
+      "line": 362513,
+      "calls": {
+        "SET_ENTITY_CAN_BE_DAMAGED": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog8_17ca1d94.c",
       "function": "func_294ec4",
       "line": 546405,
       "calls": {
         "SET_ENTITY_INVINCIBLE": 2
       },
       "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_636a5",
+      "line": 93714,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 2
+      },
+      "stack_underflow_markers": 32
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_138b0c",
+      "line": 295723,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 30
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_138c89",
+      "line": 295761,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 12
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_174415",
+      "line": 353812,
+      "calls": {
+        "SET_ENTITY_PROOFS": 1
+      },
+      "stack_underflow_markers": 14
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_197841",
+      "line": 388298,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 2
+      },
+      "stack_underflow_markers": 4
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_25f028",
+      "line": 570973,
+      "calls": {
+        "SET_ENTITY_PROOFS": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_28c301",
+      "line": 636610,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 1
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_2f953b",
+      "line": 787064,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 2
+      },
+      "stack_underflow_markers": 66
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_3941c7",
+      "line": 1013178,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_40c6e5",
+      "line": 1185663,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_40e4ad",
+      "line": 1187318,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 3
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_416f0e",
+      "line": 1199802,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 0
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_417fc5",
+      "line": 1200827,
+      "calls": {
+        "SET_ENTITY_INVINCIBLE": 1
+      },
+      "stack_underflow_markers": 2
+    },
+    {
+      "file": "prog9_0e8e47d1.c",
+      "function": "func_446f9e",
+      "line": 1275003,
+      "calls": {
+        "SET_ENTITY_PROOFS": 1
+      },
+      "stack_underflow_markers": 0
     }
   ],
   "drone_bodies_missing_from_supplied_dump": [

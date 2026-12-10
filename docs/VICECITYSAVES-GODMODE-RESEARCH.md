@@ -117,6 +117,36 @@ python scripts/audit_protection_sources.py \
 
 Validation completed: pinned metadata audit; 15 existing synthetic cheat-unlock tests passed, including preservation of unrelated save data, separate early-use behavior, idempotency and invalid-layout refusal. These tests validate editor transformations. They do not validate the glitch, game-side protection or Xbox persistence. No binaries from third-party mod/patch projects were executed.
 
+## Follow-up: December 8 Xbox update and additional routes
+
+The user reports the newest Xbox update released December 8. Its exact package version has not been supplied. The public native and reconstructed-engine repositories both have December 8 commits, but a repository commit date does **not** establish that the executable dump matches that game update. Continue treating `xboxsx-930` compatibility as unconfirmed. The schema includes `CMasterVersionSaveStructure.labeledBuildVersion` and `saveVersion`; an actual save can provide additional format information, although these fields alone do not identify every executable revision.
+
+The follow-up expanded the source audit to six decompiled programs, adding `gamemodes.story000` (`prog9_0e8e47d1.c`, SHA-256 `033b7d0b0f7bd3f96bd86b300221879e504a750fda6ac0afe2a819e0e227eb70`), and added three protection functions to the report:
+
+- [SET_ENTITY_PROOFS](https://github.com/ragetools/vi-natives/blob/a8b349159fd28da7a86da203204b39dc5d92173c/natives/ENTITY/SetEntityProofs.md), `0x9076F4470511F663`. The published in-game test reports separate player protection against bullets (`0x01`), fire (`0x02`), explosions (`0x04`), collisions/falls (`0x08`) and melee (`0x10`). `0xFF` blocked all five tested kinds; the meanings of the upper three bits remain unknown. This is a runtime mask, **not an identified save key**. Drowning and every possible death mechanism were not established by that report.
+- [SET_ENTITY_CAN_BE_DAMAGED](https://github.com/ragetools/vi-natives/blob/a8b349159fd28da7a86da203204b39dc5d92173c/natives/ENTITY/SetEntityCanBeDamaged.md), `0x46F179E0F2F92ADD`.
+- [SET_POLICE_IGNORE_PLAYER](https://github.com/ragetools/vi-natives/blob/a8b349159fd28da7a86da203204b39dc5d92173c/natives/PLAYER/SetPoliceIgnorePlayer.md), `0x3CDC5451252F7504`, with an inferred-high label. Police ignoring the player is not automatically equivalent to disabling every wanted-level or mission trigger.
+
+Neither drone program lists a direct call to these three functions. Shared code contains proof-mask applications and removals, but no verified load-triggered player-protection edit was recovered.
+
+### Save loading and persistent effects
+
+The catalogue locates all 110 direct calls to `_REGISTER_SAVE_DATA_STRUCT` and all 15 direct calls to `_REGISTER_SAVE_DATA_CALLBACK` in four available programs: `shared`, `shared.story000`, `gamemodes`, and `gamemodes.story000`. These registrations show the shipped scripts supplying the save/load handlers. They do not show a save supplying a new callback.
+
+A supplementary local trace interpreted nearby `GLOBAL_OP_126` operands as candidate module/function references and followed explicit `func_*` calls. Including the twin registration native yielded 279 candidate delegate slots, of which 229 resolved to supplied function bodies. None of the directly resolved paths reached the eight selected protection natives. **This is an incomplete static trace, not a gameplay test or proof of absence:** the operand interpretation is inferred; some imports are missing; 184 candidate paths contain unresolved/indirect operations; 13 contain `stack_underflow` markers; and deferred event dispatch or later update handlers can change behavior. Getter and setter roles also remain unresolved for some registrations.
+
+For example, the candidate post-load callback `shared::func_160844` dispatches an event using type index `17892`. Without the corresponding type/dispatch mapping, that event cannot be identified as a protection trigger. Using that index as an invented JSAV key would not reproduce the callback.
+
+Two additional saved-state candidates were inspected:
+
+| Candidate | Additional evidence | Remaining limit |
+|---|---|---|
+| Player boolean `0x2B1468F0` | [ViceHex's independent analysis](https://github.com/spk-c/ViceHex/blob/d122c85844764ba5f3dc2895e74489691af6c92a/docs/SCRIPT_LAW_RESEARCH.md) reports it already true in four ordinary save copies. | Setting it true cannot responsibly be presented as a discovered invincibility switch. Its meaning is still unresolved. |
+| `ScriptLaw` / `HeatRequestSaveData` | The same project reports all-zero identifier records in ordinary saves; its [position/heat research](https://github.com/spk-c/ViceHex/blob/d122c85844764ba5f3dc2895e74489691af6c92a/docs/WORLD_POSITION_RESEARCH.md) explicitly distinguishes stored heat records from a wanted-level meter. | Zeroing identifiers is not a demonstrated never-wanted edit. No protection-restoring reader was identified. |
+| `ScriptItemEffect` / `ItemEffectSaveData` | Named saved records exist; the script-name database identifies `ItemEffectSaveData` as type hash `0xF3EC43BE`, distinct from the JSON member hash `0xAF2DD1C2`. | No saved effect identifier and load handler applying player immunity were recovered. The name alone does not establish that arbitrary runtime effects can be inserted. |
+
+**Next required evidence:** an untouched decrypted Xbox story save from the user's current build, and, if the glitch can be reproduced and saved, a matching capture made with the effect active. These can narrow candidate records; establishing activation still requires a successful cold-load test and a reversible, minimal transplant. No speculative protection patch or new app toggle was shipped in this follow-up.
+
 [scripts]: https://github.com/ragetools/vi-data/blob/83e3ab27f58fd6afef54bd1ba0d0a09052468b33/scripts.json
 [structs]: https://github.com/ragetools/vi-natives/blob/a8b349159fd28da7a86da203204b39dc5d92173c/structs/b930.json
 [dump]: https://github.com/Kieron-Austin/GTA6-Decompiled-Scripts/tree/65fc5aa9a23cd75c3e4c6b5c67b35124573bac13
