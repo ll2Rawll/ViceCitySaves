@@ -3,7 +3,8 @@
 
 Preview: python scripts/publish_download_site.py
 Publish: python scripts/publish_download_site.py --push
-Requires Git and origin/main to match HEAD; GitHub Pages must be enabled separately.
+Requires Git and the selected remote source branch to match HEAD; GitHub Pages
+must be enabled separately. The source branch defaults to main.
 """
 import argparse
 import subprocess
@@ -17,7 +18,8 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def publish(push=False):
+def publish(push=False, source_branch="main"):
+    git("check-ref-format", "--branch", source_branch)
     if git("status", "--porcelain", "--", "website"):
         raise SystemExit("Commit the website changes before publishing.")
     source = git("rev-parse", "HEAD")
@@ -26,9 +28,9 @@ def publish(push=False):
     if not push:
         print("Preview only. Pass --push to publish this tree to origin/gh-pages.")
         return
-    remote_main = git("ls-remote", "origin", "refs/heads/main").split()
-    if not remote_main or remote_main[0] != source:
-        raise SystemExit("Push this source commit to origin/main first.")
+    remote_source = git("ls-remote", "origin", f"refs/heads/{source_branch}").split()
+    if not remote_source or remote_source[0] != source:
+        raise SystemExit(f"Push this source commit to origin/{source_branch} first.")
     remote_pages = git("ls-remote", "origin", "refs/heads/gh-pages").split()
     parents = []
     if remote_pages:
@@ -54,4 +56,6 @@ def publish(push=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--push", action="store_true")
-    publish(parser.parse_args().push)
+    parser.add_argument("--source-branch", default="main", help="Remote branch whose committed website is being published")
+    args = parser.parse_args()
+    publish(args.push, args.source_branch)

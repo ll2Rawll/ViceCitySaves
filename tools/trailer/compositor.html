@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ViceCitySaves trailer compositor</title>
+<style>html,body{margin:0;background:#101613}canvas{display:block;width:360px;height:640px}</style></head>
+<body><canvas id="film" width="1440" height="2560"></canvas><script>
+const W=960,H=2560/1.5, canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false});
+const C={ink:'#101914',cream:'#f5f0df',muted:'#a9b5a9',coral:'#ff8669',acid:'#e1ec9b',lilac:'#c7b5e8'};
+const A={},clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>1-Math.pow(1-clamp(v),3),lerp=(a,b,t)=>a+(b-a)*t;
+let config,scene=0;
+const marks=[0,3.843,7.721,10.300,13.653,17.252,21.258,24.439,27.609,30];
+const names=['YOUR CITY','THE WORKSPACE','MONEY','THE GARAGE','THE DETAILS','THE LOOK','THE WORKFLOW','ALL YOURS','AFTER HOURS'];
+function rect(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function txt(s,x,y,size=32,col=C.cream,weight=600,font='Onest',align='left'){
+ c.fillStyle=col;c.textAlign=align;c.textBaseline='alphabetic';c.font=`${weight} ${size}px ${font}`;c.fillText(s,x,y);c.textAlign='left';
+}
+function caps(s,x,y,size=21,col=C.muted){c.letterSpacing='2px';txt(s,x,y,size,col,500);c.letterSpacing='0px'}
+function headline(s,x,y,size=124,col=C.cream){c.font=`900 ${size}px Archivo`;size=Math.min(size,size*(W-64-x)/Math.max(1,c.measureText(s).width));txt(s,x,y,size,col,900,'Archivo')}
+function line(x,y,x2,y2,col,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=width;c.stroke()}
+function cover(im,x,y,w,h,zoom=1,fx=.5,fy=.5){
+ const k=Math.max(w/im.width,h/im.height)*zoom,sw=w/k,sh=h/k;
+ c.drawImage(im,(im.width-sw)*fx,(im.height-sh)*fy,sw,sh,x,y,w,h);
+}
+function image(key,x,y,w,h,zoom=1,fx=.5,fy=.5){cover(A[key],x,y,w,h,zoom,fx,fy)}
+function crop(key,box,x,y,w,h){let [sx,sy,sw,sh]=box;c.drawImage(A[key],sx,sy,sw,sh,x,y,w,h)}
+function panel(key,x,y,w,h,rot=0,zoom=1,fy=.5){
+ c.save();c.translate(x+w/2,y+h/2);c.rotate(rot);c.shadowColor='#00000055';c.shadowBlur=40;c.shadowOffsetY=20;
+ rect(-w/2,-h/2,w,h,C.ink,18);c.shadowBlur=0;c.shadowOffsetY=0;c.beginPath();c.roundRect(-w/2,-h/2,w,h,18);c.clip();
+ image(key,-w/2,-h/2,w,h,zoom,.5,fy);c.restore();
+}
+function pill(s,x,y,col=C.acid,ink=C.ink){c.font='600 19px Onest';const width=c.measureText(s).width+36;rect(x,y-25,width,38,col,19);txt(s,x+18,y+1,19,ink,600)}
+function arrow(x,y,col=C.cream,size=42){line(x,y+size,x+size,y,col,4);line(x,y,x+size,y,col,4);line(x+size,y,x+size,y+size,col,4)}
+function cursor(x,y,t){c.save();c.translate(x,y);c.beginPath();c.moveTo(0,0);c.lineTo(0,48);c.lineTo(13,37);c.lineTo(23,58);c.lineTo(34,53);c.lineTo(23,33);c.lineTo(42,30);c.closePath();c.fillStyle=C.cream;c.strokeStyle=C.ink;c.lineWidth=3;c.fill();c.stroke();c.restore();if(t>0&&t<.45){c.globalAlpha=1-t/.45;c.beginPath();c.arc(x,y,18+t*140,0,Math.PI*2);c.strokeStyle=C.coral;c.lineWidth=3;c.stroke();c.globalAlpha=1}}
+function filmHeader(t,dark=false){const col=dark?C.ink:C.cream;caps('VICECITYSAVES',62,78,21,col);caps('VOL.01 / AFTER HOURS',640,78,16,col);c.textAlign='left';line(62,105,898,105,dark?'#10191440':'#f5f0df45');}
+function footer(t,dark=false){const col=dark?C.ink:C.cream;caps(`${String(scene+1).padStart(2,'0')} / ${names[scene]}`,62,H-110,16,col);txt(`${t.toFixed(1).padStart(4,'0')} / 30`,898,H-110,16,col,500,'Onest','right');line(62,H-80,898,H-80,dark?'#10191433':'#f5f0df33',2);line(62,H-80,62+836*t/30,H-80,dark?C.ink:C.coral,4);}
+function stageTitle(kicker,a,b,t,col=C.cream){const e=ease(t/.55);c.save();c.globalAlpha=e;c.translate(0,(1-e)*65);caps(kicker,64,192,20,col);headline(a,59,345,120,col);if(b)headline(b,59,470,120,col);c.restore()}
+function note(s,y=H-170,col=C.muted){txt(s,64,y,21,col,400)}
+function city(t){image('city',0,0,W,H,1.08+t*.006,.6,.5);let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#071713d9');g.addColorStop(.6,'#07171355');g.addColorStop(1,'#071713e8');c.fillStyle=g;c.fillRect(0,0,W,H);}
+function drawIntro(t){
+ city(t);c.globalAlpha=.15;for(let i=0;i<7;i++)line(-200+i*230+t*14,0,340+i*230+t*14,H,C.cream);c.globalAlpha=1;
+ caps('A GTA VI STORY-SAVE EDITOR',64,250,21,C.acid);
+ ['YOUR CITY.','YOUR SAVE.','YOUR RULES.'].forEach((s,i)=>{const e=ease((t-.18-i*.28)/.8);c.save();c.globalAlpha=e;c.translate(-80*(1-e),0);headline(s,52,620+i*172,143,i===2?C.coral:C.cream);c.restore()});
+ const e=ease((t-1.5)/.9);c.globalAlpha=e;line(64,1210,260,1210,C.coral,5);txt('Make your next chapter yours.',64,1280,34);caps('OPEN • EDIT • EXPORT',64,1350,20,C.acid);arrow(844,1260,C.coral,48);c.globalAlpha=1;
+}
+function drawWorkspace(t,u){
+ rect(0,0,W,H,C.ink);stageTitle('01 / MEET YOUR WORKSPACE','ONE SAVE.','ALL YOURS.',u);
+ const e=ease(u/.9);panel('workspace',46+100*(1-e),570+130*(1-e),1010,760,lerp(-.065,-.015,e),1.03,.15);
+ pill('ACTUAL APP',64,1410);txt('Open a save. Make it personal.',64,1480,30,C.cream,500);
+}
+function drawMoney(t,u){
+ rect(0,0,W,H,C.cream);stageTitle('02 / MAKE ROOM FOR MORE','BIG PLANS.','YOUR BALANCE.',u,C.ink);
+ const changed=t>=9.009,im=changed?'money-after':'money-before';
+ rect(64,550,832,760,C.ink,22);
+ c.globalAlpha=.32;panel(im,85,582,790,680,-.018+u*.005,1,.75);c.globalAlpha=1;
+ const cash=A[changed?'cash-after':'cash-before'];let cw=738,ch=cw*cash.height/cash.width;
+ c.save();c.shadowColor='#0008';c.shadowBlur=35;c.drawImage(cash,111,740,cw,ch);c.restore();
+ caps('CASH / LUCIA',112,665,21,C.acid);
+ pill(changed?'EDIT STAGED':'CASH + BANK',90,1380,C.ink,C.cream);
+ txt(changed?'Review the change before saving.':'Put your next move in motion.',64,1468,29,C.ink,500);
+ if(changed)cursor(450,980,t-9.009);
+}
+function drawGarage(t,u){
+ rect(0,0,W,H,C.ink);stageTitle('03 / THE NIGHT COLLECTION','BUILD YOUR','DREAM GARAGE.',u);
+ const e=ease(u/.7);panel('builds',54,560+60*(1-e),852,760,-.02+u*.006,1.02,clamp(u*.12));
+ rect(630,1280,258,174,C.coral,18);headline('20',650,1408,140,C.ink);caps('CUSTOM BUILDS',64,1420,23,C.acid);
+ note('Choose a car. Choose its garage.',1500,C.cream);
+}
+function carCard(key,label,idx,x,y,w,h,angle=0){
+ c.save();c.translate(x+w/2,y+h/2);c.rotate(angle);rect(-w/2,-h/2,w,h,'#e6e8eb',22);c.beginPath();c.roundRect(-w/2,-h/2,w,h,22);c.clip();
+ image(key,-w/2,-h/2,w,h,1.05,.5,.5);rect(-w/2,-h/2,w,58,C.cream);caps(`0${idx} / ${label}`,-w/2+25,-h/2+37,17,C.ink);c.restore();
+}
+function drawCars(t,u){
+ rect(0,0,W,H,C.cream);stageTitle('04 / A CLOSER LOOK','BUILT TO','STAND OUT.',u,C.ink);
+ const cars=['car-cheetah2','car-emerus','car-furia','car-vitello'];const labels=['ACID CATHEDRAL','PRISM SHIFT','GRID REAPER','CIVIL DISOBEDIENCE'];
+ const k=Math.min(3,Math.floor(u/.9)),p=(u-k*.9)/.9;carCard(cars[k],labels[k],k+1,50-35*ease(p),560,900,610,-.035+.06*p);
+ for(let i=0;i<4;i++)rect(64+i*208,1235,190,6,i===k?C.ink:'#10191425');
+ headline('RIMS. AERO. ATTITUDE.',64,1350,51,C.ink);note('Actual model studies • Livery textures not shown',1455,C.ink);
+}
+function drawOutfits(t,u){
+ rect(0,0,W,H,C.ink);stageTitle('05 / TWO ALTER EGOS','AFTER HOURS.','DRESS THE PART.',u);
+ const pairs=[['j-ah-toxic-grid','l-ah-toxic-grid'],['j-ah-antler-unit','l-ah-bunny-business'],['j-ah-vice-vandal','l-ah-horned-enforcer']];const k=Math.min(2,Math.floor(u/1.33));
+ for(let i=0;i<2;i++){const x=58+i*425;rect(x,548,410,690,i?C.lilac:C.acid,22);const im=A[pairs[k][i]],e=ease((u-k*1.33)/.3);c.save();c.beginPath();c.roundRect(x,548,410,690,22);c.clip();const ih=650,iw=im.width/im.height*ih;c.drawImage(im,x+(410-iw)/2+(1-e)*(i?70:-70),575,iw,ih);c.restore();caps(i?'LUCIA / 20 LOOKS':'JASON / 20 LOOKS',x+23,604,16,C.ink);}
+ const v=clamp((u-2.4)/.6);if(v>0){c.globalAlpha=v;panel('outfits',110,1000+(1-v)*100,740,405,.025,1.03,.25);c.globalAlpha=1}
+ headline('20 + 20',64,1425,84,C.coral);txt('Custom combinations. Your choice.',64,1490,29,C.cream,500);
+}
+function drawWorkflow(t,u){
+ rect(0,0,W,H,C.cream);stageTitle('06 / BRING IT BACK TO YOUR GAME','MAKE IT.','SAVE IT.',u,C.ink);
+ const n=Math.min(2,Math.floor(u/1.06)),imgs=['garage-review','saved','export'],labels=['REVIEW YOUR EDITS','SAVE THE CHANGES','EXPORT YOUR SAVE'];
+ panel(imgs[n],54,570,852,700,0,1.2,n===1?.68:.25);
+ for(let i=0;i<3;i++){const x=64+i*284;rect(x,1340,264,88,i===n?C.ink:'#e5e3d7',12);txt(['01 REVIEW','02 SAVE','03 EXPORT'][i],x+20,1394,23,i===n?C.cream:C.ink,700)}
+ txt(labels[n],64,1500,23,C.ink,700);
+}
+function drawMontage(t,u){
+ const cuts=[24.439,24.787,25.170,25.612,26.041,26.401,26.807,27.179];let k=0;while(k<cuts.length-1&&t>=cuts[k+1])k++;
+ const p=ease((t-cuts[k])/.38);rect(0,0,W,H,k%2?C.ink:C.cream);
+ const labels=['BUILD.','EDIT.','STYLE.','CHOOSE.','CUSTOMIZE.','REVIEW.','SAVE.','REPEAT.'];
+ if(k%3===0){const keys=['car-emerus','car-vitello','car-furia'];carCard(keys[Math.floor(k/3)],'THE NIGHT COLLECTION',1,24-35*p,480,940+65*p,720,.02-.04*p)}
+ else if(k%3===1){panel(k===1?'money-after':k===4?'builds':'saved',20,430,920,900,.035-.07*p,1.1+p*.08,.5)}
+ else {for(let i=0;i<2;i++){rect(35+i*460,420,450,880,i?C.lilac:C.acid,20);const im=A[i?'l-ah-bunny-business':'j-ah-antler-unit'];c.drawImage(im,15+i*460-20*p,450,490,780)}}
+ headline(labels[k],58,340,108,k%2?C.coral:C.ink);rect(48,1370,864,130,k%2?C.acid:C.ink,15);headline('MAKE IT PERSONAL.',72,1459,65,k%2?C.ink:C.cream);
+}
+function drawOutro(t,u){
+ city(t);c.fillStyle='#07171388';c.fillRect(0,0,W,H);const e=ease(u/.5);c.save();c.translate(0,(1-e)*90);c.globalAlpha=e;
+ caps('YOUR NEXT STORY STARTS HERE',64,460,22,C.acid);headline('VICECITY',50,694,161,C.cream);headline('SAVES',50,858,170,C.coral);
+ line(64,944,898,944,'#f5f0df66',2);txt('Free. Open source. After hours.',64,1010,33,C.cream,500);
+ rect(64,1140,832,126,C.acid,18);txt('ll2rawll.github.io/ViceCitySaves',94,1216,31,C.ink,700);arrow(816,1176,C.ink,38);
+ caps('THE LATEST DEVELOPMENT BUILD',64,1360,19,C.cream);c.restore();
+}
+window.init=async cfg=>{
+ config=cfg;const fonts=[['Archivo','archivo-display.woff2','100 900'],['Onest','onest-text.woff2','100 900']];
+ await Promise.all(fonts.map(async([name,file,weight])=>{const font=new FontFace(name,`url(/website/assets/fonts/${file})`,{weight});await font.load();document.fonts.add(font)}));
+ await Promise.all(Object.entries(cfg.images).map(async([key,url])=>{const im=new Image();im.src=url;await im.decode();A[key]=im}));return {images:Object.keys(A).length};
+};
+window.draw=t=>{
+ c.setTransform(1.5,0,0,1.5,0,0);c.globalAlpha=1;c.letterSpacing='0px';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ scene=marks.findIndex((m,i)=>t>=m&&t<marks[i+1]);if(scene<0)scene=8;let u=t-marks[scene];
+ [drawIntro,drawWorkspace,drawMoney,drawGarage,drawCars,drawOutfits,drawWorkflow,drawMontage,drawOutro][scene](t,u);
+ const dark=[2,4,6].includes(scene)||(scene===7&&[0,2,4,6].includes([24.439,24.787,25.170,25.612,26.041,26.401,26.807,27.179].filter(v=>v<=t).length-1));
+ filmHeader(t,dark);footer(t,dark);
+ // Brief edge wipes bind the cuts without obscuring the whole frame.
+ if(scene>0&&u<.16){const a=1-u/.16;rect(W-20-a*80,0,20+a*80,H,scene%2?C.coral:C.acid)}
+ if(t>29.82){c.fillStyle=`rgba(8,16,12,${(t-29.82)/.18*.35})`;c.fillRect(0,0,W,H)}
+ return canvas.toDataURL('image/jpeg',.95);
+};
+</script></body></html>
