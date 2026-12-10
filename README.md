@@ -2,7 +2,17 @@
 
 A static, dependency-free GitHub Pages site. Source files live in `website/` on `main`; the deployable copy lives at the root of `gh-pages`. The target URL is https://ll2rawll.github.io/ViceCitySaves/.
 
-The design uses an oversized condensed type system, two angled character-art panels, a dark print texture, a horizontal ticker, a tabbed tour of actual screenshots, an interactive BuckMe receipt, platform-specific install commands and native disclosure FAQs. Motion is transform-based, pointer work runs only on pointer events, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
+The Night Editorial layout pairs a dark green workspace with warm ivory type, coral actions and arched character artwork. The editor tour uses a horizontal feature index, followed by an interactive BuckMe statement, platform-specific install panels and disclosure FAQs. Credits and the 404 page share the same typography and spacing. `editorial.css` contains the layout layer; the original interaction hooks remain in place.
+
+Motion is transform-based, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
+
+The After Hours trailer is a 30-second, 1440 × 2560 / 60 fps MP4. It uses the
+first 30 seconds of the owner-supplied track, actual synthetic-save UI captures,
+and model studies from the app. Playback is explicit, with native controls,
+optional feature captions, a poster, download and descriptive text. Its featured
+development-source link is separate from the stable Windows installer. The
+production plan and reproducible capture/composition tools are in
+`tools/trailer/`.
 
 ## Run locally
 
@@ -22,6 +32,11 @@ Commit changes on `main`, then publish the website tree (Git and Python required
 git push origin HEAD:main
 python scripts/publish_download_site.py --push
 ```
+
+An explicitly requested website publication from a development branch can use
+`--source-branch feature/curated-street-builds --push` after pushing the source
+commit to that branch. The publisher still requires an exact remote HEAD match,
+preserves the existing Pages ancestry and rejects concurrent/divergent changes.
 
 In GitHub **Settings → Pages**, choose **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**. `.nojekyll` keeps this a static site. An account with permission to administer Pages must enable that setting once. Subsequent branch pushes rebuild the site.
 
