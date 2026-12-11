@@ -4880,7 +4880,8 @@
           const mod3d = await g3dModule();
           const cfg = info.words ? mod3d.closestConfig(gv, info.words) : gvFirst;
           const mods = info.words ? mod3d.modsFromWords(gv, cfg, info.words) : {};
-          await viewer.loadAssembly(mod3d.assemble(gv, cfg, viewer.quality, {mods}), opts);
+          const assembly = mod3d.assemble(gv, cfg, viewer.quality, {mods});
+          await viewer.loadAssembly(info.merges?.length ? mod3d.mergeAssembly(assembly, gv, cfg, mods, info.merges, S.models3d.manifest.garage, viewer.quality) : assembly, opts);
         }
         else if (veh) await viewer.loadVehicle(r.src, {paint: r.paint, ...opts});
         else if (r.from === 'assets' && r.tint) { viewer.clear(); await viewer.setSlot('piece', r.src, {tint: r.tint, ...opts}); }
@@ -10107,7 +10108,7 @@
     const head = `<div class="ga-vcard-top"><div class="ga-vcard-media">${curated ? `<img class="ga-vcard-pic" src="/assets/street-builds/${esc(curated.id)}.webp" alt="Geometry study; livery not shown">` : gaPic(m, 'ga-vcard-pic')}</div><div class="ga-vcard-body">
         <div class="ga-vcard-title"><span class="nm" data-no-i18n>${esc(title)}</span>${chk.class ? `<span class="ga-vcard-sub">${esc(gaClass(chk.class))}</span>` : ''}${curated ? `<button class="btn small quiet" data-act="street-preview" data-build="${esc(curated.id)}">Explore in 3D</button>` : gaM3d(m)}</div>
         ${chk.variant ? `<p class="w3e-fine"><span>Configuration:</span> <span data-no-i18n>${esc(chk.variant)}</span></p>` : ''}
-        <div class="ga-car-meta">${plate}${app}</div>${facts}${chips ? `<div class="ga-car-meta vsh-parts">${chips}</div>` : ''}</div></div>`;
+        <div class="ga-car-meta">${plate}${app}</div>${facts}${curated?.family === 'BMX' ? `<p class="callout info">${esc(curated.buildNote)}</p>` : ''}${chips ? `<div class="ga-car-meta vsh-parts">${chips}</div>` : ''}</div></div>`;
     if (x.refused) return `<div class="vsh-card is-bad">${head}<div class="w3e-note is-bad" role="alert">${ic('sign-caution')}<div><p>${esc(vshSays(x.refused))}</p>
         ${x.detail ? `<details class="w3e-why"><summary><span class="w3e-why-q">Details</span></summary><p data-no-i18n>${esc(`${x.refused} ${x.detail}`)}</p></details>` : ''}</div></div></div>`;
     if (VSH.added[VSH.pick]) return `<div class="vsh-card is-done">${head}<p class="vsh-ok">${ic('check-circle')}<span>Added to your changes. Save writes it with the rest.</span></p></div>`;
@@ -10261,20 +10262,22 @@
         : '<p role="status">Loading the collection…</p>';
     }
     const data = STREET.data, exp = gaExpOn(s.file);
-    const builds = data.builds.filter(b => STREET.filter === 'All' || b.class === STREET.filter || b.theme === STREET.filter);
-    const filters = ['All', 'Supercars', 'Sports', 'Street art', 'Optical art', 'Retro-futurism', 'Circuit', 'Sculpture'];
+    const builds = data.builds.filter(b => STREET.filter === 'All' || b.family === STREET.filter || b.class === STREET.filter || b.theme === STREET.filter);
+    const filters = ['All', 'BMX', 'Supercars', 'Sports', 'Street art', 'Optical art', 'Retro-futurism', 'Circuit', 'Sculpture'];
     return `<section class="street-collection" aria-label="Custom builds">
-      <header class="street-hero"><div><p class="street-kicker">VICE CITY CUSTOMS / VOL. 01</p><h3>Built to stand out.</h3><p>Twenty distinct machines. Real model-specific aero, curated wheels and maximum supported upgrade stages.</p></div><div class="street-edition" aria-label="20 builds">20<span>THE NIGHT COLLECTION</span></div></header>
+      <header class="street-hero"><div><p class="street-kicker">VICE CITY CUSTOMS / AFTER HOURS</p><h3>Built to stand out.</h3><p>Twenty custom cars. Six BMX experiments. Explore the parts, pick your build, choose its garage.</p></div><div class="street-edition" aria-label="${data.builds.length} builds">${data.builds.length}<span>THE NIGHT COLLECTION</span></div></header>
       <div class="street-intro"><p>${esc(data.note)} These complete builds are experimental and await console testing.</p><p>${esc(data.previewNote)}</p></div>
       <div class="street-filters" role="group" aria-label="Filter custom builds">${filters.map(f => `<button class="btn small quiet" data-act="street-filter" data-filter="${esc(f)}" aria-pressed="${STREET.filter === f}">${esc(f)}</button>`).join('')}</div>
-      <p class="note" role="status">${builds.length} builds${STREET.filter === 'All' ? ' · 9 supercars + 11 sports cars' : ''}</p>
+      <p class="note" role="status">${builds.length} builds${STREET.filter === 'All' ? ' · 9 supercars + 11 sports cars + 6 BMX bikes' : ''}</p>
+      ${builds.some(b => b.family === 'BMX') ? `<p class="callout info">${esc(data.bmxNote)} These swaps have not been tested in-game; the BMX may retain its original spokes.</p>` : ''}
       ${!exp ? '<p class="callout info">Enable Experimental above to choose a garage destination. You can explore every design first.</p>' : ''}
       <div class="street-grid">${builds.map(b => `<article class="street-card" data-street-build="${esc(b.id)}">
-        <div class="street-photo"><img src="/assets/street-builds/${esc(b.id)}.webp" alt="Geometry study of ${esc(b.title)} on the ${esc(b.label)}" width="640" height="360" loading="lazy"><span>${esc(b.theme)}</span><small>Geometry study · livery not shown</small></div>
+        <div class="street-photo"><img src="/assets/street-builds/${esc(b.id)}.webp" alt="Geometry study of ${esc(b.title)} on the ${esc(b.label)}" width="640" height="360" loading="lazy"><span>${esc(b.theme)}</span><small>${b.family === 'BMX' ? 'Fit study · in-game untested' : 'Geometry study · livery not shown'}</small></div>
         <div class="street-card-body"><p class="street-model">${esc(b.label)} <span>${esc(b.class)}</span></p><h4>${esc(b.title)}</h4><p class="street-description">${esc(b.description)}</p>
-          <ul class="street-specs" aria-label="Performance upgrades">${b.performance.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+          <ul class="street-specs" aria-label="Build highlights">${b.performance.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
           <details class="street-details"><summary>Build sheet <span>${b.parts.length} chosen parts</span></summary><dl>${b.parts.map(p => `<div><dt>${esc(p.label)}</dt><dd>${esc(p.name)}</dd></div>`).join('')}</dl>
-            <p class="note">Stock reference: body health ${esc(b.stock.bodyHealth)} · handling profile ${esc(b.stock.handling || 'Unknown')}. These are reference values, not durability or speed edits. Original tyres and sizing retained.</p>
+            <p class="note">${b.buildNote ? esc(b.buildNote) : `Stock reference: body health ${esc(b.stock.bodyHealth)} · handling profile ${esc(b.stock.handling || 'Unknown')}. These are reference values, not durability or speed edits. Original tyres and sizing retained.`}</p>
+            ${b.previewNote ? `<p class="note">${esc(b.previewNote)}</p>` : ''}
           </details>
           <div class="street-actions"><button class="btn small quiet" data-act="street-preview" data-build="${esc(b.id)}">${ic('car')}Explore in 3D</button><button class="btn small primary" data-act="street-choose" data-build="${esc(b.id)}" ${exp ? '' : 'disabled'}>Choose garage ${ic('arrow-right')}</button></div>
         </div></article>`).join('')}</div>
@@ -10290,7 +10293,7 @@
       try {
         if (!S.models3d?.manifest) await m3dLoad(true);
         await g3dModule();
-        openM3d({kind:'vehicle', key:build.model, title:build.title, sub:build.label + ' · ' + STREET.data.previewNote, words:build.car.words}, button);
+        openM3d({kind:'vehicle', key:build.model, title:build.title, sub:build.label + ' · ' + (build.previewNote || STREET.data.previewNote), words:build.car.words, merges:build.merges}, button);
       } catch { toast('Couldn’t load the 3D study. Try again when the model assets are available.', 'error'); }
       finally { button.disabled = false; }
     }
@@ -10395,7 +10398,7 @@
       ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
       ['merge', 'Merge Cars', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
-      ['builds', 'Custom builds', 'sparkles', '20', 0],
+      ['builds', 'Custom builds', 'sparkles', STREET.data ? nf.format(STREET.data.builds.length) : '26', 0],
       ['military', 'Military', 'car', nf.format(X.models.filter(m => m.class === 'Military').length), Object.values(g.add).filter(a => X.byId.get(a.model)?.class === 'Military').length],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
       ['special', 'Edition & Special', 'trophy', nf.format(edSpecCount), specPicks],
@@ -10609,7 +10612,7 @@
     studio: ['Try new parts and a livery on a car in 3D.', ['Pick a car', 'Pick a part for each place on the car', GA3_SAVE]],
     merge: ['My Mods: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
-    builds: ['Twenty complete designs, made around each car’s own model and supported parts.', ['Explore a build', 'Choose a garage spot', GA3_SAVE]],
+    builds: ['Custom cars and experimental BMX wheel swaps, with a parts list for every build.', ['Explore a build', 'Choose a garage spot', GA3_SAVE]],
     military: ['Military vehicles with complete saved builds. Delivery and weapon behavior vary by model.', ['Enable Experimental', 'Pick a vehicle and free spot', 'Check its phone listing', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],

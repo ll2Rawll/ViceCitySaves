@@ -9,7 +9,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {Showroom} from '/ui/viewer3d.js';
-import {readGarage, assemble} from '/ui/garage3d.js';
+import {readGarage, assemble, mergeAssembly} from '/ui/garage3d.js';
 
 // drawn at 1280 x 720 and halved twice (each half a 2 x 2 box filter, so no multisampling is needed): 640 x 360
 // (retina) and 320 x 180 (web)
@@ -151,11 +151,12 @@ function contact(box) {
 }
 
 const enc = (c, q) => c.toDataURL('image/webp', q);
-// one picture: model hash, configuration, {slot: part} mods. Answers {big, small, paint, files, missing, ms}, or throws
-window.shot = async ({h, n, mods = {}}) => {
+// One picture: model hash, configuration, mods and optional donor merges. Fit studies, not gameplay evidence.
+// Answers {big, small, paint, files, missing, ms}, or throws.
+window.shot = async ({h, n, mods = {}, merges = []}) => {
   const gv = G?.[h];
   if (!gv) throw new Error('no model ' + h);
-  const a = assemble(gv, n, 'web', {mods});
+  const a = mergeAssembly(assemble(gv, n, 'web', {mods}), gv, n, mods, merges, G, 'web');
   if (!a) throw new Error('no configuration ' + h + '/' + n);
   // magenta (#ff00ff, linear [1, 0, 1]) is the export's word for "no colour" (117 configurations, boats and trains)
   const paint = a.paint && a.paint.toLowerCase() !== '#ff00ff' ? a.paint : NEUTRAL, t = [performance.now()];

@@ -1,0 +1,132 @@
+{
+  "manifestSha256": "1594edcddcf30d569298857d7c5977c9e744310e5d7a970a376cc018c1a07efa",
+  "source": "https://savegarage.dev/assets3d/manifest.json",
+  "views": [
+    {
+      "id": "bmx-dirt-cult",
+      "h": "43779c54",
+      "n": "0",
+      "merges": [
+        {
+          "from": "2ef89e46",
+          "slot": "5fbd8e4d",
+          "part": "6e1dfe0f"
+        },
+        {
+          "from": "2ef89e46",
+          "slot": "85be39be",
+          "part": "9fdfdd32"
+        }
+      ],
+      "paint": "#322e16",
+      "geometry": [],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "bmx-boardwalk",
+      "h": "43779c54",
+      "n": "4",
+      "merges": [
+        {
+          "from": "0aaa8b43",
+          "slot": "5fbd8e4d",
+          "part": "9af2cf26"
+        },
+        {
+          "from": "0aaa8b43",
+          "slot": "85be39be",
+          "part": "d2d6d515"
+        }
+      ],
+      "paint": "#a09d9c",
+      "geometry": [],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "bmx-pink-static",
+      "h": "43779c54",
+      "n": "5",
+      "merges": [
+        {
+          "from": "00abb0c0",
+          "slot": "5fbd8e4d",
+          "part": "47d52c2d"
+        },
+        {
+          "from": "00abb0c0",
+          "slot": "85be39be",
+          "part": "63f59c43"
+        }
+      ],
+      "paint": "#c22e70",
+      "geometry": [],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "bmx-pit-viper",
+      "h": "43779c54",
+      "n": "6",
+      "merges": [
+        {
+          "from": "2ef89e46",
+          "slot": "5fbd8e4d",
+          "part": "c1e02592"
+        },
+        {
+          "from": "2ef89e46",
+          "slot": "85be39be",
+          "part": "9fdfdd32"
+        }
+      ],
+      "paint": "#384735",
+      "geometry": [],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "bmx-blue-hour",
+      "h": "43779c54",
+      "n": "3",
+      "merges": [
+        {
+          "from": "00abb0c0",
+          "slot": "5fbd8e4d",
+          "part": "12b3c1eb"
+        },
+        {
+          "from": "00abb0c0",
+          "slot": "85be39be",
+          "part": "33bc8b03"
+        }
+      ],
+      "paint": "#496298",
+      "geometry": [],
+      "missing": [],
+      "liveryShown": false
+    },
+    {
+      "id": "bmx-heavy-metal",
+      "h": "43779c54",
+      "n": "2",
+      "merges": [
+        {
+          "from": "0aaa8b43",
+          "slot": "5fbd8e4d",
+          "part": "bea1316d"
+        },
+        {
+          "from": "0aaa8b43",
+          "slot": "85be39be",
+          "part": "d2d6d515"
+        }
+      ],
+      "paint": "#8b3535",
+      "geometry": [],
+      "missing": [],
+      "liveryShown": false
+    }
+  ]
+}

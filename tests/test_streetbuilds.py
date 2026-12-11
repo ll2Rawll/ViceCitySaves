@@ -13,7 +13,7 @@ import vehicleshare as vs
 import streetbuilds
 from test_vicecity_vehicles import empty_garage, free_spot, raw_record
 
-BUILDS = streetbuilds.catalogue()['builds']
+BUILDS = [b for b in streetbuilds.catalogue()['builds'] if b.get('family') != 'BMX']
 
 
 def test_collection_covers_every_supercar_and_twenty_distinct_models():

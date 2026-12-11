@@ -22,15 +22,17 @@ import streetbuilds
 
 ASSEMBLIES = r"""
 import fs from 'node:fs';
-import {readGarage, closestConfig, modsFromWords, assemble, hasModel} from './ui/garage3d.js';
+import {readGarage, closestConfig, modsFromWords, assemble, mergeAssembly, hasModel} from './ui/garage3d.js';
 const input = JSON.parse(fs.readFileSync(0,'utf8'));
 const G = readGarage(JSON.parse(fs.readFileSync(input.manifest)), 'http://127.0.0.1:8931/assets/');
 const jobs = input.builds.map(b => {
   const v=G[b.model], n=closestConfig(v,b.car.words), mods=modsFromWords(v,n,b.car.words);
-  const geometry=b.parts.filter(p=>['rims','splitter','skirt_splitter','spoiler','diffuser','bonnet'].includes(p.slot));
+  const geometry=b.parts.filter(p=>!b.merges?.some(m=>m.part===p.part) && /^[0-9a-f]{8}$/.test(p.part) && ['rims','splitter','skirt_splitter','spoiler','diffuser','bonnet'].includes(p.slot));
   for(const p of geometry) if(!hasModel(v,p.part)) throw new Error(`${b.id}: no geometry for ${p.name}`);
-  const a=assemble(v,n,'web',{mods});
-  return {id:b.id,h:b.model,n,mods,files:a.files.map(f=>f.src.url.split('/assets/')[1]),paint:a.paint,
+  const merges=b.merges || [];
+  for (const m of merges) if (!b.car.words.includes(m.part) || G[m.from]?.mods[m.part]?.slot !== m.slot || !hasModel(G[m.from],m.part)) throw new Error(`${b.id}: invalid wheel donor`);
+  const a=mergeAssembly(assemble(v,n,'web',{mods}),v,n,mods,merges,G,'web');
+  return {id:b.id,h:b.model,n,mods,merges,files:a.files.map(f=>f.src.url.split('/assets/')[1]),paint:a.paint,
     geometry:geometry.map(p=>({slot:p.slot,part:p.part,name:p.name})),missing:a.missing,
     liveryShown:!!(b.mods.livery && hasModel(v,b.mods.livery))};
 });
@@ -43,19 +45,21 @@ def main():
     parser.add_argument('assets', type=Path)
     parser.add_argument('--fetch', action='store_true')
     parser.add_argument('--inspect-only', action='store_true')
+    parser.add_argument('--family', choices=['cars','BMX'], default='cars')
     parser.add_argument('--out', type=Path, default=ROOT/'ui/assets/street-builds')
     args = parser.parse_args()
     assets = args.assets.resolve()
     manifest = assets/'manifest.json'
-    builds = streetbuilds.catalogue()['builds']
+    builds = [b for b in streetbuilds.catalogue()['builds'] if (b.get('family') == 'BMX') == (args.family == 'BMX')]
     result = subprocess.run(['node','--input-type=module','-e',ASSEMBLIES], input=json.dumps({'manifest':str(manifest),'builds':builds}),
                             cwd=ROOT, text=True, capture_output=True, check=True)
     jobs = json.loads(result.stdout)
     evidence = {'manifestSha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),
                 'source':'https://savegarage.dev/assets3d/manifest.json',
                 'views':[{k:v for k,v in j.items() if k not in ('mods','files')} for j in jobs]}
-    (ROOT/'tools/streetbuilds/model-evidence.json').write_text(json.dumps(evidence,indent=2)+'\n')
-    print(f'{len(jobs)} assemblies: every selected rim and aero part has geometry on its own model.',flush=True)
+    evidence_path = ROOT/('tools/bmxbuilds/model-evidence.json' if args.family == 'BMX' else 'tools/streetbuilds/model-evidence.json')
+    evidence_path.write_text(json.dumps(evidence,indent=2)+'\n')
+    print(f'{len(jobs)} assemblies: selected geometry and donor tyre parts verified against the manifest.',flush=True)
     if args.inspect_only:
         return
     def fetch(rel):

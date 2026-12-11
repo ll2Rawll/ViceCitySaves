@@ -61,7 +61,7 @@ def main():
         if page.locator('[data-act="sv3-drop"]').count():
             page.locator('[data-act="sv3-drop"]').click()
         page.locator('#ga-tab-builds').click()
-        expect(page.locator('.street-card')).to_have_count(20)
+        expect(page.locator('.street-card')).to_have_count(26)
         page.locator('.street-hero').evaluate('(e)=>scrollTo(0,e.getBoundingClientRect().top+scrollY-24)')
         shot('builds')
         page.locator('#ga-exp').focus(); page.locator('#ga-exp').press('Space')
