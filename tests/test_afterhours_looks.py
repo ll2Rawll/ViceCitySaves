@@ -19,7 +19,7 @@ import outfits as O
 import test_outfits as T
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-APP = (ROOT / 'ui/app.js').read_text()
+APP = (ROOT / 'ui/app.js').read_text(encoding='utf-8')
 
 
 def block(start, end):
@@ -30,7 +30,7 @@ def block(start, end):
 class Collection(unittest.TestCase):
     def test_unique_recipes_and_actual_model_art(self):
         old = {tuple(map(tuple, lk['kits'])) for lk in M.LOOKS if lk.get('group') != 'afterhours'}
-        inventory = json.loads((ROOT / 'ui/assets/afterhours/models.json').read_text())
+        inventory = json.loads((ROOT / 'ui/assets/afterhours/models.json').read_text(encoding='utf-8'))
         for who in ('jason', 'lucia'):
             looks = [lk for lk in A.LOOKS if lk['who'] == who]
             self.assertEqual(len(looks), 20)
