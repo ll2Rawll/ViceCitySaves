@@ -14,7 +14,7 @@
   let step = 'connect', bridge, state = {}, revision = '', message = '', understood = false;
   let failure = null;   // 1.53.0: what failed, as {code, detail, log}, for the page's problem card (window.SGProblem)
   let lastAction = null;   // 1.56.0: the action behind failure, so a card's Try again does it again (RETRYABLE)
-  const RETRYABLE = ['signin', 'download', 'upload', 'restore'];
+  const RETRYABLE = ['signin', 'download', 'upload', 'restore', 'check', 'finish'];
   // the codes a key file download ends with (engine/app.py xbox_fetch_keys): GitHub's answer or the network, the
   // revocation check Windows couldn't make, a file that isn't the one expected
   const KEY_FETCH_CODE = c => /^xbox_keys_/.test(c||'') || c==='tls_revocation_check';
@@ -126,24 +126,36 @@
     if(c.pending||(c.editorActive&&bridge?.hasDrafts?.()))return '';
     return errors[c.sent?'xbox_sent_already':'xbox_no_changes'];
   }
+  function deliveryReceipt(t) {
+    if(!t?.saves?.length)return '';
+    const slotName = slot => /^SARC[0-9]{4}$/.test(slot||'') ? (Number(slot.slice(4))===15?'Autosave':`Manual save ${Number(slot.slice(4))+1}`) : slot;
+    return `<section class="sgxb-receipt"><h3>Saves in this send</h3><ul>${t.saves.map(s=>`<li><strong>${esc(slotName(s.slot))}</strong> <span data-no-i18n>${esc(s.title||s.slot)}</span></li>`).join('')}</ul>
+      ${fact('Cloud verified:',when(t.verifiedAt))}${fact('Last checked:',when(t.checkedAt))}
+      ${t.cloudMatch===true?'<p>Cloud copy still matches this send.</p>':t.cloudMatch===false?'<p>The cloud copy no longer matches this send.</p>':''}
+      <p>After Xbox finishes syncing, use GTA VI’s Load Game menu to load the save listed here. Continue can load a different slot. Cloud verification does not confirm that the console has loaded it.</p></section>`;
+  }
   function sendPage() {
     const c=cloud(), t=c.transfer, job=state.job||{};
-    const sending = busy() && (requestPending || /^xbox-(upload|restore)$/.test(job.kind||''));
-    // 1.57.0: another device holds the cloud's lock, and the send waits to ask again (job.wait: the seconds left)
+    const sending = busy() && (requestPending || /^xbox-(upload|restore|finish|check)$/.test(job.kind||''));
+    const pending=t?.status==='finalize_pending';
+    const failed=message || (job.status==='error' && /^xbox-(upload|restore|finish|check)$/.test(job.kind||''));
     const lockWait = sending && job.stage==='xbox_lock_wait' && t?.lockWait;
+    const activity=job.kind==='xbox-check'?'Checking the cloud copy…':job.kind==='xbox-finish'?'Finishing the cloud handoff…':'Sending to Xbox…';
     const status = lockWait ? `<div class="sgxb-status" role="status">${ic('spinner')}<p>Another device is using this save. Save Garage asks again in ${esc(job.wait ?? 0)} s (try ${esc(t.lockWait.try)} of ${esc(t.lockWait.tries)}).</p><p>Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.</p>${button('stop-wait','Stop waiting')}</div>`
-      : sending ? `<p class="sgxb-status">${ic('spinner')}Sending to Xbox…</p>`
-      : t?.status==='verified' ? `<p class="sgxb-status sgxb-status--done">${ic('check-circle')}${t.restore?'Restored and checked: the cloud has your saves from before the send.':'Sent and checked: the cloud has your edited saves. Start GTA VI on the Xbox to load them.'}</p>`
-      : t?.status==='error' || message ? `${problemHtml()||problemHtml({code:'xbox_cloud_failed'})}${c.canRestore?'<p>If anything was written, Restore backup puts back the saves from before this send.</p>':''}`
+      : sending ? `<p class="sgxb-status">${ic('spinner')}${activity}</p>`
+      : pending ? `<div class="callout warn" role="alert"><strong>Cloud handoff is not confirmed</strong><p>Your edited files may be in the cloud, but the release or final check did not finish. Keep the game closed and choose Finish cloud handoff. It verifies the previous send without uploading its files again.</p>${errorDetails()}</div>`
+      : t?.status==='error' || t?.status==='cloud_changed' || failed ? `${problemHtml()||problemHtml({code:t?.status==='cloud_changed'?'xbox_cloud_copy_changed':'xbox_cloud_failed'})}${c.canRestore?'<p>If anything was written, Restore backup puts back the saves from before this send.</p>':''}`
+      : t?.status==='verified' ? `<p class="sgxb-status sgxb-status--done">${ic('check-circle')}${t.restore?'Backup restored and verified in the Xbox cloud.':'Cloud upload completed and verified after releasing the upload lock.'}</p>`
+      : t?.status==='unconfirmed' ? '<p class="sgxb-status">A previous send was found. Check its cloud copy or finish its handoff to confirm it.</p>'
       : `<p class="sgxb-status">Nothing sent yet.</p>`;
-    // TODO(pb-): use the shared problem card (pb- classes) once it lands; this hint line is the stopgap
-    const why = sending||message ? '' : nothingToSend();
+    const why = sending||message||pending ? '' : nothingToSend();
     const hint = why ? `<p class="sgxb-status sgxb-hint" role="status">${ic('info')}${esc(why)}</p>` : '';
     return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 6 of 6</span></span><h1>Send back to Xbox</h1>
-      <p>Save Garage checks that the cloud saves haven’t changed since your download, keeps a fresh backup, replaces only the saves you edited, then reads them back to check them.</p></section>
+      <p>Save Garage checks for newer cloud saves, keeps a backup, sends your edits, releases its upload lock and reads the cloud back again.</p></section>
       ${uploadNotice()}
-      <div class="panel sgxb-send">${status}${hint}
-        <div class="row">${t?.status==='verified'&&!t.restore&&!c.pending?'':button('upload','Send to Xbox',busy()||!!why)}${c.canRestore?button('restore','Restore backup',busy()):''}<button type="button" class="btn quiet" data-xbox-go="platform">Choose your console</button></div>
+      <div class="panel sgxb-send">${status}${hint}${deliveryReceipt(t)}
+        <div class="row">${pending||t?.status==='unconfirmed'?button('finish','Finish cloud handoff',busy()):''}${t?.id?button('check','Check cloud copy',busy()):''}
+        ${pending||t?.status==='verified'&&!t.restore&&!c.pending?'':button('upload','Send to Xbox',busy()||!!why)}${c.canRestore?button('restore','Restore backup',busy()):''}<button type="button" class="btn quiet" data-xbox-go="platform">Choose your console</button></div>
       </div>`;
   }
   function pageBody() {
@@ -188,7 +200,7 @@
     // the account these are about, by its gamertag, on the card (1.57.0, fxtment, 1gorixxx)
     if(ACCOUNT_CODES.includes(e.code)&&cloud().identity?.gamertag)e={...e,account:cloud().identity.gamertag};
     // Try again: what failed, again (the action that set failure, else the failed job's kind); never for a place error
-    const act = err ? null : failure ? lastAction : jobErr ? j.kind.slice(5) : null;
+    const act = cloud().transfer?.status==='finalize_pending' ? 'finish' : err ? null : failure ? lastAction : jobErr ? j.kind.slice(5) : null;
     const retry = RETRYABLE.includes(act) ? [act, 'Try again'] : null;
     if(!P)return `<p class="sgxb-status sgxb-status--error" role="alert">${ic('danger')}${esc(errors[e.code]||message||errors.xbox_cloud_failed)}</p>${errorDetails()}${keys}`;
     // os: the engine's (the Xbox flow runs only on Windows: cloud().supported), for the steps only Windows has (#264)
@@ -225,12 +237,14 @@
     if(action==='next'){if(understood)go('signin');return;}
     if(['upload','send-edits'].includes(action)){await send(false);return;}
     if(action==='restore'){await send(true);return;}
+    if(action==='finish'&&!window.confirm(T(UPLOAD_WARNING)+'\n\nFinish the previous cloud handoff without uploading its files again?'))return;
     // the key file is downloaded by Download the key file, and by Download format keys and open editor when it is missing
     const fetchesKeys = action==='keys' || (action==='editor'&&!cloud().keys);
     requestPending=true;message='';failure=null;lastAction=action;bridge.refresh();
     try {
       if(action==='keys'){await bridge.request('/api/xbox/keys',{fetch:true});return;}
-      let body={};
+      let body=action==='finish'?{confirmed:true}:{};
+      if(action==='finish'||action==='check')step='send';
       if(action==='confirm')body.titleId=document.querySelector('#xbox-title')?.value||cloud().games?.[0]?.id;
       if(action==='editor')body.fetchKeys=true; // the button names the key file download
       if(action==='folder')body.which='download';
@@ -319,6 +333,10 @@
     finally{requestPending=false;bridge.refresh();}
   }
   const errors={
+    xbox_finalize_pending:'The cloud handoff is not confirmed. Keep GTA VI closed and choose Finish cloud handoff; this does not upload the files again.',
+    xbox_verify_pending:'The upload lock was released, but the final cloud check did not finish. Choose Finish cloud handoff to check the existing upload.',
+    xbox_cloud_copy_changed:'The cloud copy no longer matches this send. Nothing was overwritten. Check the Xbox account and save slot, then download the current saves before editing again.',
+    xbox_no_receipt:'No previous Xbox send was found for this account.',
     xbox_windows_required:'Xbox cloud saves need Windows and the Xbox app.',
     xbox_game_missing:'Save Garage hasn’t checked an Xbox account for GTA VI yet. Choose Check Xbox account, then Use this account.',
     xbox_game_not_played:'GTA VI isn’t in this Xbox account’s game history, and its cloud has no GTA VI saves. Check that the Xbox app is signed in to the account you play GTA VI on, then choose Check Xbox account again. Downloads you already made stay on this PC.',
@@ -334,7 +352,7 @@
     xbox_no_restore:'There is no verified pre-upload backup to restore.',
     xbox_readback_failed:'Cloud readback verification failed.',
     xbox_no_changes:'Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.',
-    xbox_sent_already:'Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.',
+    xbox_sent_already:'No new local edits to send. Use Check cloud copy to confirm the last upload, then load the listed save on Xbox.',
     xbox_confirm_needed:'Confirm the send first.',
     xbox_cloud_failed:'The Xbox cloud step failed. Check that the Xbox app is signed in, close and reopen Save Garage, then try again. If it fails again, restart the PC. Show details says what went wrong.',
     xbox_folder_failed:'The backup directory could not be selected.',

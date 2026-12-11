@@ -1,0 +1,126 @@
+{
+  "engine/app.py": {
+    "sha256": "4873dd356c86449e6fea2d78133f52e4782c3c3db42ec2d8695ca14081b9c493",
+    "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained."
+  },
+  "engine/copyedits.py": {
+    "sha256": "3c2c4e07281471610ad1946865b113167508c069ae31bd02820b8a6f4936b9c0",
+    "reason": "BuckMe and explicit custom ammo counts preserved through copying edits."
+  },
+  "engine/garage.py": {
+    "sha256": "944fbacc283afa75f065c948b0acd4c2ba9fbf3048342860e1879c4e378de2d7",
+    "reason": "Fork vehicle builders, wheel safeguards, purple underglow and bulk fuel integration."
+  },
+  "engine/main.py": {
+    "sha256": "eab4b78b2d978ef897e2541957aeaed5e87356ae7c5c725ace8aaff8cb1c614e",
+    "reason": "Packaged Windows desktop entry point; source and worker modes retained."
+  },
+  "engine/moddedlooks.py": {
+    "sha256": "1f64a9db992c6ab4f319f208dd575449a5e9aa3b81fee35982b6b2a81541de04",
+    "reason": "Fork After Hours saved outfit catalogue integration."
+  },
+  "engine/money.py": {
+    "sha256": "81a430b745ee133d51a86c07c729ee00d0e11886ee972a5c7a85bbbf3b2ff616",
+    "reason": "BuckMe reserve support; upstream money functions retained."
+  },
+  "engine/savedit.py": {
+    "sha256": "070bb4367a10f7df20c5955f3618dcf8a49749a596bc863678eb63c05306432a",
+    "reason": "Explicit custom saved ammo counts; upstream normal refill retained."
+  },
+  "engine/updater.py": {
+    "sha256": "56e5ecae0c7c8038c9ee43230706499679a3b7b607ad4b78df52ad43d9b2d190",
+    "reason": "Fork updater isolation prevents installation of an official upstream binary over this app."
+  },
+  "engine/xbox_cloud/controller.py": {
+    "sha256": "dd9ed32a5966c64e956606c35800acbd44a1d128f279a1affef6a98814687b3d",
+    "reason": "Verified Xbox handoff receipts, read-only cloud check and interrupted-handoff recovery."
+  },
+  "engine/xbox_cloud/storage.py": {
+    "sha256": "c544a0f1d9d713c43c402ad349321b6dbf6e5b01c4d9b4eecbccd8958cdd33c4",
+    "reason": "Recovery can explicitly mark an already-verified committed save on the existing release notification."
+  },
+  "engine/xbox_cloud/uploads.py": {
+    "sha256": "a09fbe7d613ccb55300cb4debb634ab9b76508e11e7c1734523e4ec100092e89",
+    "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
+  },
+  "ui/app.js": {
+    "sha256": "c7a6c38c677ac02d874b2509a280625ac3c905783fd819551375a2ff3f566a2c",
+    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations."
+  },
+  "ui/garage3d.js": {
+    "sha256": "2a684b5d375cebd220ca57b5745ac891a2c6e4c29ad5ab0787453d13085820a0",
+    "reason": "Additional wheel-donor slot helper; upstream rendering retained."
+  },
+  "ui/i18n.js": {
+    "sha256": "57d7fb82d6ead2029527c4c3fa56fbf04345492f80b11e7ffcec6d8fd0ac0701",
+    "reason": "Fork document title."
+  },
+  "ui/i18n/ar.json": {
+    "sha256": "3778518e56b0528948e0bfda972dc6dc3f72ed5d4afcfdd192ce0b9c69ad2b0c",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/de.json": {
+    "sha256": "ae9ca13d20201da64e091ba5cc6bb0369e39df413db69ef9bf929ae0ceb8fa0c",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/es.json": {
+    "sha256": "176fe684139d1882accd6dd98d2d32206baa25844c23dc7cebe415abf0a660f2",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/fr.json": {
+    "sha256": "3284e4a0b4b432dd98937ad40c2a1044e898d771eca619e09c80b3129bbe420a",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/it.json": {
+    "sha256": "1120cb0f94d3daa02f3fd455600dd0d25fdd71649bc8982a04316c84c05b578e",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/ja.json": {
+    "sha256": "e3c58c61205d61501c13963fc18953140be6e3061fc48f181d36d4524e7f6fb4",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/ko.json": {
+    "sha256": "6b201f708476d78d3bdfe889c35947207a4e38622372b200f95a7328bb6d3570",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/nl.json": {
+    "sha256": "729b6193b1adedf4bf3430637b4fdfe3e7b2b3dac1a26c0db1521d63e36d82df",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/pl.json": {
+    "sha256": "0cbf6265e176f5c0ec4977309f44976616c3f4b4ecdeff3ec070b5911a2d2996",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/pt-BR.json": {
+    "sha256": "87821350811478372ed6775bc0b9d40d547a799094cb4358ce65d953918a5c34",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/ru.json": {
+    "sha256": "d0075259014c49dc42ea7956916c3e53cc43a0a5c4f271b79c11dab24f817a0a",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/tr.json": {
+    "sha256": "3dc274d45a216fc96fc9662e925972615db20f7092d5593296c3af58389c2844",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/zh-CN.json": {
+    "sha256": "fc21301ef33c61e0bbdd0132ec2e7462d9a4bddf4a86565cfa0c864baa34ae84",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/index.html": {
+    "sha256": "c5304b605e0620bf3b48ec2121f0a149dae911965e7ce26cb9a82091e35c36f6",
+    "reason": "Fork stylesheet and script entry points with upstream editor retained."
+  },
+  "ui/map3d/data.js": {
+    "sha256": "4b0bc523c493d00204952164ed9c4274b3defe4c1a7b2466b5bc9b2c523dabdb",
+    "reason": "Trailing blank line removed; runtime content unchanged."
+  },
+  "ui/styles.css": {
+    "sha256": "12d754ce76ab27d137eee723e08622b35a594c315b32c66d7beec189ef4c6f5d",
+    "reason": "Fork appearance and compact layout; upstream styles retained."
+  },
+  "ui/xbox-download.js": {
+    "sha256": "26e6cd88cd7b6912f2eadd3c1b11ba28f2d31f66a0c3aa133b05dd44172a6e5f",
+    "reason": "Cloud handoff recovery, checked receipt and exact slot guidance; no false console success claim."
+  }
+}

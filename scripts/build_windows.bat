@@ -3,6 +3,8 @@ setlocal
 cd /d "%~dp0.."
 rem Build in a dedicated Python 3.12 x64 environment with:
 rem python -m pip install -r packaging\windows\requirements.txt
+python scripts\audit_upstream_engine.py
+if errorlevel 1 exit /b 1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\prepare_windows_runtime.ps1
 if errorlevel 1 exit /b 1
 python -m PyInstaller packaging\windows\ViceCitySaves.spec --noconfirm --clean --distpath build_out\dist --workpath build_out\work

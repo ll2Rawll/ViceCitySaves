@@ -37,6 +37,7 @@ data += [(str(root / 'engine' / 'workers'), 'engine/workers'),
          (str(root / 'engine' / 'xbox_cloud' / 'windows'), 'xbox_cloud/windows')]
 data += [(str(root / name), '.') for name in
          ('VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'README.md')]
+data += [(str(root / 'build_out' / 'engine-audit.json'), '.')]
 data += collect_data_files('webview')
 for dependency in ('pywebview', 'pythonnet', 'clr_loader', 'proxy_tools', 'bottle',
                    'typing_extensions', 'cryptography', 'psutil', 'cffi', 'pycparser'):

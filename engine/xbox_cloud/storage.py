@@ -277,7 +277,7 @@ class Storage:
         finally:
             self.lock_ext = None
 
-    def release_leftover(self):
+    def release_leftover(self, uploaded=False):
         """Before a send: give back the lock a previous send may still hold (remembered_lock). 'released', 'failed', or
         None when there is none."""
         left = self.remembered_lock()
@@ -285,7 +285,9 @@ class Storage:
             return None
         self.lock_ext = left["ext"]
         try:
-            self.release_lock(uploaded=left.get("uploaded"))
+            # Recovery can prove that the save was committed before a process
+            # stopped, even if it never persisted the uploaded flag on this lock.
+            self.release_lock(uploaded=bool(uploaded) or left.get("uploaded"))
             return "released"
         except Exception:
             return "failed"

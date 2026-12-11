@@ -31,3 +31,11 @@
 @media(min-width:1550px){.ah-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:950px){.ah-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.ah-heading{flex-direction:column;gap:16px}.ah-capacity{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px}.ah-capacity b{font-size:28px}.ah-grid{grid-template-columns:1fr}.ah-art{aspect-ratio:1/1}.ah-card-body{padding:16px}.ah-toolbar>.btn{flex:1 1 45%}}
+
+/* Xbox delivery receipt: readable slot and verification details in the existing send panel. */
+html[data-product="vicecitysaves"] .sgxb-receipt { margin-block: 1rem; padding-block-start: 1rem; border-top: 1px solid var(--sg-border, #363e39); }
+html[data-product="vicecitysaves"] .sgxb-receipt h3 { margin: 0 0 .65rem; }
+html[data-product="vicecitysaves"] .sgxb-receipt ul { padding-inline-start: 1.25rem; margin-block: .65rem; }
+html[data-product="vicecitysaves"] .sgxb-receipt li { overflow-wrap: anywhere; }
+html[data-product="vicecitysaves"] .sgxb-receipt .sgxb-fact { display: block; margin-block: .3rem; }
+html[data-product="vicecitysaves"] .sgxb-receipt p { max-width: 80ch; color: var(--sg-text-2); }

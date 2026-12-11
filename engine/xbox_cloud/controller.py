@@ -167,6 +167,7 @@ class Controller:
             broker.close()
             raise
         self.broker, self.storage, self.target = broker, storage, game['target']
+        self.load_transfer()
         self.app.stage('xbox_connected')
 
     def no_saves(self, game, cloud):
@@ -197,6 +198,10 @@ class Controller:
         self.batch, self.saves, self.editor = folder, self.story_saves(folder, b, w), None
         self.exported = self.transfer = self.restore_point = None
         self.restored = self.sent = False
+        # Following the normal Download step must not hide a pending handoff
+        # recovered when the account was confirmed. Its timestamp is the last
+        # send's; Check cloud copy explicitly verifies its current remote state.
+        self.load_transfer()
         self.app.stage('xbox_downloaded')
 
     def story_saves(self, folder, b, w):
@@ -479,6 +484,9 @@ class Controller:
 
     def upload(self, restore=False):
         self.require_connection()
+        if not restore and self.transfer and self.transfer.get('status')=='finalize_pending':
+            raise errors.CodedError('xbox_finalize_pending', 'Finish the previous cloud handoff before sending more edits.')
+        previous_transfer = self.transfer
         operation = uuid.uuid4().hex
         self.transfer = {'id': operation, 'status': 'running', 'restore': restore}
         try:
@@ -500,6 +508,7 @@ class Controller:
                                       progress=lambda s: self.app.stage('xbox_uploading'), wait=self.lock_wait)
             if not journal['cloud_verified']:
                 raise ToolError('xbox_readback_failed')
+            self.transfer.update(self.receipt(directory,journal))
             if not restore:
                 self.restore_point = (Path(journal['before']), selected)
             try:
@@ -510,14 +519,91 @@ class Controller:
             # Never permit a stale local snapshot to overwrite a newer cloud revision on the next send.
             self.transfer.update(status='verified')
             self.app.stage('xbox_restored' if restore else 'xbox_uploaded')
-        except Exception:
-            self.transfer.update(status='error')
-            if not restore and 'directory' in locals() and (directory / 'journal.json').exists():
+        except Exception as exc:
+            pending=getattr(exc,'code',None) in ('xbox_finalize_pending','xbox_verify_pending')
+            self.transfer.update(status='finalize_pending' if pending else 'error')
+            if 'directory' in locals() and (directory / 'journal.json').exists():
                 journal = read_json(directory / 'journal.json')
-                if journal.get('containers'):
+                self.transfer.update(self.receipt(directory,journal))
+                if getattr(exc,'code',None)=='xbox_cloud_copy_changed':self.transfer['cloudMatch']=False
+                if not restore and journal.get('containers'):
                     before = Path(journal['before'])
                     backup.verify(before)
                     self.restore_point = (before, selected)
+            else:
+                # A preflight refusal (including no new edits) has no cloud receipt.
+                # Keep the last real send available for Check cloud copy.
+                self.transfer = previous_transfer or {'status': 'error'}
+            raise
+
+    def receipt(self,directory,journal):
+        """Small delivery receipt: exact slots, no credentials or private save contents."""
+        known={s['container']:s for s in self.saves}
+        return {'id':Path(directory).name,'saves':[
+            {'container':e['name'],'slot':known.get(e['name'],{}).get('slot') or e['name'].split(',')[0],
+             'title':known.get(e['name'],{}).get('title','')} for e in journal.get('containers',[])],
+            'releaseConfirmed':bool(journal.get('release_confirmed') and not journal.get('lock_release_failed')),
+            'verifiedAt':journal.get('verifiedAt'),'consoleLoaded':False}
+
+    def load_transfer(self):
+        """Recover the last receipt for the authenticated account, including 0.8.1's hidden release failure."""
+        self.transfer=None
+        found=[]
+        for path in (self.root/'transfers').glob('*/journal.json'):
+            if not re.fullmatch(r'[a-f0-9]{32}',path.parent.name):continue
+            try:
+                journal=read_json(path);plan=read_json(path.parent/'plan.json')
+                if not uploads.same_target(journal['target'],self.storage.target) or journal['target']['xuid']!=self.storage.identity.xuid:continue
+                if journal.get('containers'):found.append((journal.get('startedAt',''),path.parent,journal,plan))
+            except (OSError,ValueError,KeyError,TypeError):continue
+        if not found:return
+        _,directory,journal,plan=max(found,key=lambda row:row[0])
+        pending=journal.get('lock_release_failed') or journal.get('outcome') in ('finalize-pending','verification-pending')
+        status='finalize_pending' if pending else 'verified' if journal.get('cloud_verified') and journal.get('release_confirmed') else 'unconfirmed'
+        if journal.get('outcome')=='cloud-changed':status='cloud_changed'
+        self.transfer=dict(self.receipt(directory,journal),status=status,restore=plan.get('mode')=='restore')
+        if status=='cloud_changed':self.transfer['cloudMatch']=False
+        before=directory/'before-upload'
+        if plan.get('mode')!='restore' and before.is_dir():
+            try:
+                backup.verify(before)
+                self.restore_point=(before,[e['name'] for e in journal['containers']])
+            except (OSError,ValueError,KeyError,TypeError,ToolError):pass
+
+    def transfer_directory(self):
+        self.require_connection()
+        if not self.transfer:self.load_transfer()
+        ident=(self.transfer or {}).get('id','')
+        if not re.fullmatch(r'[a-f0-9]{32}',ident):raise errors.CodedError('xbox_no_receipt')
+        return self.root/'transfers'/ident
+
+    def check_transfer(self):
+        directory=self.transfer_directory()
+        self.app.stage('xbox_checking_upload')
+        self.transfer.pop('cloudMatch',None)
+        result=uploads.reconcile(self.storage,directory)
+        self.transfer.update(cloudMatch=result['cloud_verified'],checkedAt=result['checkedAt'])
+        if not result['cloud_verified']:
+            self.transfer['status']='cloud_changed'
+            raise errors.CodedError('xbox_cloud_copy_changed', 'The latest cloud copy no longer matches this send. Nothing was overwritten.')
+        self.app.stage('xbox_cloud_checked')
+
+    def finish_transfer(self):
+        directory=self.transfer_directory()
+        self.app.stage('xbox_finalizing')
+        try:
+            journal=uploads.resume(self.storage,directory,directory/('after-finalize-'+uuid.uuid4().hex),
+                                   progress=lambda stage:self.app.stage('xbox_finalizing'),wait=self.lock_wait)
+            self.transfer.update(self.receipt(directory,journal),status='verified',cloudMatch=True)
+            if not self.transfer.get('restore'):
+                self.restore_point=(Path(journal['before']),[e['name'] for e in journal['containers']])
+            try:self.adopt(journal,self.transfer.get('restore',False))
+            except Exception:self.app.log('Cloud handoff verified. Download saves again before making more edits.')
+            self.app.stage('xbox_uploaded')
+        except Exception as exc:
+            self.transfer['status']='finalize_pending' if getattr(exc,'code',None) in ('xbox_finalize_pending','xbox_verify_pending') else 'error'
+            if getattr(exc,'code',None)=='xbox_cloud_copy_changed':
+                self.transfer.update(status='cloud_changed',cloudMatch=False)
             raise
 
     def lock_wait(self, seconds, attempt, tries):
@@ -654,11 +740,11 @@ class Controller:
                       'upload': self.upload, 'restore': lambda: self.upload(True), 'backup': self.choose_backup,
                       'prepared': lambda: self.import_prepared(str(body.get('container') or ''), bytes(body.get('data') or b'')),
                       'place': lambda: self.place(str(body.get('upload') or ''), body.get('save'), str(body.get('container') or '')),
-                      'leave': self.leave_editor}
+                      'leave': self.leave_editor,'check':self.check_transfer,'finish':self.finish_transfer}
         if action not in operations:
             raise self.app.Fail('bad_request')
         # Writing to the cloud save needs the page's own confirmation in the request, never just a POST.
-        if action in ('upload', 'restore') and body.get('confirmed') is not True:
+        if action in ('upload', 'restore', 'finish') and body.get('confirmed') is not True:
             raise self.app.Fail('xbox_confirm_needed')
         def run():
             try:

@@ -133,6 +133,15 @@ def check(installer):
             exe = install / 'ViceCitySaves.exe'
             assert exe.is_file()
             bundle = install / 'app'
+            from audit_upstream_engine import audit, verify_bundle
+            engine_audit = audit()
+            bundled_audit = json.loads((bundle / 'engine-audit.json').read_text('utf-8'))
+            assert bundled_audit == engine_audit, 'Installed audit does not match this source build'
+            report['engineAudit'] = verify_bundle(bundle, exe, engine_audit)
+            report['engineAudit'].update(upstreamCommit=engine_audit['upstreamCommit'],
+                                       baselineFiles=engine_audit['baselineFiles'],
+                                       reviewedChanges=engine_audit['reviewedChanges'])
+            report['checks'].append('Every upstream runtime file accounted for; all engine modules and runtime assets present in installed package')
             for path in ['VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'ui/index.html',
                          'ui/app.js', 'vendor', 'engine/workers',
                          'xbox_cloud/windows/native_storage_broker.ps1']:
@@ -231,6 +240,7 @@ def check(installer):
             if (data / 'logs' / 'startup.log').exists():
                 (ROOT / 'build_out' / 'startup-test.log').write_bytes((data / 'logs' / 'startup.log').read_bytes())
     output = ROOT / 'build_out' / 'release' / 'windows-validation.json'
+    (output.parent / 'engine-audit.json').write_text(json.dumps(engine_audit, indent=2) + '\n', encoding='utf-8')
     output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
 

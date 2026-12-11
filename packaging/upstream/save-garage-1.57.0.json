@@ -1,0 +1,5454 @@
+{
+  "version": "1.57.0",
+  "commit": "381f458fe8096cbaddc3eef4947fb0f0f3eeedd1",
+  "source": "https://github.com/NotHGM/save-garage",
+  "files": {
+    "engine/activities.py": {
+      "sha256": "2a1a722c40f857680a03e5eedeca17f151705e45956ab005c63894f117755848",
+      "definitions": [
+        "_trackers",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/activities2.py": {
+      "sha256": "67b1aa49245d93b1e68abccf6e2404be4bb48cbe09294abbd3535da13784f5da",
+      "definitions": [
+        "Edit",
+        "Edit.__init__",
+        "Edit.add",
+        "Edit.get",
+        "Edit.put",
+        "H",
+        "_append",
+        "_apply_bret",
+        "_apply_drones",
+        "_apply_minigolf",
+        "_apply_pool",
+        "_apply_racechallenges",
+        "_apply_races",
+        "_apply_shootingranges",
+        "_apply_vc",
+        "_apply_videogames",
+        "_counter",
+        "_courses",
+        "_expect_best",
+        "_expect_pools",
+        "_medal_counts",
+        "_medal_ints",
+        "_medal_name",
+        "_medal_summary",
+        "_medals_won",
+        "_name",
+        "_pair_json",
+        "_percent",
+        "_places",
+        "_pool_pairs",
+        "_pool_states",
+        "_race_content",
+        "_race_records",
+        "_raise_to",
+        "_raise_unlocks",
+        "_read_bret",
+        "_read_drones",
+        "_read_extras",
+        "_read_minigolf",
+        "_read_pool",
+        "_read_racechallenges",
+        "_read_races",
+        "_read_records",
+        "_read_shootingranges",
+        "_read_unlocks",
+        "_read_vc",
+        "_read_videogames",
+        "_recount",
+        "_unlock_states",
+        "_vc_best",
+        "_vc_records",
+        "_verify_records",
+        "apply",
+        "course_id",
+        "finish",
+        "mirror_trackers",
+        "read"
+      ]
+    },
+    "engine/ammo.py": {
+      "sha256": "e0c38b287e0a3fcfe8add2e60d9f907af6f943ea170c47b214c527722563e027",
+      "definitions": [
+        "_NewRows",
+        "_NewRows.__init__",
+        "_State",
+        "_State.__init__",
+        "_choice",
+        "_guids",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/app.py": {
+      "sha256": "7150cff2d2d36dcadc25db227433ac339c32a4d0465a54b94208c150cfb31c8a",
+      "definitions": [
+        "BadPlan",
+        "DamagedCopy",
+        "DamagedCopy.__init__",
+        "Fail",
+        "Fail.__init__",
+        "H",
+        "H._enc",
+        "H._get",
+        "H._has_token",
+        "H._json_body",
+        "H._local_only",
+        "H._octets",
+        "H._send",
+        "H._send_fail",
+        "H._start_session",
+        "H._xbox",
+        "H.do_GET",
+        "H.do_POST",
+        "H.log_message",
+        "Unreadable",
+        "Unreadable.__init__",
+        "_backup_service",
+        "_beside",
+        "_clear_session_fields",
+        "_codec_keys",
+        "_completion_label",
+        "_crypt_fallback",
+        "_decrypt_download",
+        "_decrypt_item",
+        "_decrypt_live",
+        "_decrypt_worker",
+        "_drop_old",
+        "_existing_prefix",
+        "_failover_backend",
+        "_garlic_fine",
+        "_garlic_side",
+        "_has_previous_pairing",
+        "_in_data",
+        "_inside",
+        "_item_slot",
+        "_jsav_in",
+        "_key_fallback",
+        "_key_seconds",
+        "_left_out",
+        "_line_install_signer",
+        "_line_signer",
+        "_moved_to",
+        "_own_answers",
+        "_own_why",
+        "_own_worker",
+        "_patch_one_of_many",
+        "_pending_decrypt",
+        "_poll_digest",
+        "_pool_cfg",
+        "_pool_crypt_service",
+        "_pool_keys_service",
+        "_put_in",
+        "_queue_decrypt",
+        "_relay_keys",
+        "_remove",
+        "_resolve_offline_recovery",
+        "_resolve_offline_session",
+        "_select_console",
+        "_session_download_entry",
+        "_settle_bad_plan",
+        "_slow_watch",
+        "_sniff_image_ext",
+        "_stack",
+        "_stage_ended",
+        "_swap_plan",
+        "_thread_name",
+        "_token_provider",
+        "_tool_names",
+        "_use_backends",
+        "_valid_prefix",
+        "account_prefix",
+        "account_registry",
+        "active_recovery",
+        "allocation_warning",
+        "already_running",
+        "any_slot",
+        "apply_queue_wait",
+        "apply_worker_setting",
+        "b2_request_type",
+        "backend_reachable",
+        "backup_digest",
+        "backup_on",
+        "backup_ready",
+        "backup_saves",
+        "backup_slots",
+        "backup_state",
+        "build_backends",
+        "cached",
+        "choose_account",
+        "chosen_entry",
+        "cleanup_session_pairings",
+        "close_decrypted",
+        "cloud_check",
+        "cloud_risk",
+        "completion_preview",
+        "completion_readers",
+        "computer_ipv6",
+        "connection_note",
+        "console_dir",
+        "console_names",
+        "content_disposition",
+        "copy_problem",
+        "copy_ready",
+        "copy_to_user",
+        "copy_whole",
+        "copy_whole_dec",
+        "crypto_end",
+        "crypto_failover",
+        "crypto_kw",
+        "damaged",
+        "data_address_note",
+        "date_edited",
+        "decrypt_error",
+        "decrypt_now",
+        "decrypt_stale",
+        "decrypts_idle",
+        "delete_local_item",
+        "discover",
+        "disk_free",
+        "disk_full_fail",
+        "download_error",
+        "download_try",
+        "downloads_listing",
+        "draft_keys",
+        "draft_store",
+        "earlier_wardrobe_edit",
+        "empty_copy",
+        "enc_backend",
+        "enc_crypto_ready",
+        "enc_download",
+        "enc_export_info",
+        "enc_export_start",
+        "enc_info",
+        "enc_keep",
+        "enc_open_start",
+        "enc_public",
+        "enc_refresh",
+        "enc_root",
+        "enc_store",
+        "enc_title",
+        "enc_upload",
+        "encrypt_and_import",
+        "encrypt_for_send",
+        "encrypt_pending",
+        "encrypt_pending_path",
+        "encrypt_slot",
+        "entry_row",
+        "extract_marker",
+        "extracting",
+        "failover_state",
+        "finish_swap",
+        "forget_ipv4",
+        "forget_pairing",
+        "garlic_health",
+        "garlic_state",
+        "garment_catalog",
+        "garment_names",
+        "has_decrypted",
+        "idle_detail",
+        "idle_watch",
+        "image_size_note",
+        "import_slot",
+        "inner_name",
+        "interface_addresses",
+        "ipv4_remembered",
+        "ipv6_answer",
+        "ipv6_path",
+        "is_ps5_session",
+        "item_catalog",
+        "job_download",
+        "job_enc_export",
+        "job_enc_open",
+        "job_estimate",
+        "job_failed_code",
+        "job_pair",
+        "job_patch",
+        "job_patch_many",
+        "job_queue",
+        "job_recover",
+        "job_repack",
+        "job_restore",
+        "job_retry_decrypt",
+        "job_send_prep",
+        "job_upload",
+        "keep_limits",
+        "keep_originals",
+        "keep_signin",
+        "kept_download",
+        "kept_folder",
+        "key_backup_allowed",
+        "key_fallback_ready",
+        "key_line",
+        "key_service_check",
+        "key_service_state",
+        "key_wait",
+        "keys_slow",
+        "kill_proc",
+        "lifeline_watch",
+        "line_can_skip",
+        "line_on",
+        "line_reserve",
+        "line_state",
+        "line_turn_end",
+        "line_view",
+        "load_signin",
+        "load_slot",
+        "local_edit_files",
+        "local_ipv4s",
+        "local_result",
+        "lock_owner",
+        "log",
+        "log_traceback",
+        "main",
+        "make_room",
+        "mark_encrypt",
+        "mm_base_words",
+        "need_room",
+        "normalize_allocation",
+        "offdevice_service",
+        "offline_backups",
+        "open_browser",
+        "open_decrypted",
+        "open_folder",
+        "oracle_env",
+        "original_hashes",
+        "os_error_kind",
+        "os_fail",
+        "outfit_art_file",
+        "outfit_art_manifest",
+        "outfit_art_remove",
+        "outfit_art_save",
+        "own_alone",
+        "own_check",
+        "own_did",
+        "own_first_notify",
+        "own_first_now",
+        "own_keys_changed",
+        "own_setting_key",
+        "own_state",
+        "page_order",
+        "patch_edits",
+        "patch_finish",
+        "patch_prepare",
+        "path_error",
+        "path_fail",
+        "pause",
+        "pending_decrypt_public",
+        "pending_encrypts",
+        "platform_base",
+        "platform_dir",
+        "platform_download",
+        "platform_export",
+        "platform_from_backup",
+        "platform_keep",
+        "platform_open",
+        "platform_percent",
+        "platform_prune",
+        "platform_public",
+        "platform_reload",
+        "platform_source",
+        "platform_status",
+        "platform_store",
+        "platform_upload",
+        "poll_digest",
+        "pool_crypt_allowed",
+        "pool_keys_allowed",
+        "pool_state",
+        "prefetch_choice",
+        "prefix_path",
+        "prepare_encrypt",
+        "prepare_overwrite_upload",
+        "probe_host",
+        "ps5_users",
+        "public_state",
+        "py_cmd",
+        "queue_retry",
+        "queue_state",
+        "queue_wait_minutes",
+        "read_slot",
+        "ready_slots",
+        "reap_stale_job",
+        "receipt_mismatch",
+        "receipt_name",
+        "receipts_short",
+        "recovery_copies",
+        "recovery_key",
+        "recovery_made",
+        "refresh_paired",
+        "refused_key_request",
+        "register_copy",
+        "registry_note",
+        "relay",
+        "relayworker_pool_service",
+        "remember_console",
+        "remember_ipv4",
+        "remember_ipv6_answer",
+        "remember_pairing",
+        "remember_recovery",
+        "remember_stage_times",
+        "request_decrypt",
+        "requeue_lost_decrypts",
+        "resign_allocation_check",
+        "resolve_recovery",
+        "restorable",
+        "restore_session",
+        "reuse_slot",
+        "run_tool",
+        "same_subnet",
+        "save_config",
+        "saved_edit_date",
+        "saved_edit_files",
+        "saved_edits",
+        "saves_folder",
+        "scrub",
+        "send_prep_state",
+        "session_pairing_dir",
+        "set_line",
+        "set_queue_wait",
+        "set_remember_pairing",
+        "set_worker",
+        "settle_all_swaps",
+        "settle_swaps",
+        "sfo_account_of",
+        "sfo_fields",
+        "sign_out",
+        "signin_cancel",
+        "signin_end",
+        "signin_run",
+        "signin_start",
+        "skipped_slot",
+        "slot_by_file",
+        "slot_bytes",
+        "slot_consumables",
+        "slot_detail",
+        "slot_featured",
+        "slot_garage",
+        "slot_guns",
+        "slot_items",
+        "slot_missing_ammo",
+        "slot_stats",
+        "slot_weapons",
+        "slow_report",
+        "snapshot_history",
+        "source_snapshot",
+        "spawn",
+        "stage",
+        "stage_folder",
+        "stage_times",
+        "stall_detail",
+        "start_job",
+        "stored_signin",
+        "summarize",
+        "swap_in",
+        "sweep",
+        "sweep_recoveries",
+        "sync_dir",
+        "sync_tree",
+        "take_decrypted",
+        "title_copy",
+        "tool_os_fail",
+        "transfer_file",
+        "transfer_files",
+        "transfer_path_note",
+        "undo_swap",
+        "unreachable_code",
+        "update_state",
+        "upload_fallback_event",
+        "upload_lines",
+        "upload_network_hint",
+        "validate_recovery",
+        "varying_keys",
+        "vendor_env",
+        "waiting_slot",
+        "wardrobe_check",
+        "watch_slow",
+        "watch_slow.__enter__",
+        "watch_slow.__exit__",
+        "watch_slow.__init__",
+        "worker_form",
+        "worker_test",
+        "write_private",
+        "write_whole",
+        "xbox_cloud",
+        "xbox_dir",
+        "xbox_export_import",
+        "xbox_export_slot",
+        "xbox_fetch_keys",
+        "xbox_import",
+        "xbox_import_dir",
+        "xbox_imports",
+        "xbox_install_keys",
+        "xbox_keys",
+        "xbox_status",
+        "xbox_sync",
+        "xbox_zip"
+      ]
+    },
+    "engine/assetgrant.py": {
+      "sha256": "d6e12aecafd38f51c67447f31305c62e5314b5da3557a51f69d47bc66e2717bc",
+      "definitions": [
+        "GrantError",
+        "GrantError.__init__",
+        "Grants",
+        "Grants.__init__",
+        "Grants.get",
+        "Grants.token",
+        "answer",
+        "ask",
+        "off"
+      ]
+    },
+    "engine/barber.py": {
+      "sha256": "96e3043e326d757bf9fe5669c7139a611af0f3a7b6299fc4816be6fbadad5ea4",
+      "definitions": [
+        "_bad",
+        "_current",
+        "_entry",
+        "_has_hair",
+        "_i",
+        "_kind",
+        "_kit_token",
+        "_norm",
+        "_offer",
+        "_plan_looks",
+        "_plan_record",
+        "_records",
+        "_rows",
+        "_shades_worn",
+        "_state",
+        "_verify_looks",
+        "_write_looks",
+        "_write_rows",
+        "apply",
+        "name",
+        "preview",
+        "read",
+        "swatch"
+      ]
+    },
+    "engine/barberdata.py": {
+      "sha256": "ed3c679d30a065e1dd4cf85117e6a8b15c0d551af615412479eccec58117b9a3",
+      "definitions": []
+    },
+    "engine/bootstrap.py": {
+      "sha256": "d7ecb7476df37f4b93bd08fecf4389962e25e092cb6e0a7968d682163b9100b0",
+      "definitions": [
+        "AppPlan",
+        "AppPlan.__init__",
+        "AppPlan._trash",
+        "AppPlan._waiting",
+        "AppPlan.commit",
+        "AppPlan.from_folders",
+        "AppPlan.journal",
+        "AppPlan.make",
+        "AppPlan.prepare",
+        "AppPlan.swap",
+        "AppPlan.tidy",
+        "AppPlan.undo",
+        "AppPlan.where",
+        "LinuxPlan",
+        "LinuxPlan.__init__",
+        "LinuxPlan.commit",
+        "LinuxPlan.journal",
+        "LinuxPlan.make",
+        "LinuxPlan.prepare",
+        "LinuxPlan.swap",
+        "LinuxPlan.tidy",
+        "LinuxPlan.undo",
+        "LinuxPlan.where",
+        "_attempt",
+        "_check_copy",
+        "_cwd_after",
+        "_drop_staged",
+        "_flush",
+        "_give_up",
+        "_install",
+        "_move",
+        "_preload",
+        "_record",
+        "_recover",
+        "_rel_ok",
+        "_remove",
+        "_rmtree",
+        "_run",
+        "_undo",
+        "address",
+        "auto_on",
+        "command",
+        "installed_version",
+        "journal_ok",
+        "plan_for",
+        "port_free",
+        "probe",
+        "restart",
+        "run",
+        "say",
+        "skipped",
+        "stop",
+        "trial",
+        "wait_and_exit"
+      ]
+    },
+    "engine/carddata.py": {
+      "sha256": "33ca3042e91e106be732e48878b2a1151257828fc9303540e2eb44f2a6780b82",
+      "definitions": []
+    },
+    "engine/challenges.py": {
+      "sha256": "e94280f5616b5698bd7c46bf9f18febdc72cee01d04c7a13cd38bbbf97673f05",
+      "definitions": [
+        "_apply_trackers",
+        "_awards",
+        "_cheat_entries",
+        "_cheat_of",
+        "_cheat_records",
+        "_cheat_texts",
+        "_chosen_cheats",
+        "_complete_trackers",
+        "_hexval",
+        "_label",
+        "_records",
+        "_scores",
+        "_typed",
+        "_unlock_lists",
+        "_verify",
+        "apply",
+        "apply_awards",
+        "apply_cheats",
+        "read",
+        "read_awards",
+        "read_cheats"
+      ]
+    },
+    "engine/charlooks.py": {
+      "sha256": "1cea7d3f9eb206a0e414b9791b52aaf49a4e01526b4aea487a9b7e278ddbbc83",
+      "definitions": [
+        "_choice",
+        "_entry",
+        "_kitid",
+        "_presets",
+        "_text",
+        "apply",
+        "cache_for",
+        "extras",
+        "group_of",
+        "is_head",
+        "kept",
+        "look_group",
+        "now",
+        "plan",
+        "read",
+        "records",
+        "reskin",
+        "worn_for",
+        "worn_state"
+      ]
+    },
+    "engine/charlooksdata.py": {
+      "sha256": "72e7c37330c8dcb67239c5628caee56dfaae3b734edb3c150ca1e9e1ad6adf1c",
+      "definitions": []
+    },
+    "engine/charlooksworn.py": {
+      "sha256": "785dd4009fa05723bbb4cf8b6259d9e0ef236a6e42219d559b7abba7936d857b",
+      "definitions": []
+    },
+    "engine/cheatdata.py": {
+      "sha256": "b2eb05c293d1b6bfe6f0b1b725e608ecfffcbefe6d28f07930a98f4ac11cc512",
+      "definitions": []
+    },
+    "engine/checklist.py": {
+      "sha256": "c70278f9b62a4b26a6dfb23cb8c8c313ff3007759cd6cb5621747b823c821e8b",
+      "definitions": [
+        "_act",
+        "_bret",
+        "_cat",
+        "_challenges",
+        "_compendium",
+        "_counter",
+        "_fencing",
+        "_found_bound",
+        "_gangs",
+        "_hoops",
+        "_items_agree",
+        "_kenton",
+        "_l",
+        "_meditation",
+        "_optional",
+        "_part_readers",
+        "_robbery",
+        "_story",
+        "_stunts",
+        "_underwater",
+        "_vehicles",
+        "apply",
+        "overall",
+        "overall_of",
+        "percent_for",
+        "percents",
+        "read",
+        "refresh_overall"
+      ]
+    },
+    "engine/cloudcheck.py": {
+      "sha256": "2045bc06ec2ce913d64d9ee922f3e53ee04932b7ee66d9bcdf533f60425d09a6",
+      "definitions": [
+        "_container",
+        "_image_bytes",
+        "check",
+        "check_slot",
+        "kind_of",
+        "public"
+      ]
+    },
+    "engine/collectibles2.py": {
+      "sha256": "407052b8576dd2686c7311203163bb979c2ff0861d0ebc3d9f46caff5855f226",
+      "definitions": [
+        "_ahol_map",
+        "_all_found",
+        "_back_plan",
+        "_back_rows",
+        "_card_flags",
+        "_card_items",
+        "_card_kind",
+        "_categories",
+        "_entry",
+        "_family",
+        "_fin",
+        "_flamingo_items",
+        "_found",
+        "_from_state",
+        "_give_cards",
+        "_held_out_watches",
+        "_hideout_watch_taken",
+        "_hideout_watches",
+        "_jobs",
+        "_known_sets",
+        "_line",
+        "_magstyle_complete",
+        "_magstyle_keys",
+        "_magstyle_read",
+        "_magstyle_swept",
+        "_mark",
+        "_newly",
+        "_reset",
+        "_save_time",
+        "_select",
+        "_sets_plan",
+        "_shells",
+        "_stamps",
+        "_step",
+        "_swept",
+        "_tables",
+        "_universe",
+        "_unnamed_pct",
+        "_unnamed_unique",
+        "_write",
+        "apply",
+        "read",
+        "scan_gate"
+      ]
+    },
+    "engine/compendium.py": {
+      "sha256": "0a7b01929e51bc10906be3c331989b2ec5e61e3fc05aa64692d7326318c6ed44",
+      "definitions": [
+        "_append",
+        "_candidates",
+        "_labels",
+        "_lists",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/completiondata.py": {
+      "sha256": "dfcd7d10105bae8c02cff1bf473e327018b4d202ee8d64361c29c743e4765bc7",
+      "definitions": []
+    },
+    "engine/consumables.py": {
+      "sha256": "f903604c3f27f01a03b32f8a7273c941712d0a0c2bc85593b422918ed2c19f25",
+      "definitions": [
+        "_NewRows",
+        "_NewRows.__init__",
+        "_State",
+        "_State.__init__",
+        "_State.value",
+        "_c",
+        "_choice",
+        "_guids",
+        "_only_quantities",
+        "_set_quantities",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/copyedits.py": {
+      "sha256": "9e888433861575dc1abcb168fc8a2c5306a92c6d1e528adc9eae0586aed320f5",
+      "definitions": [
+        "_ammo",
+        "_consumables",
+        "_garage",
+        "_garage_exp_add",
+        "_guns",
+        "_items",
+        "_label",
+        "_missing_ammo",
+        "_money",
+        "_outfits",
+        "_stat_index",
+        "_stats",
+        "_try",
+        "count",
+        "translate"
+      ]
+    },
+    "engine/curlshim.py": {
+      "sha256": "69c6905960d39ebe4377ba7b4ab06ed21926fa102da799fcfb7378f76ec99c99",
+      "definitions": [
+        "CurlFailed",
+        "CurlFailed.__init__",
+        "Popen",
+        "Popen.__enter__",
+        "Popen.__exit__",
+        "Popen.__init__",
+        "Popen.communicate",
+        "Popen.kill",
+        "Popen.poll",
+        "Popen.wait",
+        "Subprocess",
+        "Subprocess.Popen",
+        "Subprocess.__getattr__",
+        "Subprocess.run",
+        "_AnyStatus",
+        "_AnyStatus.__init__",
+        "_AnyStatus.http_response",
+        "_PipeOut",
+        "_PipeOut.__init__",
+        "_PipeOut.write",
+        "_Redirects",
+        "_Redirects.__init__",
+        "_Redirects.redirect_request",
+        "_allowed_schemes",
+        "_config_lines",
+        "_failure",
+        "_input_of",
+        "_multipart",
+        "_proxy_handler",
+        "_set",
+        "_unquote_config",
+        "is_curl",
+        "parse",
+        "perform",
+        "run",
+        "subprocess_for_curl",
+        "tls_context",
+        "wanted"
+      ]
+    },
+    "engine/discovery.py": {
+      "sha256": "ee90b63bc7688b29966e5b85b0af9eabc3b4c2394c467dd5f321fcfee19f76d6",
+      "definitions": [
+        "_label",
+        "_resolve",
+        "_state",
+        "apply",
+        "collectible_state",
+        "complete_collectible",
+        "full_words",
+        "read",
+        "writable_collectible"
+      ]
+    },
+    "engine/drafts.py": {
+      "sha256": "71e750b62dd0dc2f2080a4fa99706b65d2ce7d4ea5cf5a8245b394a5a4e4d4ac",
+      "definitions": [
+        "DraftError",
+        "Store",
+        "Store.__init__",
+        "Store._path",
+        "Store.drop",
+        "Store.get",
+        "Store.prune",
+        "Store.put",
+        "_clean",
+        "key_for"
+      ]
+    },
+    "engine/ed25519.py": {
+      "sha256": "1de05d1dffb218181ed26491896835ff31f8d86dae00e73ca8c75d164b0863e6",
+      "definitions": [
+        "_add",
+        "_decode",
+        "_encode",
+        "_expand",
+        "_hint",
+        "_mul",
+        "_same",
+        "_x_from_y",
+        "public_key",
+        "sign",
+        "verify"
+      ]
+    },
+    "engine/encsave.py": {
+      "sha256": "450e86a27cf9e1e0413509cdf55ac552fffd34626caf071f7cad2f4fdf48d5c2",
+      "definitions": [
+        "EncSaveError",
+        "EncSaveError.__init__",
+        "_aligned",
+        "_count",
+        "_mac_junk",
+        "_read_json",
+        "_read_zip",
+        "_refuse_decrypted",
+        "_replace",
+        "_sfo_entries",
+        "_slayer_asav",
+        "account_of",
+        "allocation_line",
+        "base_name",
+        "build_workspace",
+        "canon_image",
+        "check_allocation",
+        "check_allocation_result",
+        "check_cow",
+        "check_result",
+        "checked_account",
+        "cow_geometry",
+        "cow_problem",
+        "cow_unaligned",
+        "image_geometry",
+        "image_size_of",
+        "inner_name",
+        "is_image",
+        "newer_chives",
+        "newer_header",
+        "normalize_allocation",
+        "packed_size",
+        "read_upload",
+        "roomy_chives",
+        "sce_sys_problem",
+        "sfo_blocks",
+        "slot_for",
+        "with_account",
+        "with_savedata_blocks",
+        "zip_found"
+      ]
+    },
+    "engine/equip.py": {
+      "sha256": "1124cf25d77a6ec482eade46928b6730dae5c72d57e281b1ae8ff15d39680ecd",
+      "definitions": [
+        "_active",
+        "_blank",
+        "_flags",
+        "_items_path",
+        "_kit_slot",
+        "_kitsjson",
+        "_norm",
+        "_plan",
+        "_records",
+        "_records_by_key",
+        "_row_slots",
+        "_slot_of_kit",
+        "_verify",
+        "_wardrobes",
+        "apply",
+        "garment_kind",
+        "inspect",
+        "kind_states",
+        "no_base",
+        "parse_hash",
+        "preview",
+        "resolve",
+        "state_for",
+        "worn_slot"
+      ]
+    },
+    "engine/featurelib.py": {
+      "sha256": "49668c740bb80d60e12084d5c654158285fd86ab851fad6305e934e5dd0cdde7",
+      "definitions": [
+        "FeatureError",
+        "FeatureError.__init__",
+        "Save",
+        "Save.__init__",
+        "Save.build",
+        "Save.index",
+        "Save.set_text",
+        "Save.text",
+        "Stats",
+        "Stats.__init__",
+        "Stats.apply",
+        "Stats.row",
+        "Stats.set",
+        "Stats.value",
+        "TextMemo",
+        "TextMemo.__call__",
+        "TextMemo.__init__",
+        "_string_end",
+        "elements",
+        "f32",
+        "h",
+        "hexid",
+        "key",
+        "member",
+        "members",
+        "payload",
+        "pct32",
+        "splice",
+        "typed_append",
+        "typed_set",
+        "typed_values",
+        "value_end",
+        "walk"
+      ]
+    },
+    "engine/fencing.py": {
+      "sha256": "c650fc151edc07b2a8077c1f2bc12a0223238677e02daf0477a9897b363f6d6f",
+      "definitions": [
+        "_default_fence",
+        "_sources",
+        "_trackers",
+        "apply",
+        "apply_sales",
+        "read"
+      ]
+    },
+    "engine/fog.py": {
+      "sha256": "b68e0e6828c4ddb01d7c479886de4bbe17a2d39c39817d09c603ef99b74fd87a",
+      "definitions": [
+        "_choice",
+        "_clear",
+        "_kept",
+        "_leave_default",
+        "_regions",
+        "_uint",
+        "_visited",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/fogdata.py": {
+      "sha256": "361059ebefe6be96d01d6ecb233a13291cfe77fffbe12cdd9e4b78f0237b99ef",
+      "definitions": []
+    },
+    "engine/fogleave.py": {
+      "sha256": "35255cb8dd70cc5ee021c57dfec4a00975bc658a88d9e54c933fd051f58f585e",
+      "definitions": []
+    },
+    "engine/gamekits.py": {
+      "sha256": "df38f7bf2c57dda1e3c4e28e566878369b6cd5e051854d2f634542851de89cf3",
+      "definitions": []
+    },
+    "engine/gamelabels.py": {
+      "sha256": "3934c27ae6ccdbc1b48e0916ffa23a2874e19c3c34859c90f952a4c7cbaf5d5f",
+      "definitions": []
+    },
+    "engine/gamenames.py": {
+      "sha256": "0fe9a01f154893dbf0f9d78611a183f5de5b43cd0792419947737c06d44dc456",
+      "definitions": [
+        "colourway",
+        "text",
+        "vehicle"
+      ]
+    },
+    "engine/gamewardrobeitems.py": {
+      "sha256": "8a9fd0fa8dd1b31665979f8867ea0268ca775e6ec0f5a56ef3921b626e0e3ee5",
+      "definitions": []
+    },
+    "engine/gangs.py": {
+      "sha256": "d659ff8b3f55f7a09e511af904364264c33cea9ac670260ce1cd4aece5dc7d5b",
+      "definitions": [
+        "_bits",
+        "_clear_found",
+        "_clear_why",
+        "_hash",
+        "_owner",
+        "_state",
+        "_watch116",
+        "_watch_basis",
+        "_watch_keys",
+        "_watch_keys_found",
+        "apply",
+        "hit_in_step",
+        "read"
+      ]
+    },
+    "engine/garage.py": {
+      "sha256": "4945953a450d5458fa3cf64c4a9eddcc2e675b015e50202d4cc8d521c8b90422",
+      "definitions": [
+        "_Guids",
+        "_Guids.__init__",
+        "_Guids.block",
+        "_all_ints",
+        "_apply",
+        "_apply_condition",
+        "_apply_main",
+        "_apply_mods",
+        "_apply_removes",
+        "_apply_sirens",
+        "_apply_specs",
+        "_apply_trunks",
+        "_apply_untrack",
+        "_armed_or_donor",
+        "_build",
+        "_build_words",
+        "_car_mods",
+        "_car_sirens",
+        "_car_specs",
+        "_car_trackers",
+        "_check_mods",
+        "_check_partswap",
+        "_choice",
+        "_clean_tracking",
+        "_closest_config",
+        "_col_set",
+        "_col_span",
+        "_column",
+        "_context",
+        "_dept_names",
+        "_display_model",
+        "_donor",
+        "_donor_raw",
+        "_donor_source",
+        "_drop_plate_words",
+        "_expected_after_remove",
+        "_expected_inventory",
+        "_finish_changes",
+        "_finish_state",
+        "_finish_view",
+        "_forced_slots",
+        "_fresh32",
+        "_gamebuild_gated",
+        "_garages",
+        "_has_edition",
+        "_hexid",
+        "_installed_parts",
+        "_is_police_look",
+        "_item_cap",
+        "_item_check",
+        "_kit_state",
+        "_ledger",
+        "_ledger_entry",
+        "_livery_words",
+        "_locate_vehicle",
+        "_main_row",
+        "_mod_catalogue",
+        "_mod_changes",
+        "_mod_set",
+        "_mods_for_build",
+        "_mods_view",
+        "_move_spot_ok",
+        "_move_why",
+        "_owner_val",
+        "_p_changed",
+        "_partswap_donors",
+        "_plan",
+        "_plan_mods",
+        "_plan_moves",
+        "_plan_owners",
+        "_plan_plates",
+        "_plan_untag",
+        "_plan_untrack",
+        "_plan_upgrades",
+        "_plate_word",
+        "_plates",
+        "_police_build",
+        "_police_group",
+        "_police_kit",
+        "_police_variant",
+        "_preset",
+        "_record_footer",
+        "_record_mode",
+        "_record_model",
+        "_record_number",
+        "_record_numbers",
+        "_record_raw",
+        "_record_raw_bytes",
+        "_remove_ident",
+        "_remove_inventory",
+        "_remove_layout",
+        "_remove_records",
+        "_replace_add",
+        "_rows",
+        "_s32",
+        "_s64",
+        "_same_shared",
+        "_shared_rows",
+        "_siren_for_build",
+        "_siren_ok",
+        "_siren_spec",
+        "_siren_view",
+        "_siren_what",
+        "_siren_words",
+        "_slot_swap",
+        "_slot_words",
+        "_spec_view",
+        "_spot_counts",
+        "_spot_id",
+        "_standout_build",
+        "_standout_spot_why",
+        "_stock_record_raw",
+        "_subtree",
+        "_swap_changes",
+        "_swap_index",
+        "_swap_slot_of",
+        "_swap_spec",
+        "_taken",
+        "_target_id",
+        "_tok",
+        "_tracked_serials",
+        "_tracker_free",
+        "_trunk_items",
+        "_trunk_spec",
+        "_trunk_view",
+        "_untag_state",
+        "_upgrades",
+        "_variant_of",
+        "_vehicle_child_rows",
+        "_vehicle_row",
+        "_verify_inventory",
+        "_verify_shared",
+        "_view",
+        "_with_spec",
+        "_write_inventory",
+        "_write_ledger",
+        "_write_moves",
+        "_write_owners",
+        "_write_plates",
+        "_write_record_edits",
+        "_write_records",
+        "_write_repair_costs",
+        "_write_unlock",
+        "_write_untag",
+        "_written_child_rows",
+        "_zeroed",
+        "apply",
+        "autosave_max",
+        "fill_plan",
+        "mod_catalogue",
+        "model_label",
+        "paint_finishes",
+        "partswap_catalogue",
+        "partswap_grade",
+        "plate_bytes",
+        "plate_design",
+        "plate_halves",
+        "plate_layout",
+        "plate_state",
+        "plate_text",
+        "police_looks",
+        "police_models",
+        "property_label",
+        "read",
+        "record_add_words",
+        "record_drop_words",
+        "record_plate",
+        "record_set_words",
+        "record_tlvs",
+        "record_words"
+      ]
+    },
+    "engine/garagearmed.py": {
+      "sha256": "0cde312214233f9fc918a1e4a7f323255587d4274d34e512be51fead24205c6e",
+      "definitions": []
+    },
+    "engine/garagedata.py": {
+      "sha256": "ae9923d091916e3a46451ad94b678ac7a1955a1fc48c8018ee98842fd1737ede",
+      "definitions": []
+    },
+    "engine/garagelooks.py": {
+      "sha256": "40edfd1661e63063ada393c8244f0bfa2472ab1e07867eddeaf6631a7a2f7a36",
+      "definitions": []
+    },
+    "engine/garagemods.py": {
+      "sha256": "6efa2501d9aa83e49777f84746f541e2f4ee23b0e205c37e1f8ed822a5efed40",
+      "definitions": [
+        "slots",
+        "words"
+      ]
+    },
+    "engine/garagepaint.py": {
+      "sha256": "e558dacfa516b097bef0a6563f8094c1da23d179b3c77ccc004762e5069f30ca",
+      "definitions": []
+    },
+    "engine/garagepartswap.py": {
+      "sha256": "80916c6e8fdb8b6b9563b41aeb5d060b8d123d071ec49b2e3da3952ab0dd797a",
+      "definitions": [
+        "_mounts",
+        "known"
+      ]
+    },
+    "engine/garageplatedesigns.py": {
+      "sha256": "be50ee3990256e72d77c222a0049729eaecd654320c74ac7c9c4b9c0140eed48",
+      "definitions": [
+        "kind_of",
+        "words"
+      ]
+    },
+    "engine/garageplates.py": {
+      "sha256": "4a374a594ff9d11138e28a34c19b7a9fe95d0a56260a73335daf3f8c03685397",
+      "definitions": []
+    },
+    "engine/garagepolice.py": {
+      "sha256": "27ae365adc8cddfe84a0b1765cb1848c70af92cd4a8fa2b8d42c75da0c42e3e8",
+      "definitions": [
+        "_joaat",
+        "mod_rows",
+        "police_parts"
+      ]
+    },
+    "engine/garagepolicekit.py": {
+      "sha256": "95a7838405dc2b4d1f94411917402ebbd1b53e8b387e11de9ba9767d9b558a26",
+      "definitions": []
+    },
+    "engine/garagepolicevariants.py": {
+      "sha256": "1fab1edf9049b546790c319dd8190e31bb5fe593185059961360085969ad428f",
+      "definitions": [
+        "named",
+        "of_model"
+      ]
+    },
+    "engine/garagestock.py": {
+      "sha256": "5dd9aeb063e719bcce553a7d8bcd0accb08e3517aa9ddbb556df08fa6e6c64b6",
+      "definitions": []
+    },
+    "engine/garagetracker.py": {
+      "sha256": "112c4cafb0d101f296510ae0cff08ef529f778a9ab7a9e1d1f8995e6fc15814b",
+      "definitions": [
+        "_ao_doc",
+        "_ao_entry",
+        "_is_int",
+        "_mission_done",
+        "_scp_list",
+        "_state",
+        "_unlocks",
+        "_verify",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/garagetrunks.py": {
+      "sha256": "0c0d14f8c55c2519c7cdd606bf3e4bd52cf847982fb702842da33ae8a566741e",
+      "definitions": [
+        "size",
+        "source"
+      ]
+    },
+    "engine/garagevariants.py": {
+      "sha256": "2b11e85490af228a9d053699326056136a9d094d8b3a66b8fc069fa3db0a041a",
+      "definitions": []
+    },
+    "engine/garlic.py": {
+      "sha256": "6132c737207a346a5f2f27a218cbfa98fa34eb6f0adfe228f53536c2dc4b8558",
+      "definitions": [
+        "BadRequest",
+        "BadResult",
+        "Cancelled",
+        "ClockRefused",
+        "Derivation",
+        "Derivation.__init__",
+        "Derivation._reason",
+        "Derivation._summary",
+        "Derivation.end",
+        "Derivation.late",
+        "Derivation.limit_left",
+        "Derivation.live",
+        "Derivation.queue",
+        "Derivation.reason",
+        "Derivation.report_unanswered",
+        "Derivation.saw",
+        "Derivation.sent",
+        "Derivation.summary",
+        "Derivations",
+        "Derivations.__init__",
+        "Derivations.since",
+        "Derivations.start",
+        "FailoverGarlic",
+        "FailoverGarlic.__getattr__",
+        "FailoverGarlic.__init__",
+        "FailoverGarlic._can_failover",
+        "FailoverGarlic._early_ok",
+        "FailoverGarlic._failover_error",
+        "FailoverGarlic._first_now",
+        "FailoverGarlic._hold_early",
+        "FailoverGarlic._place",
+        "FailoverGarlic._prefer_backup",
+        "FailoverGarlic._race",
+        "FailoverGarlic._report",
+        "FailoverGarlic._run",
+        "FailoverGarlic._run_fallback",
+        "FailoverGarlic._run_first",
+        "FailoverGarlic._run_simple",
+        "FailoverGarlic._tell",
+        "FailoverGarlic._to_fallback",
+        "FailoverGarlic.backup_state",
+        "FailoverGarlic.decrypt",
+        "FailoverGarlic.encrypt",
+        "FailoverGarlic.resign",
+        "Garlic",
+        "Garlic.__init__",
+        "Garlic._curl",
+        "Garlic._device",
+        "Garlic._fetch_result",
+        "Garlic._image_result",
+        "Garlic._job",
+        "Garlic._job_direct",
+        "Garlic._json",
+        "Garlic._keep",
+        "Garlic._note_limit",
+        "Garlic._parse_headers",
+        "Garlic._pause",
+        "Garlic._queue_info",
+        "Garlic._refusal",
+        "Garlic._result",
+        "Garlic._stopped",
+        "Garlic._stopped_now",
+        "Garlic._submit",
+        "Garlic._wait",
+        "Garlic._wait_limit",
+        "Garlic.cancel_job",
+        "Garlic.check_every",
+        "Garlic.curl_version",
+        "Garlic.decrypt",
+        "Garlic.derive",
+        "Garlic.detect_proxy",
+        "Garlic.diagnose",
+        "Garlic.encrypt",
+        "Garlic.hold_limit",
+        "Garlic.holds",
+        "Garlic.keep_limits",
+        "Garlic.key_poll",
+        "Garlic.limit_left",
+        "Garlic.limited",
+        "Garlic.queue_busy",
+        "Garlic.reachable",
+        "Garlic.refused",
+        "Garlic.resign",
+        "Garlic.set_queue_busy",
+        "Garlic.set_signin",
+        "Garlic.sign_in",
+        "GarlicError",
+        "GarlicRefused",
+        "GarlicRefused.__init__",
+        "Health",
+        "Health.__init__",
+        "Health._note",
+        "Health.job",
+        "Health.keys",
+        "Health.recent",
+        "Health.state",
+        "JobFailed",
+        "JobTimedOut",
+        "KeyDisabled",
+        "LimitStore",
+        "LimitStore.__init__",
+        "LimitStore._read",
+        "LimitStore.load",
+        "LimitStore.put",
+        "LocalFileError",
+        "LocalFileError.__init__",
+        "NetworkError",
+        "NetworkError.__init__",
+        "NotSignedIn",
+        "NotSignedIn.__init__",
+        "OracleRelay",
+        "OracleRelay.__init__",
+        "OracleRelay._after",
+        "OracleRelay._asker_wait",
+        "OracleRelay._degraded",
+        "OracleRelay._derive_first",
+        "OracleRelay._derive_local",
+        "OracleRelay._first_ok",
+        "OracleRelay._handle",
+        "OracleRelay._held",
+        "OracleRelay._hold",
+        "OracleRelay._holds",
+        "OracleRelay._keep_pause",
+        "OracleRelay._keys",
+        "OracleRelay._local_failed",
+        "OracleRelay._local_ok",
+        "OracleRelay._loop",
+        "OracleRelay._mark_busy",
+        "OracleRelay._queue_kw",
+        "OracleRelay._race",
+        "OracleRelay._served_by_local",
+        "OracleRelay.live",
+        "OracleRelay.paused",
+        "QueueBusy",
+        "QueueWaitOver",
+        "QueueWaitOver.__init__",
+        "RateLimited",
+        "ResultRefused",
+        "ResultRefused.__init__",
+        "SignInError",
+        "SignInError.__init__",
+        "Unavailable",
+        "Unavailable.__init__",
+        "_Runner",
+        "_Runner.__init__",
+        "_credentials",
+        "_discard",
+        "_first_why",
+        "_json_object",
+        "_seconds",
+        "_takes_revoke_flag",
+        "_word",
+        "clean_proxy",
+        "clean_username",
+        "clock_refused_since",
+        "curl_env",
+        "curl_file",
+        "note_clock",
+        "retry_after",
+        "revocation_error",
+        "revocation_failure",
+        "revoke_args",
+        "schannel",
+        "scrub_net",
+        "still_waiting",
+        "user_agent",
+        "valid_key",
+        "web_link"
+      ]
+    },
+    "engine/garmentdata.py": {
+      "sha256": "28679ed6bfdc615ed519c78443b0570f7af86f962aba007f55978a7e1d814511",
+      "definitions": []
+    },
+    "engine/garmentdrops.py": {
+      "sha256": "27554a749e848761332f23d283955e9fd1307b8bc4aa4c3698317e05dbd7482d",
+      "definitions": []
+    },
+    "engine/garmentfamilies.py": {
+      "sha256": "ccb79f0de7271e5c2fb9522b7fffb784bc211bb9f0a003bccc87a1e1548384de",
+      "definitions": [
+        "family",
+        "for_page"
+      ]
+    },
+    "engine/garmentnames.py": {
+      "sha256": "197eac051c4d2469bb3b3d2db2fc1f2b2f3708ccff46deca8306f4cf5fb41cb9",
+      "definitions": [
+        "label",
+        "parts"
+      ]
+    },
+    "engine/garmentnames_i18n.py": {
+      "sha256": "a86435b2a6bc1d946f31dceefeed8a931aebd1429222ae015a0edb321d20e54c",
+      "definitions": [
+        "coverage",
+        "name",
+        "names",
+        "own",
+        "types"
+      ]
+    },
+    "engine/garments.py": {
+      "sha256": "3577f48ad689670c7c3576fec37efd9f51e62fb200f68d769fefd918d16dc5e5",
+      "definitions": [
+        "_cat_for",
+        "_type_cat",
+        "_types",
+        "build",
+        "info"
+      ]
+    },
+    "engine/growth.py": {
+      "sha256": "536b46cd1f6fac43e357c9e76de8ccb7756f442b29cc10c076c2bfd57ea1b8ea",
+      "definitions": [
+        "_checked",
+        "_hash",
+        "_inspect",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/gtatitles.py": {
+      "sha256": "c8964cebd63f63596427cbc29fe28390369dd7c2736bc0978a04b2afbf7ad544",
+      "definitions": [
+        "_rows",
+        "copies",
+        "is_gta_name",
+        "read",
+        "read_file",
+        "region_of",
+        "save_entries"
+      ]
+    },
+    "engine/gundata.py": {
+      "sha256": "fbbbe16266b438f59f6169f4937d04b98af510adcf8f565d35d24d866f944630",
+      "definitions": []
+    },
+    "engine/gungear.py": {
+      "sha256": "2caecb63a3a58360dccf59454c95e80b2a439d9272ecc718d28d9ac16dbb304f",
+      "definitions": [
+        "_Gun",
+        "_Gun.__init__",
+        "_Gun.factory_rows",
+        "_Gun.kids",
+        "_Gun.tree",
+        "_Gun.why_not_kit",
+        "_Gun.why_not_part",
+        "_award_kits",
+        "_choice",
+        "_flag_edit",
+        "_gun_key",
+        "_gun_rows",
+        "_internal",
+        "_kind",
+        "_name",
+        "_odd",
+        "_parse_gun",
+        "_plan",
+        "_states",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/guns.py": {
+      "sha256": "6dbaef3942dad0a8ca6ada63d4dd4ff98ad91f8ae8b1fbbbab6b0b2266e5e24d",
+      "definitions": [
+        "_active_character",
+        "_add_guns",
+        "_add_history",
+        "_add_planned",
+        "_append_weapon_row",
+        "_arrival",
+        "_award_ids",
+        "_award_obj",
+        "_catalog_label",
+        "_choice",
+        "_column",
+        "_copy_sources",
+        "_discover",
+        "_ext_plan",
+        "_extend",
+        "_extras",
+        "_finish_only",
+        "_flag_span",
+        "_gun_spec_for",
+        "_h",
+        "_held_kits",
+        "_inventories",
+        "_item_check",
+        "_label",
+        "_label_hash",
+        "_legendary",
+        "_legendary_entry",
+        "_legendary_picks",
+        "_legendary_states",
+        "_legendary_table",
+        "_member_span",
+        "_parse_copy",
+        "_parse_owned",
+        "_parse_specs",
+        "_parse_standout",
+        "_plan_state",
+        "_recipe_plan",
+        "_standout",
+        "_standout_char",
+        "_standout_label",
+        "_standout_list",
+        "_standout_read",
+        "_standout_states",
+        "_state",
+        "_token",
+        "_tree_sig_actual",
+        "_tree_sig_planned",
+        "_type",
+        "_verify",
+        "_verify_ext",
+        "_verify_rows",
+        "_verify_standout",
+        "_view",
+        "_weapon_candidates",
+        "_what",
+        "_write_kits",
+        "apply",
+        "check_kept",
+        "held_weapons",
+        "read",
+        "rows_of"
+      ]
+    },
+    "engine/gunvariants.py": {
+      "sha256": "316e2fc139dc5c0f72791e23d7511c0a612a917e92cf93699cf502cb7b9cecf2",
+      "definitions": []
+    },
+    "engine/gyms.py": {
+      "sha256": "7fc04d7f603d1c490d698b8026f4c30741bdeb6bede80a0ba32b38d23bccc74f",
+      "definitions": [
+        "_owned",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/hairdata.py": {
+      "sha256": "b671f92d81cbcbe86d3a3d96f841f8eb0dcfcdb1f6f40d4ee478c9fae128d80b",
+      "definitions": []
+    },
+    "engine/hashnames.py": {
+      "sha256": "b3bbadcbb2d0341be3d8de93a2bbdebddb3994dd81721d945ad731c0390b407e",
+      "definitions": [
+        "_table",
+        "lookup"
+      ]
+    },
+    "engine/heistprep.py": {
+      "sha256": "90a089027b59cc55e7280dd55cf8aa5dfa472cf07fd06d8fb2edcad0235ef373",
+      "definitions": [
+        "_add_intel",
+        "_id",
+        "_intel_state",
+        "_others_unchanged",
+        "_raise_towers",
+        "_rec",
+        "_records",
+        "_tower_state",
+        "_towers",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/hideoutwatches.py": {
+      "sha256": "fd7b2961df826809f303e3a5341df7ebbea7f88b70d5670f1429d4efc7e0ac91",
+      "definitions": [
+        "_collectibles_found",
+        "_owned",
+        "_watches",
+        "apply",
+        "brand_owned",
+        "gangs_owners",
+        "read"
+      ]
+    },
+    "engine/hoops.py": {
+      "sha256": "4100cf2e652bdc72342158a9eeea1aa978a24776ad0655c748072b633e85ebbe",
+      "definitions": [
+        "_complete_map",
+        "_hoop_index",
+        "_map",
+        "_map_to_complete",
+        "_scoring_plan",
+        "_table",
+        "apply",
+        "hoop_name",
+        "read"
+      ]
+    },
+    "engine/inproc.py": {
+      "sha256": "b89fc3a67a9cf8fc14774c39858c58f4fca7df8056b1d7681dd3ac264d7c5dac",
+      "definitions": [
+        "Popen",
+        "Popen.__enter__",
+        "Popen.__exit__",
+        "Popen.__init__",
+        "Popen.communicate",
+        "Popen.kill",
+        "Popen.poll",
+        "Popen.returncode",
+        "Popen.send_signal",
+        "Popen.wait",
+        "Tool",
+        "Tool.__init__",
+        "Tool._finish",
+        "Tool._join_threads",
+        "Tool._main",
+        "Tool._stop_threads",
+        "Tool._wait_non_daemon",
+        "Tool.start",
+        "Tool.stop",
+        "ToolStopped",
+        "_Argv",
+        "_Argv.__getitem__",
+        "_Argv.__iter__",
+        "_Argv.__len__",
+        "_Argv.__repr__",
+        "_Argv._cur",
+        "_Capture",
+        "_Capture.__init__",
+        "_Capture.flush",
+        "_Capture.getvalue",
+        "_Capture.write",
+        "_Environ",
+        "_Environ.__delitem__",
+        "_Environ.__getitem__",
+        "_Environ.__iter__",
+        "_Environ.__len__",
+        "_Environ.__repr__",
+        "_Environ.__setitem__",
+        "_Environ._map",
+        "_Environ.copy",
+        "_Stream",
+        "_Stream.__init__",
+        "_Stream.__iter__",
+        "_Stream.__next__",
+        "_Stream._cur",
+        "_Stream.encoding",
+        "_Stream.errors",
+        "_Stream.fileno",
+        "_Stream.flush",
+        "_Stream.isatty",
+        "_Stream.read",
+        "_Stream.readable",
+        "_Stream.readline",
+        "_Stream.reconfigure",
+        "_Stream.writable",
+        "_Stream.write",
+        "_accept",
+        "_async_raise",
+        "_connect",
+        "_exit_code",
+        "_is_curl",
+        "_no_process",
+        "_os_exit",
+        "_reader",
+        "_sleep",
+        "_socket_init",
+        "_thread_start",
+        "_tool_of",
+        "_wait",
+        "_wrap_recv",
+        "_writer",
+        "install",
+        "is_tool",
+        "popen",
+        "run",
+        "running_tools"
+      ]
+    },
+    "engine/installtoken.py": {
+      "sha256": "3906ef4b7f749ba8919f595c1e36735908229c00428574a88656d296873e1ecd",
+      "definitions": [
+        "Signer",
+        "Signer.__init__",
+        "Signer.available",
+        "Signer.headers",
+        "Signer.sign",
+        "TokenProvider",
+        "TokenProvider.__init__",
+        "TokenProvider.available",
+        "TokenProvider.enrolled",
+        "TokenProvider.ensure",
+        "TokenProvider.forget",
+        "TokenProvider.install_id",
+        "TokenProvider.signer",
+        "TokenProvider.store",
+        "_curl_path",
+        "_read_token",
+        "_write_private",
+        "enroll",
+        "install_id"
+      ]
+    },
+    "engine/invrepair.py": {
+      "sha256": "6761a2ab83fcd49534268a9193552a302eda62f5557a698f18cdb72ac531298a",
+      "definitions": [
+        "_expected",
+        "_inventories",
+        "_norm",
+        "_orphans",
+        "_rows",
+        "_rows_kept",
+        "_splice",
+        "_story_items",
+        "_values",
+        "_vmod_slots",
+        "apply",
+        "diagnose",
+        "read"
+      ]
+    },
+    "engine/itemcatalog.py": {
+      "sha256": "dd6a221e75db71af8625622e8f4e7c3cf13e30edaf18316b13fc1c7944fb7b4c",
+      "definitions": []
+    },
+    "engine/itemcode.py": {
+      "sha256": "9f83fcdb872f0b221cacaddbb0e597a91e2a4b63d1848e6dab5f350f9ad894fa",
+      "definitions": [
+        "_barber",
+        "_base",
+        "_models",
+        "_outfits",
+        "_slot_name",
+        "_who_of_family",
+        "_who_of_name",
+        "describe",
+        "lookup",
+        "parse"
+      ]
+    },
+    "engine/itemnames.py": {
+      "sha256": "938988874d1eae474eacd73ecaf0107ebccaf2dbd5c5a1afdb473e498f3638e0",
+      "definitions": []
+    },
+    "engine/items.py": {
+      "sha256": "996b60c7ce73067c21c79e268bdc34fc4e22b4716fb993fa73eb10074efb1cf4",
+      "definitions": [
+        "_Plan",
+        "_Plan.__init__",
+        "_Plan.add",
+        "_Plan.entry",
+        "_Plan.gun",
+        "_Plan.kit",
+        "_Plan.part",
+        "_Plan.weapon",
+        "_Plan.wear",
+        "_PocketRows",
+        "_PocketRows.__init__",
+        "_State",
+        "_State.__init__",
+        "_append_column",
+        "_array_tokens",
+        "_choice",
+        "_column",
+        "_console",
+        "_drop_edit",
+        "_drop_verify",
+        "_edit",
+        "_expected_after_drop",
+        "_garment_plan",
+        "_gun_name",
+        "_h",
+        "_hex",
+        "_insert_history",
+        "_items_after_drop",
+        "_items_after_removal",
+        "_layout",
+        "_left_out_log",
+        "_only_in",
+        "_outside_unchanged",
+        "_piercing_targets",
+        "_plans",
+        "_pocket_scan",
+        "_remove_edit",
+        "_remove_verify",
+        "_rewrite_array",
+        "_shop_kind",
+        "_shop_name",
+        "_signed",
+        "_tattoo_looks",
+        "_token",
+        "_typed",
+        "_verify",
+        "_vest_plan",
+        "_what",
+        "add_pocket_rows",
+        "apply",
+        "catalog",
+        "classify",
+        "clothing_choice",
+        "clothing_ids",
+        "clothing_status",
+        "drop_pocket_rows",
+        "held_items",
+        "item_limit",
+        "item_over",
+        "pocket_rows",
+        "read",
+        "removable_status",
+        "remove",
+        "remove_choice",
+        "remove_garments",
+        "remove_vests",
+        "salon_report",
+        "variant_offers",
+        "vest_status"
+      ]
+    },
+    "engine/jsonedit.py": {
+      "sha256": "2351724de3865e661d40d35db5e39a7863684ea056bf9851d775e69342388073",
+      "definitions": [
+        "PathError",
+        "_children",
+        "_ws",
+        "find",
+        "fmt_float",
+        "fmt_int",
+        "get",
+        "members",
+        "put",
+        "skip"
+      ]
+    },
+    "engine/levels.py": {
+      "sha256": "f63d6e8c1a49bac1129c588d6ec5980eed0ee20fd76006fd475487d47857d614",
+      "definitions": [
+        "_body",
+        "_checked",
+        "_count",
+        "_in_range",
+        "_load",
+        "_look_of",
+        "_looks",
+        "_physique",
+        "_repair_choice",
+        "_token",
+        "_weight_with",
+        "apply",
+        "read",
+        "repair"
+      ]
+    },
+    "engine/localworker.py": {
+      "sha256": "d58bf25a1e15766dfa56cb589df551d3a2c5b55e6ccf545986865ef1f6c15861",
+      "definitions": [
+        "LocalJobFailed",
+        "LocalNetworkError",
+        "LocalWorker",
+        "LocalWorker.__init__",
+        "LocalWorker._encode_pack",
+        "LocalWorker._image",
+        "LocalWorker._run",
+        "LocalWorker._usable",
+        "LocalWorker.check",
+        "LocalWorker.decrypt",
+        "LocalWorker.derive",
+        "LocalWorker.encrypt",
+        "LocalWorker.public",
+        "LocalWorker.reachable",
+        "LocalWorker.resign",
+        "LocalWorkerError",
+        "_Conn",
+        "_Conn.__init__",
+        "_Conn._arm",
+        "_Conn._broke",
+        "_Conn.chunk",
+        "_Conn.exactly",
+        "_Conn.frame",
+        "_Conn.send",
+        "_Conn.send_frame",
+        "_code_of",
+        "_coded",
+        "_connect",
+        "_decode_dir",
+        "_encode_dir",
+        "_extract",
+        "_greet",
+        "_not_json",
+        "_open_result",
+        "_pack",
+        "_remove",
+        "_repack",
+        "_safe_name",
+        "_size",
+        "_slayer_wrap",
+        "_text",
+        "_unwrap",
+        "_why",
+        "check",
+        "diagnose",
+        "from_config",
+        "greeting",
+        "lan_address",
+        "lan_names",
+        "run_job",
+        "setting",
+        "use_of",
+        "valid_host"
+      ]
+    },
+    "engine/lookrepair.py": {
+      "sha256": "3c7c9a97f6caacfa9f668029ac141a8a6fa823f89e2dc0f625ee1c9b53ec1964",
+      "definitions": [
+        "_entry",
+        "_expected",
+        "_face_only",
+        "_saved_outfit",
+        "apply",
+        "is_piercing",
+        "plan",
+        "read",
+        "story_piercings",
+        "take_out",
+        "take_out_left"
+      ]
+    },
+    "engine/magstyleunlocks.py": {
+      "sha256": "382872b892766852cc9e038286e68a84332e7411120600d568c6f68cfe21330e",
+      "definitions": [
+        "_new",
+        "status",
+        "unlock"
+      ]
+    },
+    "engine/main.py": {
+      "sha256": "a8e1adb45cdb055d9330e1fe67f31998657b2cbd14f39266c87e0c22f621db60",
+      "definitions": [
+        "_fix_stdio",
+        "_options",
+        "stack_dump_later"
+      ]
+    },
+    "engine/meanings.py": {
+      "sha256": "13f26da7fec8a1dd860dd1dd72689cd88da9cde8671d6a8a3307cd58ff9bfd94",
+      "definitions": []
+    },
+    "engine/mm_gmods154.py": {
+      "sha256": "de88057797c3cc164ce05fc013f4192880f616d9a6ddaacf7ff39398326816ec",
+      "definitions": [
+        "slots",
+        "words"
+      ]
+    },
+    "engine/mmchar.py": {
+      "sha256": "7119c67a4a01e007e8a5efe35660458bbb8a2d3c73560e132502015e73ac1a0c",
+      "definitions": [
+        "_catalogue",
+        "_entry",
+        "_hex",
+        "_model",
+        "_model_name",
+        "_norm",
+        "_records",
+        "_verify",
+        "apply",
+        "catalogue",
+        "name",
+        "read"
+      ]
+    },
+    "engine/moddedlooks.py": {
+      "sha256": "752f4db80d9027561868342b797baca259971bf5ade9d76eb9926c01365acf3e",
+      "definitions": [
+        "_whole",
+        "experimental",
+        "read",
+        "target"
+      ]
+    },
+    "engine/models3d.py": {
+      "sha256": "0c8333a2fa9f7ed9889de1853091871a20e37cceb98a3b8637f1793234f28d4f",
+      "definitions": [
+        "Bad",
+        "check_glb",
+        "clean_base",
+        "index",
+        "needs_grant",
+        "origin_of",
+        "page_csp",
+        "settings"
+      ]
+    },
+    "engine/money.py": {
+      "sha256": "fa753cab3e0276d9b0bbd3e886075c546607aa37cfef75195319ca441673d305",
+      "definitions": [
+        "RowBatch",
+        "RowBatch.__init__",
+        "RowBatch.add_row",
+        "RowBatch.flush",
+        "RowBatch.parent_index",
+        "SaveError",
+        "_account",
+        "_add_row",
+        "_add_rows",
+        "_append",
+        "_array_end",
+        "_box_limit",
+        "_checking_caps",
+        "_children",
+        "_data",
+        "_fill_stacks",
+        "_fresh_guid",
+        "_inventory",
+        "_is_pending_active",
+        "_is_pending_placeholder",
+        "_item_limit",
+        "_ledger_set",
+        "_ledger_set_pending",
+        "_limit",
+        "_load",
+        "_main",
+        "_new_stacks",
+        "_own_limit",
+        "_parent_index",
+        "_parses",
+        "_pending",
+        "_pending_chunks",
+        "_pending_entry_bytes",
+        "_qty_span",
+        "_rebuild",
+        "_remove_foreign",
+        "_remove_rows",
+        "_sec",
+        "_set",
+        "_set_account",
+        "_set_many",
+        "_set_pending",
+        "_set_stash",
+        "_stack_count",
+        "_stash",
+        "_stat_span",
+        "item_cap",
+        "item_counts",
+        "item_detail",
+        "item_over",
+        "joaat",
+        "jsav_padding",
+        "money_bases",
+        "patch",
+        "repad",
+        "same_item",
+        "scan",
+        "stash_base"
+      ]
+    },
+    "engine/nails.py": {
+      "sha256": "a77931003a52895d3c5fb0dd318d0e338f49b08a68bc68f7562882a4b7b2058f",
+      "definitions": [
+        "_norm",
+        "_rows",
+        "_view",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/netifs.py": {
+      "sha256": "d25aaefc9ce4c5f7032f353f38869a3c93ff8785ac778046cea2aa0b67b2372e",
+      "definitions": [
+        "_family",
+        "_ifaddrs",
+        "_libc",
+        "_sockaddr",
+        "addresses",
+        "ipv4_with_broadcast"
+      ]
+    },
+    "engine/newsapp.py": {
+      "sha256": "e3bdc2cd7aad0400f04f420f45a03b5a9a246c7f68ca78a8916852029df73565",
+      "definitions": [
+        "_rows",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/npcgarments.py": {
+      "sha256": "24a1d31a4a7913357c2034bd3a348d8245987350af48bf523f2a811bbcedd82c",
+      "definitions": []
+    },
+    "engine/outfitdata.py": {
+      "sha256": "100bf66b3789b8654a3f58ee2b016a6c38ad23d79d15ef85d80f23df0ed88bdd",
+      "definitions": []
+    },
+    "engine/outfiteditor.py": {
+      "sha256": "c80a5bc4e6e42122d883e5a5f288d1f4455a8153a4cbfe779385a6206ce4f847",
+      "definitions": [
+        "_Evidence",
+        "_Evidence.__init__",
+        "_Evidence._add_whole",
+        "_Evidence.catalog",
+        "_Evidence.component",
+        "_Evidence.family_state",
+        "_Evidence.game_states",
+        "_Evidence.garment",
+        "_Evidence.guess",
+        "_Evidence.guesses",
+        "_Evidence.kind_states",
+        "_Evidence.model_states",
+        "_Evidence.ownable",
+        "_Evidence.shown",
+        "_Evidence.untested",
+        "_allowed",
+        "_body",
+        "_entry",
+        "_family",
+        "_hex",
+        "_norm",
+        "_one_body",
+        "_recs",
+        "_take_off",
+        "_target",
+        "_where",
+        "_whole",
+        "apply",
+        "check",
+        "check_pieces",
+        "export",
+        "from_export",
+        "read",
+        "slot_clash"
+      ]
+    },
+    "engine/outfits.py": {
+      "sha256": "600bcc43b5ce1755171b7564393e662c0fe510202ff46b5380cf3f6eb721cab6",
+      "definitions": [
+        "_at",
+        "_bad",
+        "_bodies",
+        "_body",
+        "_catalog",
+        "_choice",
+        "_have",
+        "_in_use",
+        "_kind",
+        "_layout",
+        "_leftover",
+        "_plan",
+        "_slot_key",
+        "_slots",
+        "_state",
+        "_unknown",
+        "_vacant",
+        "_verify",
+        "_what",
+        "_worn",
+        "apply",
+        "armour_ids",
+        "armour_piece",
+        "classify",
+        "empty_text",
+        "label_name",
+        "left_out",
+        "mask_ids",
+        "mask_piece",
+        "outfit_text",
+        "owned_only",
+        "read",
+        "record_text",
+        "retired_picks",
+        "slot_words",
+        "trunk_ids",
+        "trunk_piece",
+        "trunk_pieces",
+        "unknown_slots"
+      ]
+    },
+    "engine/outfitshare.py": {
+      "sha256": "15cf5a9a2e00975d251e13cdafbbf007669b189b8d011fa298f02fea7b417955",
+      "definitions": [
+        "_check_outfit",
+        "_checked",
+        "_decode",
+        "_decode_any",
+        "_err",
+        "_h",
+        "_hex8",
+        "_name",
+        "_outfit",
+        "build_file",
+        "candidates",
+        "clean",
+        "decode",
+        "encode",
+        "encode_sg1",
+        "fit",
+        "parse_file",
+        "read",
+        "target"
+      ]
+    },
+    "engine/phonecontacts.py": {
+      "sha256": "87d67f6f2d03abd67cb944a4785120a6eeec76fdc58af8aee63ebd5f91b029db",
+      "definitions": [
+        "_contacts",
+        "_e_rows",
+        "_ids",
+        "_int",
+        "_phones",
+        "_s32",
+        "_targets",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/platforms.py": {
+      "sha256": "dd40d150f9692be969b0c7a5708292df0325c2651cc3152763ffd686694d1751",
+      "definitions": [
+        "PlatformError",
+        "_Reader",
+        "_Reader.__init__",
+        "_Reader.read",
+        "_bad_part",
+        "_bad_unicode_path",
+        "_canon_save",
+        "_check_written",
+        "_dirs_for",
+        "_hint",
+        "_inspect_file",
+        "_inspect_files_zip",
+        "_inspect_ps5_zip",
+        "_inspect_xbox_zip",
+        "_inspect_zip",
+        "_is_container_part",
+        "_jsav_name",
+        "_mac_junk",
+        "_platform_of_version",
+        "_profile_place",
+        "_ps5_slots",
+        "_replace_slot",
+        "_save_of_header",
+        "_settings_path",
+        "_sfo_subtitle",
+        "_u16str",
+        "_unescape",
+        "_xbox_picks",
+        "container_folder",
+        "current_version",
+        "extract",
+        "file_name",
+        "fit_slot",
+        "fnv1a64",
+        "folder_version",
+        "inspect",
+        "make_asav",
+        "make_header",
+        "manifest",
+        "newest",
+        "parse_manifest",
+        "parse_wgs_container",
+        "parse_wgs_index",
+        "profile_containers",
+        "profile_saves",
+        "profile_summary",
+        "ps5_container",
+        "read_profile",
+        "read_version",
+        "retarget",
+        "slot_files",
+        "slot_folder_zip",
+        "victory_import",
+        "whiplash_backup",
+        "write_zip",
+        "xbox_zip",
+        "zip_found",
+        "zip_members"
+      ]
+    },
+    "engine/player.py": {
+      "sha256": "271547b0e04866f419ebf9933f72cfee10bb210ef34a5752523af9c1428a8647",
+      "definitions": [
+        "_active_kits",
+        "_active_outfit_kits",
+        "_armour_off",
+        "_attributes",
+        "_checked",
+        "_hash_of",
+        "_in_outfit",
+        "_looks_expected",
+        "_number",
+        "_outfits",
+        "_parsed_hash",
+        "_profile",
+        "_rel_problem",
+        "_relationship",
+        "_remove_vests",
+        "_root",
+        "_sets",
+        "_spans",
+        "_vest_garments",
+        "_vest_kit",
+        "_vest_rows",
+        "_vest_state",
+        "_vests",
+        "_zero",
+        "apply",
+        "armour_rule",
+        "attribute_rule",
+        "profile_tier",
+        "profile_token",
+        "raw_rules",
+        "read",
+        "relationship_rule"
+      ]
+    },
+    "engine/poolrouting.py": {
+      "sha256": "652ee9f91382e927bf6d564cc3333c9f17844f4083df17c13820bd95f8b051a1",
+      "definitions": [
+        "CryptChain",
+        "CryptChain.BUSY_TRIES",
+        "CryptChain.STOPPABLE",
+        "CryptChain.__init__",
+        "CryptChain._member_kw",
+        "CryptChain._run",
+        "CryptChain.decrypt",
+        "CryptChain.encrypt",
+        "CryptChain.resign",
+        "CryptChain.status",
+        "KeyChain",
+        "KeyChain.__init__",
+        "KeyChain.derive",
+        "Member",
+        "Member.__init__",
+        "Member.ok",
+        "_Chain",
+        "_Chain.SERVICE",
+        "_Chain.__init__",
+        "_Chain.any_allowed",
+        "_Chain.available",
+        "_Chain.reachable"
+      ]
+    },
+    "engine/radio.py": {
+      "sha256": "000c0d051d36e6cd2948181337a66b0e5bb7d1314bd9df1ab1e54e939b6084b2",
+      "definitions": [
+        "_rows",
+        "_stations",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/rangerewards.py": {
+      "sha256": "f64969e06a540c924af90fef1e0ff34267ef8f7607ff33b92f13e360fc9913af",
+      "definitions": [
+        "_blocks",
+        "_given",
+        "_gold",
+        "_plan",
+        "_write_lists",
+        "apply",
+        "block_of",
+        "read"
+      ]
+    },
+    "engine/reapply.py": {
+      "sha256": "f3f48792c35f5de262806e590ccae09ba623de8a1c6a8aebd9f935eb8f9af1d7",
+      "definitions": [
+        "_can_raise",
+        "_changes",
+        "activity_choice",
+        "check",
+        "choice",
+        "stunt_ticks_choice",
+        "stunts_choice"
+      ]
+    },
+    "engine/relayworker.py": {
+      "sha256": "1550cbd92b6e1c3f83778c973a3c28fdbf0b3f3d73d1d7939c70d022a1ee8535",
+      "definitions": [
+        "BackupClockError",
+        "BackupClockError.__init__",
+        "BackupError",
+        "BackupJobFailed",
+        "BackupNetworkError",
+        "BackupRefused",
+        "BackupUnavailable",
+        "BackupUnavailable.__init__",
+        "PoolCrypto",
+        "PoolCrypto.__init__",
+        "PoolCrypto.status_url",
+        "PoolWorker",
+        "PoolWorker.__init__",
+        "RelayCrypto",
+        "RelayCrypto.__init__",
+        "RelayCrypto._call",
+        "RelayCrypto._error",
+        "RelayCrypto._image",
+        "RelayCrypto._name",
+        "RelayCrypto._post",
+        "RelayCrypto.available",
+        "RelayCrypto.decrypt",
+        "RelayCrypto.encrypt",
+        "RelayCrypto.reachable",
+        "RelayCrypto.resign",
+        "RelayCrypto.status",
+        "RelayCrypto.status_url",
+        "RelayWorker",
+        "RelayWorker.__init__",
+        "RelayWorker._post",
+        "RelayWorker.available",
+        "RelayWorker.check",
+        "RelayWorker.derive",
+        "_headers",
+        "_signer",
+        "clock_error",
+        "clock_skew",
+        "crypt_message",
+        "describe_skew",
+        "load_token",
+        "retry_after",
+        "run_stoppable",
+        "sign"
+      ]
+    },
+    "engine/removeclothes.py": {
+      "sha256": "53f1ec04afe14291fd3f140b6e60404edbb71caefc177a879c6756a40d6850c9",
+      "definitions": [
+        "_clothing",
+        "_outfit_garments",
+        "_plan",
+        "_status",
+        "apply",
+        "status",
+        "story_kept"
+      ]
+    },
+    "engine/robberies.py": {
+      "sha256": "e58b78019c1f65930d79c5eee03370eca96ffc1c258808ff877197758277e759",
+      "definitions": [
+        "_dc_miscounted",
+        "_entry",
+        "_flagstate",
+        "_hex_data",
+        "_ids",
+        "_line_checks",
+        "_line_state",
+        "_types_range",
+        "_vaults",
+        "apply",
+        "read",
+        "targets"
+      ]
+    },
+    "engine/savebrowse.py": {
+      "sha256": "369b9f096dba972c3bbc98cda2e81bc22d889c842cf07e09e908582d9a33a235",
+      "definitions": [
+        "BrowseError",
+        "_kind",
+        "_means",
+        "_record_means",
+        "_rule",
+        "_token",
+        "apply",
+        "label",
+        "node",
+        "sections"
+      ]
+    },
+    "engine/savedit.py": {
+      "sha256": "66704dab762b4c6826c9addb33df895a95fdeff44196fc8b75f2339364b2d021",
+      "definitions": [
+        "SaveError",
+        "_apply_ammo",
+        "_apply_core",
+        "_apply_section",
+        "_apply_stats",
+        "_arr",
+        "_bad",
+        "_fmt",
+        "_h",
+        "_parse_tok",
+        "_same",
+        "_sentence",
+        "_split",
+        "_step",
+        "_stunt_index",
+        "_stunt_played",
+        "_val_span",
+        "_what",
+        "_where",
+        "ammo",
+        "apply",
+        "coerce",
+        "featured",
+        "is_protected",
+        "item_note",
+        "money_bases",
+        "named",
+        "section",
+        "stat_rows",
+        "stats_table",
+        "stunt_edits",
+        "stunts",
+        "table_names",
+        "weapon_label",
+        "weapons"
+      ]
+    },
+    "engine/savekeys.py": {
+      "sha256": "f356d2b8dca9d8c87762315f1c2ed5acd6921ba9c0db3381c5059d23ff6298a2",
+      "definitions": []
+    },
+    "engine/saveline.py": {
+      "sha256": "0f1d6ea21961af354d2b76a2488069e3721c7f601077ffda984203cc6300bb92",
+      "definitions": [
+        "Line",
+        "Line.__init__",
+        "Line._add_key_seconds",
+        "Line._call",
+        "Line._end",
+        "Line._express",
+        "Line._go_direct",
+        "Line._healthy",
+        "Line._leave",
+        "Line._note_light",
+        "Line._show",
+        "Line._spread_then_direct",
+        "Line._steady_eta",
+        "Line._store",
+        "Line._stored",
+        "Line._switched_off",
+        "Line.current",
+        "Line.green",
+        "Line.keys_slow",
+        "Line.public",
+        "Line.usable",
+        "Line.wait_turn",
+        "Line.warm",
+        "LineDown",
+        "LineSkipped",
+        "LineSkipped.__init__",
+        "Pass",
+        "Pass.__init__",
+        "Pass._report",
+        "Pass._say_running",
+        "Pass._say_started",
+        "Pass.beat_in_background",
+        "Pass.done",
+        "Pass.mark_started",
+        "Pass.progress",
+        "Pass.real",
+        "curl_fetch",
+        "curl_transport",
+        "env_setting",
+        "outcome_of"
+      ]
+    },
+    "engine/savetimes.py": {
+      "sha256": "0aa451a1d5e04d137a31234898e631aa68cc3bd19f7fb152cb7f9f336d1218f0",
+      "definitions": [
+        "checked",
+        "fill_from_headers",
+        "from_header",
+        "from_params",
+        "header_times",
+        "iso"
+      ]
+    },
+    "engine/sharecode2.py": {
+      "sha256": "91706c1306a5737cbc26e5b4cce001c802e79493ceb41d3ec1ea5553ef732f33",
+      "definitions": [
+        "Reader",
+        "Reader.__init__",
+        "Reader.gamma",
+        "Reader.get",
+        "Reader.left",
+        "Writer",
+        "Writer.__init__",
+        "Writer.bits",
+        "Writer.gamma",
+        "Writer.put",
+        "_err",
+        "_outfit_bits",
+        "_pack",
+        "check",
+        "decode_outfit",
+        "encode_outfit",
+        "end",
+        "from_base62",
+        "from_crockford",
+        "gamma_bits",
+        "get_ref",
+        "get_set",
+        "index",
+        "put_ref",
+        "put_set",
+        "ref_bits",
+        "ref_width",
+        "table",
+        "to_base62",
+        "to_crockford"
+      ]
+    },
+    "engine/sharecode2_data.py": {
+      "sha256": "91754931bf4a1ae7ea530582c7e939a48b9d639ab413c7f6280ccd7cda594f08",
+      "definitions": [
+        "_u32"
+      ]
+    },
+    "engine/shopintros.py": {
+      "sha256": "53af9e0b383d88818f4d91a00c983c22e60d89ab371f21235e90f96e3e28c7e8",
+      "definitions": [
+        "_list",
+        "apply",
+        "name",
+        "read"
+      ]
+    },
+    "engine/sidemissions.py": {
+      "sha256": "2d5581fee52437af5792ff0dba59df5e0444f1deb0f7b4b53cd5b515969e837e",
+      "definitions": [
+        "_ao_entry",
+        "_chapter",
+        "_docs",
+        "_hexid",
+        "_id",
+        "_norm",
+        "_picked",
+        "_s32",
+        "_scan",
+        "_stat_rows",
+        "_state",
+        "_write",
+        "apply",
+        "read",
+        "verify"
+      ]
+    },
+    "engine/sidemissionsdata.py": {
+      "sha256": "917c8323693d9adac1e7536711f19bfadda3d23d47bb7313149cefb387705ad6",
+      "definitions": []
+    },
+    "engine/slotreuse.py": {
+      "sha256": "7d8bdd6ec42784bd0041309370f2293194a75608819a2cebaf39ab336efc87fa",
+      "definitions": [
+        "account_key",
+        "cache_scope",
+        "cached_dec",
+        "cached_image",
+        "digest",
+        "identity",
+        "index_key",
+        "invalidate_group",
+        "private_dir",
+        "prune_cache",
+        "remember_download",
+        "remember_pair",
+        "reuse_entry",
+        "scope",
+        "tree_hash"
+      ]
+    },
+    "engine/socialposts.py": {
+      "sha256": "94df79a7b7b006dbc93d86c300b4accca63b0b4b277c04ab12c645a1ae7eac3b",
+      "definitions": [
+        "_apply_nopaws",
+        "_apply_posts",
+        "_articles",
+        "_bools_match",
+        "_compact",
+        "_fields",
+        "_find",
+        "_flags_span",
+        "_flow",
+        "_globals",
+        "_gp_lists",
+        "_id",
+        "_missable_state",
+        "_nopaws_info",
+        "_nopaws_plan",
+        "_nopaws_state",
+        "_np_flow",
+        "_np_scp",
+        "_np_tags",
+        "_pairs",
+        "_plan_keys",
+        "_post_id",
+        "_post_state",
+        "_posts",
+        "_reached",
+        "_records",
+        "_rewrite",
+        "_section_doc",
+        "_signed",
+        "_state",
+        "_tag_ids",
+        "apply",
+        "chapter",
+        "read"
+      ]
+    },
+    "engine/standout.py": {
+      "sha256": "3111bd1aa69a51853a90b0b0e89b16a4b856435f3140fb626e72edfe32ee51c5",
+      "definitions": [
+        "called",
+        "checksum",
+        "config",
+        "kind",
+        "mission",
+        "note",
+        "offered",
+        "picture",
+        "recipe",
+        "tracker_slot"
+      ]
+    },
+    "engine/standoutdata.py": {
+      "sha256": "685319de1f4ce8252883e473e547cf6583a5bf7f35d91d927fcd58c2fe2943f9",
+      "definitions": []
+    },
+    "engine/statnames.py": {
+      "sha256": "65fee69bec02e57893f1302483814d4dd176f553a9302b6dc93e547cd903ff45",
+      "definitions": []
+    },
+    "engine/storyfixes.py": {
+      "sha256": "0f405598c14839e6303a4b943f7a14660288538e68ccc767a200c949f4084668",
+      "definitions": [
+        "_array_insert",
+        "_array_without",
+        "_commands",
+        "_flow_state",
+        "_int",
+        "_lists",
+        "_nodes",
+        "_record",
+        "_s32",
+        "_sorted_unique",
+        "_spans",
+        "_state",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/storyhair.py": {
+      "sha256": "5cfc061e3864b2e4b498ec23b7484df198b54e48def305886f09223fded6d45d",
+      "definitions": [
+        "_apply_style",
+        "_catalogue_slot",
+        "_current",
+        "_hair",
+        "_kit",
+        "_layout",
+        "_named",
+        "_never_hair",
+        "_norm",
+        "_plan",
+        "_record",
+        "_verify",
+        "apply",
+        "is_colour",
+        "is_style",
+        "name",
+        "preview",
+        "read"
+      ]
+    },
+    "engine/tasks.py": {
+      "sha256": "162ea4b3b3e7218eaa43e0c0f0f364be1dcc3c3b7e33993e0be35233a6ea88c5",
+      "definitions": [
+        "_entry",
+        "_flagstates",
+        "_hash",
+        "_not_passed",
+        "_objectives",
+        "_owner_names",
+        "_s32",
+        "_titles",
+        "apply",
+        "percent_for",
+        "read",
+        "records",
+        "script_payload"
+      ]
+    },
+    "engine/tattoodata.py": {
+      "sha256": "23a02fd56bbbccdb86d457b7dd19a184166fbce5154ed49a659fd81e1cbcb293",
+      "definitions": []
+    },
+    "engine/tattoos.py": {
+      "sha256": "552b86b19be119ea5ed5132b704bc71728c5dac271cec3604424981f22b1268a",
+      "definitions": [
+        "_add",
+        "_bad",
+        "_character",
+        "_choice",
+        "_expected_insert",
+        "_flag_check",
+        "_flag_plan",
+        "_follow",
+        "_insert_edit",
+        "_insert_plan",
+        "_inventory",
+        "_is_tattoo",
+        "_kit_token",
+        "_list1_flags",
+        "_looks",
+        "_pick",
+        "_places",
+        "_remove",
+        "_same_outside",
+        "_verify_looks",
+        "_with_flags",
+        "apply",
+        "label",
+        "label_of",
+        "offer",
+        "read"
+      ]
+    },
+    "engine/teleport.py": {
+      "sha256": "74108c20ff5077eea846ea9376a5821f87e0d3d0d6444aebb8c9e9be89b48131",
+      "definitions": [
+        "_near_water",
+        "_num",
+        "_number",
+        "_ped_path",
+        "_planes",
+        "_pos",
+        "_spawn_path",
+        "_spot_dict",
+        "_state",
+        "_target",
+        "_z",
+        "apply",
+        "bounds",
+        "grid",
+        "ground",
+        "label",
+        "nearest",
+        "read"
+      ]
+    },
+    "engine/teleportdata.py": {
+      "sha256": "26ec1ca8a0da524d290c139d1e9e9c713cd054f7225d554b924252884c16702c",
+      "definitions": [
+        "area_of"
+      ]
+    },
+    "engine/textlabels.py": {
+      "sha256": "8a2b5c581d82647f974d5a20140570ebca5965244ae7287506a1fae2553eec60",
+      "definitions": []
+    },
+    "engine/trophydata.py": {
+      "sha256": "8606321e345bb2e0f44d537685cbe59c8d485ef1dec180b597bdd8defc5ae6b2",
+      "definitions": [
+        "_line_state",
+        "_n",
+        "_plan",
+        "_s",
+        "plan_for",
+        "read",
+        "settable_line_keys"
+      ]
+    },
+    "engine/tryonpieces.py": {
+      "sha256": "53896e935b94372ebdbe0588e950b4e9ecf9df9b87e439f3d0a23d949b7f22b3",
+      "definitions": [
+        "_bag",
+        "_drop",
+        "_kit",
+        "_mask",
+        "_p",
+        "_sec",
+        "evidence",
+        "family_rows",
+        "labels",
+        "note",
+        "try_on"
+      ]
+    },
+    "engine/updater.py": {
+      "sha256": "8edc490d088b499756c510740122e245c2e8f385ca75bbee428dc6459ca41805",
+      "definitions": [
+        "Fetcher",
+        "Fetcher.__init__",
+        "Fetcher.get",
+        "FileLock",
+        "FileLock.__init__",
+        "FileLock.acquire",
+        "FileLock.release",
+        "Layout",
+        "Layout.__init__",
+        "Layout.__repr__",
+        "Layout.data",
+        "Layout.version",
+        "LockUnsupported",
+        "Source",
+        "Source.__init__",
+        "Source.file",
+        "Source.from_env",
+        "UpdateError",
+        "UpdateError.__init__",
+        "Updater",
+        "Updater.__init__",
+        "Updater._loop",
+        "Updater._remember",
+        "Updater._set",
+        "Updater._wanted",
+        "Updater.action",
+        "Updater.check",
+        "Updater.check_now",
+        "Updater.discard",
+        "Updater.install_now",
+        "Updater.notes",
+        "Updater.public",
+        "Updater.ready",
+        "Updater.set_auto",
+        "Updater.set_skip",
+        "Updater.start",
+        "_Unpacker",
+        "_Unpacker.__init__",
+        "_Unpacker._target",
+        "_Unpacker.dir",
+        "_Unpacker.file",
+        "_bundle_names",
+        "_can_write",
+        "_names",
+        "_same",
+        "_win_retry",
+        "_writable",
+        "app_version",
+        "check_package",
+        "check_url",
+        "clean_text",
+        "curl_path",
+        "data_dir",
+        "detect",
+        "hash_file",
+        "hold_run_lock",
+        "in_git",
+        "latest_release",
+        "log",
+        "newer",
+        "notes_url",
+        "others_running",
+        "parse_sums",
+        "parse_version",
+        "read_json",
+        "release_run_lock",
+        "restart_command",
+        "restart_process",
+        "runtime_id",
+        "safe_parts",
+        "shell_install",
+        "shell_ok",
+        "shell_version",
+        "stage",
+        "staged_info",
+        "unpack",
+        "verified_sums",
+        "write_json"
+      ]
+    },
+    "engine/vehiclenames.py": {
+      "sha256": "6aeb201f122bb2d646d15df67e906bb2a303d195083dc78498639d4c1cc53a5a",
+      "definitions": [
+        "text",
+        "word"
+      ]
+    },
+    "engine/vehicles_compendium.py": {
+      "sha256": "1c99f82d7c4ca259f35f5aff2729dc967d6fcdb3f3ac9881f344da128157e888",
+      "definitions": [
+        "_listed",
+        "_studied_pages",
+        "apply",
+        "grade",
+        "key_of",
+        "read"
+      ]
+    },
+    "engine/vehicleshare.py": {
+      "sha256": "911ab0010c83e16edfd1dd3bc02f47962e35655eca6482725390b2587a972d1c",
+      "definitions": [
+        "_Reader",
+        "_Reader.__init__",
+        "_Reader.end",
+        "_Reader.gamma",
+        "_Reader.get",
+        "_Writer",
+        "_Writer.__init__",
+        "_Writer.data",
+        "_Writer.gamma",
+        "_Writer.put",
+        "_base",
+        "_bits2",
+        "_body_owners",
+        "_code_base",
+        "_decode2",
+        "_diff",
+        "_diff_bits",
+        "_err",
+        "_fingerprint",
+        "_foreign",
+        "_gamma_bits",
+        "_get_item2",
+        "_get_word",
+        "_get_word2",
+        "_h",
+        "_hex8",
+        "_index",
+        "_own_words",
+        "_plate_ok",
+        "_put_item2",
+        "_put_word",
+        "_put_word2",
+        "_row_choices",
+        "_rows_check",
+        "_uniq",
+        "_v2",
+        "_vmod_owner",
+        "_width",
+        "_word2_bits",
+        "_word_bits",
+        "bases",
+        "build_file",
+        "catalogue_check",
+        "check_car",
+        "clean",
+        "decode",
+        "encode",
+        "encode2",
+        "encode_v1",
+        "export",
+        "has_edition",
+        "parse_file",
+        "plain_length",
+        "prepare",
+        "preview",
+        "read",
+        "summary"
+      ]
+    },
+    "engine/vehicleshare_data.py": {
+      "sha256": "390f25dafe8213a16d9937b235960b193c5a9ad46bb662259b849be6efe2b9ca",
+      "definitions": [
+        "_words"
+      ]
+    },
+    "engine/vehstats.py": {
+      "sha256": "afb2d8069bc90da0657db283753c156f8a382907f4a7edc042fe9ddd6fba4d40",
+      "definitions": [
+        "_by_tag",
+        "condition",
+        "perf",
+        "perf_words",
+        "repair_cost",
+        "restore"
+      ]
+    },
+    "engine/wardrobecheck.py": {
+      "sha256": "851a3de62367fd5f1e8112227d0b05594674d6010f892c21af52fce8bb274834",
+      "definitions": [
+        "_have",
+        "added",
+        "check",
+        "given",
+        "holds",
+        "owned",
+        "total"
+      ]
+    },
+    "engine/weaponawards.py": {
+      "sha256": "645272968e7c781528dd7e72af76865edbc47abf5e9ac20fb8da1a98aea3d427",
+      "definitions": []
+    },
+    "engine/weapontypes.py": {
+      "sha256": "78b2a48d2f5b8f8d14487a5d7f1b1fa500cb36067c06c6e372018dd00eeec15f",
+      "definitions": [
+        "type_of",
+        "words"
+      ]
+    },
+    "engine/weaponunlocks.py": {
+      "sha256": "f31c5a283e15cf18635cca1fe520f284126197be84213d092cba30ab99f82383",
+      "definitions": [
+        "_apply",
+        "_lists",
+        "_plan",
+        "_stale",
+        "after_edit",
+        "after_removal",
+        "apply",
+        "held",
+        "owned",
+        "status"
+      ]
+    },
+    "engine/wearstates.py": {
+      "sha256": "849b69e026b18a1ee54baa10fb81fa549e5b43ba6982b65b698a98c6a7261397",
+      "definitions": []
+    },
+    "engine/winfirewall.py": {
+      "sha256": "0bbb5501f6f2fd14ac6ccda181e5f664a71643718b0b594727e56bcc4414ade4",
+      "definitions": [
+        "_any_program",
+        "_as_list",
+        "_elevated",
+        "_fw_product",
+        "_is",
+        "_long",
+        "_matches",
+        "_norm_path",
+        "_ours_elsewhere",
+        "_port_ok",
+        "_powershell",
+        "_profile_ok",
+        "_program_ok",
+        "_proto_ok",
+        "_ps_quote",
+        "_rules",
+        "_source",
+        "_state_enabled",
+        "add_script",
+        "allow",
+        "disable_blocks",
+        "disable_command",
+        "disable_script",
+        "elevate_command",
+        "evaluate",
+        "fail_reason",
+        "manual_command",
+        "parse_status",
+        "status",
+        "supported",
+        "this_program",
+        "vendor_of"
+      ]
+    },
+    "engine/winpath.py": {
+      "sha256": "e9a090b907da43f2efcdbc50d937c2bcdf75fa07050ea4e42ac8d837778329b2",
+      "definitions": [
+        "extended",
+        "long_path",
+        "strip",
+        "too_long",
+        "usual"
+      ]
+    },
+    "engine/workers/dl_worker.py": {
+      "sha256": "142ef723ce3ed6bf001a9dcc1aeacbe5fc7f205da224be67752e31b84592ff6c",
+      "definitions": [
+        "Stdin",
+        "Stdin.__init__",
+        "Stdin.__iter__",
+        "Stdin.__next__",
+        "catalogue",
+        "choices",
+        "emit",
+        "pick"
+      ]
+    },
+    "engine/world.py": {
+      "sha256": "638660eef5200e3ca1f6418b321f65bc58d3f8a2537178611d44eb0fb87a8a9e",
+      "definitions": [
+        "WorldError",
+        "_code",
+        "_num",
+        "_spawn",
+        "apply",
+        "read"
+      ]
+    },
+    "engine/xbox_cloud/__init__.py": {
+      "sha256": "998e1bc6b7499f1d67ab6f1c3a2b137cd9d82ce85f960b90171d064dac49de79",
+      "definitions": []
+    },
+    "engine/xbox_cloud/backup.py": {
+      "sha256": "0513443b7a8ce6c92a80fc4c5cdef3c1f93b1e8fba25298affee3400a0609a31",
+      "definitions": [
+        "backup",
+        "select_container",
+        "verify"
+      ]
+    },
+    "engine/xbox_cloud/common.py": {
+      "sha256": "09426f3a4ead29fa687ba28f061bef1ef2cb2efaa2b300a344dec58f8cd51cf8",
+      "definitions": [
+        "LinkLost",
+        "LinkLost.__init__",
+        "ToolError",
+        "atomic_replace",
+        "canonical",
+        "now",
+        "read_json",
+        "require_gta6",
+        "safe_file",
+        "sha",
+        "target_metadata",
+        "write_json"
+      ]
+    },
+    "engine/xbox_cloud/controller.py": {
+      "sha256": "8a0d45a9f715248975dddb9656e1bf45b76b7607217244bb266589392077deeb",
+      "definitions": [
+        "Controller",
+        "Controller.__init__",
+        "Controller.adopt",
+        "Controller.broker_for",
+        "Controller.choose_backup",
+        "Controller.close",
+        "Controller.confirm",
+        "Controller.dispatch",
+        "Controller.download",
+        "Controller.import_prepared",
+        "Controller.leave_editor",
+        "Controller.lock_wait",
+        "Controller.no_saves",
+        "Controller.open_editor",
+        "Controller.open_folder",
+        "Controller.pending",
+        "Controller.place",
+        "Controller.prepare_edits",
+        "Controller.public",
+        "Controller.put",
+        "Controller.require_connection",
+        "Controller.restore_last",
+        "Controller.show",
+        "Controller.sign_in",
+        "Controller.story_saves",
+        "Controller.sync",
+        "Controller.target_save",
+        "Controller.upload",
+        "cloud_time",
+        "open_in_file_manager",
+        "stamp"
+      ]
+    },
+    "engine/xbox_cloud/discovery.py": {
+      "sha256": "f338a98cf37f7717f344d79d896a4fa6b56bbc5f16907f796f08ea0cf4c3b832",
+      "definitions": [
+        "Unanswered",
+        "ask",
+        "discover",
+        "first",
+        "gta6_target",
+        "gta_vi_name",
+        "history_hidden",
+        "history_url",
+        "is_gta6",
+        "lookup_url",
+        "missing_ids",
+        "played",
+        "summary"
+      ]
+    },
+    "engine/xbox_cloud/errors.py": {
+      "sha256": "b4463093e535624882fc1cf2ba10fdf189ceff3cea7aefe325184b14cd88857b",
+      "definitions": [
+        "CodedError",
+        "CodedError.__init__",
+        "NetFailure",
+        "NetFailure.__init__",
+        "arch_summary",
+        "broker_detail",
+        "broker_init",
+        "classify",
+        "from_status",
+        "lock_refusal",
+        "locked",
+        "native_kind",
+        "native_parts",
+        "socket_kind",
+        "timed_out"
+      ]
+    },
+    "engine/xbox_cloud/native_bridge.py": {
+      "sha256": "3914841851717d46e6862a6e9617c53e6396537e006e0be417913d494146bee4",
+      "definitions": [
+        "LauncherStarted",
+        "NativeBroker",
+        "NativeBroker.__init__",
+        "NativeBroker._connect",
+        "NativeBroker._launch",
+        "NativeBroker.close",
+        "NativeBroker.drop",
+        "NativeBroker.exchange",
+        "NativeBroker.loss_note",
+        "NativeBroker.restart",
+        "NativeIdentity",
+        "NativeIdentity.__init__",
+        "NativeIdentity.authorization_header",
+        "NativeIdentity.summary",
+        "NativeIdentity.validate",
+        "admin_line",
+        "broker_command",
+        "clear_stale_sessions",
+        "elevated",
+        "link_kind",
+        "native_machine",
+        "native_machine_info",
+        "powershell",
+        "process_state",
+        "run_as_arm64",
+        "run_launcher",
+        "start"
+      ]
+    },
+    "engine/xbox_cloud/storage.py": {
+      "sha256": "09ceebbd48cf3009276a0f72cc5c77593d1f01880452f223095a83a2c3653125",
+      "definitions": [
+        "Storage",
+        "Storage.__init__",
+        "Storage._forget_lock",
+        "Storage._lock_key",
+        "Storage._locks",
+        "Storage._remember_lock",
+        "Storage._write_locks",
+        "Storage.acquire_lock",
+        "Storage.call",
+        "Storage.correlation",
+        "Storage.download",
+        "Storage.get_uri",
+        "Storage.list_containers",
+        "Storage.manifest",
+        "Storage.release_leftover",
+        "Storage.release_lock",
+        "Storage.remembered_lock",
+        "Storage.update",
+        "Storage.upload_atom",
+        "_build_headers",
+        "atoms_of",
+        "rebuild_manifest",
+        "reference_fingerprint"
+      ]
+    },
+    "engine/xbox_cloud/transport.py": {
+      "sha256": "8dd1e1e06bf0525dcf53d31fec3b27c47ce3b18bb213839c596816f360eb9256",
+      "definitions": [
+        "Audit",
+        "Audit.__init__",
+        "Audit.emit",
+        "Headers",
+        "Headers.__contains__",
+        "Headers.__getitem__",
+        "Headers.__init__",
+        "Headers.get",
+        "Response",
+        "Response.__init__",
+        "Response.json",
+        "ServiceError",
+        "ServiceError.__init__",
+        "Transport",
+        "Transport.__init__",
+        "Transport._note",
+        "Transport._send",
+        "Transport.close",
+        "Transport.request",
+        "_NoRedirect",
+        "_NoRedirect.redirect_request",
+        "_direct",
+        "check_url",
+        "error_code",
+        "error_description",
+        "failure_kind",
+        "failure_of",
+        "numbers",
+        "retry_after"
+      ]
+    },
+    "engine/xbox_cloud/uploads.py": {
+      "sha256": "aaa924bc4d6f79235bdecfedb794f0384203a3455783bdfd35671eb546db9df7",
+      "definitions": [
+        "execute",
+        "prepare",
+        "reconcile",
+        "same_target",
+        "take_lock",
+        "validate_plan"
+      ]
+    },
+    "engine/xbox_cloud/windows/launch_xbox_app_broker.ps1": {
+      "sha256": "d9699d1f55397fbbd9e19765fecc46ba18de376ee07f37b306258e3e3d7b04a7"
+    },
+    "engine/xbox_cloud/windows/native_storage_broker.ps1": {
+      "sha256": "f50cb2cc94304161ce6921b41f7df9ef522aa2261683e1c9fb864a4319fac8c9"
+    },
+    "engine/xbox_cloud/workspaces.py": {
+      "sha256": "b7e60f7b90fedfa002c90a6c77161c27f205936c9ac81aa4034fe90158495785",
+      "definitions": [
+        "copy_workspace",
+        "create",
+        "describe",
+        "load",
+        "safe_name"
+      ]
+    },
+    "engine/xboxsave.py": {
+      "sha256": "94b478c5af2f7f2fffaaba67a0cdd328ef641859031d15563ea769faa309ec42",
+      "definitions": [
+        "XboxSaveError",
+        "XboxSaveError.__init__",
+        "_checked",
+        "_lz4_len",
+        "_need",
+        "_seal",
+        "_sgh_chain",
+        "_sha256_blocks",
+        "check_jsav",
+        "check_save_game_header",
+        "check_story_header",
+        "convert",
+        "ctr_crypt",
+        "decode",
+        "describe",
+        "detect",
+        "encode",
+        "header_checksum",
+        "is_story",
+        "joaat_signed",
+        "keys_fingerprint",
+        "keys_json",
+        "lz4_compress",
+        "lz4_decompress",
+        "name_for",
+        "parse_header",
+        "parse_keys",
+        "pkcs7_pad",
+        "pkcs7_unpad",
+        "ps5_menu_fields",
+        "read_save_game_header",
+        "save_game_header",
+        "save_tag",
+        "sha256_resume",
+        "to_ps5_autosave_file",
+        "unwrap_slayer"
+      ]
+    },
+    "requirements.txt": {
+      "sha256": "e65adde051b0d0f502685bf67d465440b3ca998568a0118b2e6d2413d4f56db3"
+    },
+    "ui/android-shell.js": {
+      "sha256": "6f7529f7ad66f9f30a65f028ff695126ba9fbbf865fc8fff452fc96ce5696a4c"
+    },
+    "ui/app.js": {
+      "sha256": "36f060e07f26886ef138d407e558823c26d920ada0ee4847ed2ebe67009dd4c3"
+    },
+    "ui/art/CREDITS.md": {
+      "sha256": "d8babed543a2c77fbc60e715f4af2beb98ad973d159014e4e85bfaf7b894f2c7"
+    },
+    "ui/art/extra-vice-city-sign-1600.webp": {
+      "sha256": "ca91db86fc5a279275eaaebcb24392d3186dbca16eea18297bee16c6887fb79b"
+    },
+    "ui/art/icon.svg": {
+      "sha256": "3c9dd71f6675ae184a232637af60e23e6a17dfdde103fd64ddb4a50b08514a89"
+    },
+    "ui/art/jason-avatar-256.webp": {
+      "sha256": "0a1e046e5b63d94c18b8a7d59e13410843208bb6c2c8f6533267fb6728dc0afe"
+    },
+    "ui/art/jason-portrait-1200.webp": {
+      "sha256": "3988706454182ec799b098e2b3fb74a5e413353357d324d6755df2b6c2ce3a5f"
+    },
+    "ui/art/lucia-avatar-256.webp": {
+      "sha256": "8b3334de1108efc009118e266ac946b1a95e383c36c623624046db5403002baa"
+    },
+    "ui/art/lucia-portrait-1200.webp": {
+      "sha256": "c8f38661d43756ca3b13819f1a492787680545d3874b91dc8c9e7ec2ad6888fe"
+    },
+    "ui/art/pictures.js": {
+      "sha256": "86120ec10595deb26008774b464ba2188fc578da94f5cf30ba64d5b785b67498"
+    },
+    "ui/art/place-leonida-keys-1600.webp": {
+      "sha256": "f4a99e8a4c821e07037c18593326c07e49b5c0c7960c88d8477c312418612458"
+    },
+    "ui/art/place-mount-kalaga-1600.webp": {
+      "sha256": "d7e898c6c58d8902c11ed99262dc077c1f37fe5d4eb38d434cda63ddc0535ed6"
+    },
+    "ui/art/place-port-gellhorn-1600.webp": {
+      "sha256": "17432fd316f6b4e261b6777a601e5e9d1943ef4db7722be660fef2a37d9a0616"
+    },
+    "ui/art/plates/031e1559.webp": {
+      "sha256": "7556f9bb36f7d16bacbe093c9103b933db18c267031e5ff70f62162d358cd133"
+    },
+    "ui/art/plates/048b4dfe.webp": {
+      "sha256": "14bc99952a47a073b3c9b722f4f29fd2e2801f02142c4a3bce914a73739f19f3"
+    },
+    "ui/art/plates/086a2bea.webp": {
+      "sha256": "9657a2e23df4f6e26bac7ed0a74c2c5b3607e76b7a310fa165ebe7a2b20326e1"
+    },
+    "ui/art/plates/0911c683.webp": {
+      "sha256": "fba80da270ad2f1a5b6376dc44af6fdbead47842dc969fef7b482c0fdeda655e"
+    },
+    "ui/art/plates/09d139d5.webp": {
+      "sha256": "cabb307b0718365026bc5af204a784d0857b47f25a87aa84225bb457058acd3c"
+    },
+    "ui/art/plates/0c5c5f5a.webp": {
+      "sha256": "adcc67e2c7af6d34fa4d650a91f57b46174e5260031a2c159e012ffc358b82e5"
+    },
+    "ui/art/plates/0e100a67.webp": {
+      "sha256": "2facba696579365b98f2c90035a1e7360a747b3e9e81d1a77fec5c1b99061d7d"
+    },
+    "ui/art/plates/0f1064c2.webp": {
+      "sha256": "f0f460a3b4a34cfaadc5aa2d269be57bcd90b77828ac51e36eca82fa4d548920"
+    },
+    "ui/art/plates/10989b24.webp": {
+      "sha256": "015cc17bfc5e14bdbfc5eb0ccafc94e3bf5374ef66bd8daca9218190a8a8d072"
+    },
+    "ui/art/plates/1548d06b.webp": {
+      "sha256": "77bb6c28e22b8a6b5316e67e7302a7aa19240f5c43d93ff6278754d606682afc"
+    },
+    "ui/art/plates/1679e42c.webp": {
+      "sha256": "39a27ad35946dc40066761048fbff189ae56bf71c696d26869586ce4ffb8e0ed"
+    },
+    "ui/art/plates/1aa6858e.webp": {
+      "sha256": "4da1b3fdda08f1aa0240a453990ac2fb80f99b84ccb19e5fbb25acadb1eb5641"
+    },
+    "ui/art/plates/2104a921.webp": {
+      "sha256": "aaa1e206928ca2d11bf231787fd50d2e05786c6caed971bd9770d55ca98f570b"
+    },
+    "ui/art/plates/2115fe8c.webp": {
+      "sha256": "f0acca9fa2051c6528c5741c5b54bbc0bb800ead6286d5aaedad7beb52cb7a3c"
+    },
+    "ui/art/plates/213f6ee0.webp": {
+      "sha256": "278840c6ad772ca34ebf647f4a53d5c59423d72ef761de83cf7e454f7b73d47c"
+    },
+    "ui/art/plates/2296ea7d.webp": {
+      "sha256": "12f62383e549aec3aec600775410aee86b973990672c357cc8535cc2bc647d45"
+    },
+    "ui/art/plates/2379df1a.webp": {
+      "sha256": "8232882d03910b8a2370f7608b34fdfcb83b5bca1df109e83bb040f6aef0b9ec"
+    },
+    "ui/art/plates/28125021.webp": {
+      "sha256": "38d58543e4459e1e22e63edd90355ce1207060d6347542330380c01646b4152f"
+    },
+    "ui/art/plates/28abd926.webp": {
+      "sha256": "109cb5b6bbcc63cb640af3d38331d1174fc601dc621b73d667c1707055c62d43"
+    },
+    "ui/art/plates/2b568019.webp": {
+      "sha256": "5ded4fa808c639bca6136ad2fa436afd365a9c60cfd503d98240a4964e37b74e"
+    },
+    "ui/art/plates/2c46da55.webp": {
+      "sha256": "38d9bf48d522df1ee83aeff6696be25dad2451195f7e5f2f4d08e3bc1ee6e474"
+    },
+    "ui/art/plates/333e05a7.webp": {
+      "sha256": "30a0873d9b975e6081fb1a2a056a241b156eb0d3bad144eaa60eb40ad210ebf5"
+    },
+    "ui/art/plates/33e06c9c.webp": {
+      "sha256": "2fe646f95b2c207c3ccc44189f921525a9db3745d1a22c1fcb23bf1da0e17137"
+    },
+    "ui/art/plates/392dadf9.webp": {
+      "sha256": "1e1c488cbedb223782b23fcd358da2b792ab009b41e765dbe71cc1827290e0c5"
+    },
+    "ui/art/plates/3c9d03d4.webp": {
+      "sha256": "20d397b6ac20de82e22a9bbebbadb6bee9e3937abf586d886f3eb1b8f168455a"
+    },
+    "ui/art/plates/3cb0301a.webp": {
+      "sha256": "709e64342458a2e812cbbb459127bcf8c8bbfb1b21ff9fbd06fc1476294c8b06"
+    },
+    "ui/art/plates/3d2d4635.webp": {
+      "sha256": "01af0cd580e0697fb0992c84044b7e80e5c84d2bdaf80a5311793b6a64cb123e"
+    },
+    "ui/art/plates/49cb2f57.webp": {
+      "sha256": "621a44698ac0fcfcdb9839c3165e0ef349f8d093681a48a7ad9d56f4af7cd586"
+    },
+    "ui/art/plates/4a0d71e3.webp": {
+      "sha256": "84b23d25975e79449900860e1b1215298a5e04ee1b35dc0a612d3ac2fba8a039"
+    },
+    "ui/art/plates/4d066586.webp": {
+      "sha256": "2f77dc6185dac78506a45787c77dbf89f77cce31940bef769d7633b0cf6dd14d"
+    },
+    "ui/art/plates/4f8b4b6a.webp": {
+      "sha256": "db657de906d2c74884f6a72341206ea5f5f84f1d53c585a20b0015c4f151d71a"
+    },
+    "ui/art/plates/50158b27.webp": {
+      "sha256": "a72f8bdac7a0fc8bb00783c5ff2324f5d02a5547723783fa117fa842e7382f20"
+    },
+    "ui/art/plates/5019d2b6.webp": {
+      "sha256": "0f165a6c31111d1220371888e6c69ad8ee3785dd62a037e38d7339f15200bee4"
+    },
+    "ui/art/plates/562ee75d.webp": {
+      "sha256": "44c9f4601e67d83f99bd2d750e1e83359f0425c45d478dcb228dd75f402d346c"
+    },
+    "ui/art/plates/56b2c587.webp": {
+      "sha256": "74aa44745f19fbada391cb856366b1ecfb931dc7093b023dd68288500588a3b4"
+    },
+    "ui/art/plates/5d776b2f.webp": {
+      "sha256": "812a38856262f7fb746164f57eed1f7105b81fa889792b841107223dcae55c3e"
+    },
+    "ui/art/plates/5eacf9c4.webp": {
+      "sha256": "471c5e577d975d73fc841440401399e80c2bacfadac9c3970a98ca34f68a2639"
+    },
+    "ui/art/plates/658e643c.webp": {
+      "sha256": "093b6f0c1d72f2c5b1c3b763ff919459ab8fc14889b280c93ba45321accb6331"
+    },
+    "ui/art/plates/67f1e805.webp": {
+      "sha256": "e7ef8e98f1f83769e8dfa3a68c51b0cf9c691823a8841dada4197f2305677dcc"
+    },
+    "ui/art/plates/6b4367f1.webp": {
+      "sha256": "d0bd5099cb058edf9217a3bc4fe66768f67ad206ba96dd67f3bc4acd4241b5b4"
+    },
+    "ui/art/plates/6d1917c7.webp": {
+      "sha256": "e4fdb5265520ba244c3172b73a29af46f395e4d2c7fb55db531ec9387056347b"
+    },
+    "ui/art/plates/6de7c5cd.webp": {
+      "sha256": "738953d6cd1098b1626d389b5f38ef808f20fa65bdb246ecc091549f53278010"
+    },
+    "ui/art/plates/723fb6e5.webp": {
+      "sha256": "d734a48e2b6d7311f002965d26625a96d3d5ba75a94344c3f384a8f23e39a536"
+    },
+    "ui/art/plates/72fb1d94.webp": {
+      "sha256": "84fcf7860c6f30ef1f3481e9314cc3d1f402f15380327e03650bd7cec7c5fb4a"
+    },
+    "ui/art/plates/7b304e73.webp": {
+      "sha256": "bfd9da6d0ebfec146cf45ef3a0e63748a3ebb8bc55463cf719c918b621c5a29a"
+    },
+    "ui/art/plates/7bfe2d65.webp": {
+      "sha256": "392c61869e118942b32c1c837b0f9aea7053d04ff633b9adcc7ac07996eb78dd"
+    },
+    "ui/art/plates/7ed91886.webp": {
+      "sha256": "7d21f40a424f4f2e099359dbf15ba79a43f19debd8131505f8bc5488aff79711"
+    },
+    "ui/art/plates/81201e08.webp": {
+      "sha256": "acc24d3c9b79c32b909d09c47d801d7e14d2a7b5db745bf41f6d56d37a3a3cc3"
+    },
+    "ui/art/plates/8313a54d.webp": {
+      "sha256": "e6a41328453eeb52623ed55f6518eec22a45124456320373b2eacec38f8af21a"
+    },
+    "ui/art/plates/876a058f.webp": {
+      "sha256": "79ef499eb4672fcef1a4f051a691710fb322d6123d638d1d7f95b73c57665826"
+    },
+    "ui/art/plates/8dac57bb.webp": {
+      "sha256": "7e13115afe936080a52ce3a109ad914968e968655bea72af643f43b2c535dbb7"
+    },
+    "ui/art/plates/8ea35a86.webp": {
+      "sha256": "ff0cb41444f18989fe2d7cefffc82f83f1964e455a6999ca3b3caf102a0df705"
+    },
+    "ui/art/plates/914141a8.webp": {
+      "sha256": "8b2178d84bcc83a26a7e5e782324f2164dceb44f7b6ac4f36bfc1f1cf1765551"
+    },
+    "ui/art/plates/940e94be.webp": {
+      "sha256": "fa8d614f9e4d9743ac521375729e8d679316d975e77a1258d5a63b4bd6efff29"
+    },
+    "ui/art/plates/9938d714.webp": {
+      "sha256": "28faa0604d81c494cf014d69b8f796cb42615579ffb2212656628f7ad3232c39"
+    },
+    "ui/art/plates/99d72abc.webp": {
+      "sha256": "47030ee20b0e4c601404b409f11eee01ff54eb06c42932dde8bcd01dd600f323"
+    },
+    "ui/art/plates/9a634e57.webp": {
+      "sha256": "7ae17ce1605b28153fe19ac65a88f6c3e9129667e3ef49eb76a45e851d3142f6"
+    },
+    "ui/art/plates/9b65d293.webp": {
+      "sha256": "48266eb5dd87ad15725f8a9f2825b885d9c1a47a9864a40b1ee52d54ef56f10d"
+    },
+    "ui/art/plates/9b86f370.webp": {
+      "sha256": "990c97c0b5e3039fcdde8b993859e9bb50533d844e5aab8a0218ca10dd141eb2"
+    },
+    "ui/art/plates/9d38127b.webp": {
+      "sha256": "b28dba866759ae1dab3acc7255561077f21b80d0cfc65d50383964ee3d312cdd"
+    },
+    "ui/art/plates/9dffb91b.webp": {
+      "sha256": "e82272191da3dbf3671ae4683685b5afe4ad54ee8bc8f1b797f67b9c3019e23c"
+    },
+    "ui/art/plates/9e22fd41.webp": {
+      "sha256": "351b8635a7c36f02a1fcd4db351797ad49b655ec2897a56b1a5579ab2d412891"
+    },
+    "ui/art/plates/a00df464.webp": {
+      "sha256": "ad9e3d594ccb28ed0bcb685e89cd023db1245de1657c9b26fe30fd31c7614deb"
+    },
+    "ui/art/plates/a84a0cf6.webp": {
+      "sha256": "4f47a35228a602304f1586e7d6d395fa1baae00025973d16f10ae04c91ec66dc"
+    },
+    "ui/art/plates/ac3d667a.webp": {
+      "sha256": "5b381d2875312c7b945307a23b2996203a99027b1dac72abd7c29b76418aa495"
+    },
+    "ui/art/plates/b0030285.webp": {
+      "sha256": "2e193cbae293202a0c4282091d359409d5627af80ec86968de61db63f21290b5"
+    },
+    "ui/art/plates/b5b47242.webp": {
+      "sha256": "4bcf3a4ee1b935051c9824c299e0b885428619a239cc1633fa0b09936a0cb59f"
+    },
+    "ui/art/plates/b6660a8a.webp": {
+      "sha256": "74774d569bb63f51760bb0fca9692f0e61a02e0aa73723eaecdf78207f026a81"
+    },
+    "ui/art/plates/bcfc2885.webp": {
+      "sha256": "9a50c08732b9b512798bcd9a32aa991f1dea3ff9438bc50c06f0f771142ad7a0"
+    },
+    "ui/art/plates/c0a43b9e.webp": {
+      "sha256": "0ccb3858db0e5ea5160a2591435a1174eb52fd7f251c714d14ccccc2c9c644ee"
+    },
+    "ui/art/plates/c0bc63ad.webp": {
+      "sha256": "5169535be8e6266148b8f686770db02e98903aeecdd02603401e6a2a149cfb91"
+    },
+    "ui/art/plates/c10861d4.webp": {
+      "sha256": "3fb5c43023c0b189f33eafe730f0df7682b638c9bba531167f6d6591574e9b17"
+    },
+    "ui/art/plates/c3383638.webp": {
+      "sha256": "61cfdfd62911877bff59b390fff78c6056c6765aa1b1c38b36fc0fb1ce33a8db"
+    },
+    "ui/art/plates/c8cf2512.webp": {
+      "sha256": "aba006d5f4d390b08851b2ebe369fab1d8db113b52f0320335fc1c00d7865bbc"
+    },
+    "ui/art/plates/c94f2b75.webp": {
+      "sha256": "04d81ec2c8013c313390302f68544db2623bdf93e988a0cd213369d64fd61362"
+    },
+    "ui/art/plates/cae93bad.webp": {
+      "sha256": "653291d0755ee04e84dcca5c7489ed27be9e4873f059495ca3b587f5a7c8af69"
+    },
+    "ui/art/plates/cc9ee455.webp": {
+      "sha256": "eb7e891cc7cd2883923626846e6f1253e58d1fedc2785957cd3663f2b7208185"
+    },
+    "ui/art/plates/d3f8aa0a.webp": {
+      "sha256": "7fd42cc1337746785e8dd2ada48d01c69d94995e3ab1f2351e58ecfe785e31d3"
+    },
+    "ui/art/plates/d4c265e6.webp": {
+      "sha256": "b979a60da45d2f4b784579b5dd68240d54221f96d77ffb7d8649ebd0a865d5d8"
+    },
+    "ui/art/plates/d507ef20.webp": {
+      "sha256": "0eba85f594ab37a357cab8c780c296372844bece92815f78714669a9bc1010b5"
+    },
+    "ui/art/plates/d74ee3b0.webp": {
+      "sha256": "e2314a2e4897815439691fadaa4782af0548b4c8c21acb36ce094b6053224d6b"
+    },
+    "ui/art/plates/d87bcca7.webp": {
+      "sha256": "c6eba4f3e454546376ac02290b3078f9b4d036b97ff8e3449b85d65101cb0529"
+    },
+    "ui/art/plates/d916d0dd.webp": {
+      "sha256": "5c4a1180b312385e276c3e31b47da52fc5154acfb224271cbcdfc86f1cf450fa"
+    },
+    "ui/art/plates/dc48cc2b.webp": {
+      "sha256": "54bf49f45eee34da767f77ca87a0b2f211ab2450629b95c8d21e043240a3ee08"
+    },
+    "ui/art/plates/dfe9315f.webp": {
+      "sha256": "765cbefe55ea6f7b5edfe6a546aeb5e52061920b76b3c4512ea8e91290cb41e3"
+    },
+    "ui/art/plates/e3190364.webp": {
+      "sha256": "937484ef49094356fe7d4e6c790a8480421f9da59410f3c4aab8f815c42aa362"
+    },
+    "ui/art/plates/ea6fa7ae.webp": {
+      "sha256": "c253202c1e6a21328f046df758804fccf9dab1b337320e1f0923f6c18712c963"
+    },
+    "ui/art/plates/eed51a0b.webp": {
+      "sha256": "1c84cd48d1dd80d5965a0d511d4175c526f52aa9ae0bdbf241019e295fed9d02"
+    },
+    "ui/art/plates/eed78b45.webp": {
+      "sha256": "286e954ec9cba1cee1de780842c9fcd732bcfebe3ef7736ab0d77477b84d4261"
+    },
+    "ui/art/plates/f3e6a4ff.webp": {
+      "sha256": "4b1a53f9532cabb4974ad4759985d50ee7da54c866f0118a89c4af32469ca486"
+    },
+    "ui/art/plates/f4ac0f32.webp": {
+      "sha256": "1aef6eb87866b131ec2b198025886906f0ec1387f0917563389b4a5225168d6e"
+    },
+    "ui/art/plates/f5ab075a.webp": {
+      "sha256": "0f1a8c6f951804408b0a15cee0521c4d80a2369cae73d99aa9970f31c8275189"
+    },
+    "ui/art/plates/f62cb498.webp": {
+      "sha256": "b841a9a4b3088cd4b0a26f6537469f60e20997f539d648bd72df8ae4074ecef1"
+    },
+    "ui/art/plates/f68e33be.webp": {
+      "sha256": "b2e4254ffa812aee2df510f4912fe9b297a36fe06f11ec65822a9c2d1a52080b"
+    },
+    "ui/art/standouts/0bba2261-0f7cea84.webp": {
+      "sha256": "f807dac742e3d3d3529ae599ae619787bbd40c3707d38dae94d34ca276f348c5"
+    },
+    "ui/art/standouts/0d4e5f4d-7d48eaee.webp": {
+      "sha256": "93c0dfba131d84dbae04d2a2c8500cbb2482a01fc453d7ac4346f6a774d5812d"
+    },
+    "ui/art/standouts/0d4e5f4d-e7ef6335.webp": {
+      "sha256": "c5dedeca42ec2a74462a8d09c1b265ea70056816718c5745026ec33594211c17"
+    },
+    "ui/art/standouts/1004eda4-6d630011.webp": {
+      "sha256": "3616d6067bcc7748993bf126ca66c9dc31bd88cab6465ca72e5e46aa9900f9f5"
+    },
+    "ui/art/standouts/1044926f-6a3806d9.webp": {
+      "sha256": "f78836b7d594741e9e57e0693e48c5f899a72cbfa094b4ddd6ca44182e8b3bdb"
+    },
+    "ui/art/standouts/14d69010-c08cd01e.webp": {
+      "sha256": "db13def55101db6a6f312bd3ae274bbef33451ac5ba242b89efc03898d2d1cb6"
+    },
+    "ui/art/standouts/1635c007-1c1470af.webp": {
+      "sha256": "03eee7dd6a49a8a519964d0d4e88fb0163a63a9e9181cb8525c716468bbbc5c9"
+    },
+    "ui/art/standouts/17420102-1ce31f57.webp": {
+      "sha256": "e2844a1734f29e14c2862172f65d4075ba33b51158bdfec2ae5cc78346e8ffbc"
+    },
+    "ui/art/standouts/196f9418-084b316a.webp": {
+      "sha256": "b572b2ea3e8eff72e50cdbd8c4c80d64c7af40126a90f448b68a8e856f7b7cfa"
+    },
+    "ui/art/standouts/196f9418-883da9e1.webp": {
+      "sha256": "a9961ba2c3dedbbfd90bfa47f0136bce38afb5a289ffa5156ba01181b6e0108c"
+    },
+    "ui/art/standouts/25676eaf-1bd38367.webp": {
+      "sha256": "4031e6db5e2beba7149c3d17e0cd4e344f5062f621c2f629f89bf6d667fbaa3f"
+    },
+    "ui/art/standouts/258c9364-993e3cb6.webp": {
+      "sha256": "0e2d15a9a2e9f8ad4db48f5ab0bfeac543d9e74076016f62b898007ce50c2a2c"
+    },
+    "ui/art/standouts/2b7f9de3-0302bd72.webp": {
+      "sha256": "e62f57645895f2a1c983b5de5fe1fdcc9fd9f2be7d5a370c91f7731f79ae2353"
+    },
+    "ui/art/standouts/2d6d913b-ee805833.webp": {
+      "sha256": "dfc4cf79bcc70b2532c7a3fac376966fc74975dcab640e5804e81f0c180ce653"
+    },
+    "ui/art/standouts/2ef89e46-cd340ca1.webp": {
+      "sha256": "93ff89c48857e5c58f57e828f73a08f47bd33702249dc2e97cbf2a381ea34cfb"
+    },
+    "ui/art/standouts/3944d5a0-236436bf.webp": {
+      "sha256": "0875fb16ad1210d72feb3e8f3cca99f7a0282b72302cc5598c957ff5063062de"
+    },
+    "ui/art/standouts/39da2754-701f3482.webp": {
+      "sha256": "9c3bcfaead42abede668de1cff937d703750175b371f442c5f6aaa583ef35af6"
+    },
+    "ui/art/standouts/3d29cd2b-0cddb44c.webp": {
+      "sha256": "e53a03753713c90ae34e26468e4e6a8c52daff98432ecd96dc8aefa38740e92f"
+    },
+    "ui/art/standouts/3dee5eda-7bc324cb.webp": {
+      "sha256": "9afa01eabd93c25a972cde171854caec6b359cf4b3b2984e91b30a5df2331e18"
+    },
+    "ui/art/standouts/3e3d1f59-9f91b4b6.webp": {
+      "sha256": "e29d959881223a04e6476b1aa13c694b2e5b4cfc53a8c97839e2a7b84ae38707"
+    },
+    "ui/art/standouts/4543b74d-b2761afa.webp": {
+      "sha256": "9e351a418352eecdafa4cd5e7e437885fd42ac96ad201254a62f69d922f07262"
+    },
+    "ui/art/standouts/462fe277-25520c8f.webp": {
+      "sha256": "985abc05ebf9e70886c9148e4b4b498510c7c3ed75ba14d450d4b863d1273771"
+    },
+    "ui/art/standouts/462fe277-bea54383.webp": {
+      "sha256": "6cb481aa4b8fd8e1fdc9630af5fabc62ad7e7174f0e681b0669b4128583b0697"
+    },
+    "ui/art/standouts/4dc079d7-2d44696c.webp": {
+      "sha256": "4fda099b54a65eca7fd7491d6150091b19e27cacd7253b6364ae2df4d5a3226b"
+    },
+    "ui/art/standouts/4e4efe36-c3a10d19.webp": {
+      "sha256": "957a66a44c331861af0b57dcce8bcd5fb2d5fe51fdf635cf45ef7fd06fe8442d"
+    },
+    "ui/art/standouts/4ee74355-a5871f08.webp": {
+      "sha256": "66940604e8b876846d720ef460f253a311c78cd33a642238fab4a2c516e44484"
+    },
+    "ui/art/standouts/4ee74355-c40c688d.webp": {
+      "sha256": "9a696badacc852d1b01d2556af3fa5ba93ec754c1c06c84fb18c8e8076386d28"
+    },
+    "ui/art/standouts/5255a737-57a00fa1.webp": {
+      "sha256": "715ed08a7366a884cbf7bcd5c0ec75e7ba805c5544f79676fbe4b9642b887e5f"
+    },
+    "ui/art/standouts/59e0fbf3-06ec0aec.webp": {
+      "sha256": "1c3f3f55ba2847d79a53b4d7f0023a9b57b441c1fd640d0863b7322d4a497373"
+    },
+    "ui/art/standouts/615872f5-69ac6a85.webp": {
+      "sha256": "7c5cfe24afc8ffb1e67bc09cdd15b6037f1f0376905051cd9ec495f082b77ba6"
+    },
+    "ui/art/standouts/63171d46-9703cc21.webp": {
+      "sha256": "727efbe1381012ae4e18e43d8dd8d286bcabc1516a07afdf5516711fb917bac1"
+    },
+    "ui/art/standouts/68a5d1ef-01cbdef4.webp": {
+      "sha256": "15d84c78ae4d3375963f302c0e493572c0800f5bee8d654a0724a7ae6bb9bb11"
+    },
+    "ui/art/standouts/7324e3d9-1868974c.webp": {
+      "sha256": "bf5b3baf96d47324f2da6be89b60aa0295f0c1b49813b761cb8ce751a4acc968"
+    },
+    "ui/art/standouts/734c5e50-d6b5257b.webp": {
+      "sha256": "e8bbeb3eb65c20fb40a1129cf15ccbaf12ff7255083db45b70fbc71ba4dee00b"
+    },
+    "ui/art/standouts/78529595-2427c93d.webp": {
+      "sha256": "b53f1acfa52296730451e7a2370b11511922b2b0eb57927e5d08f2e07433fa14"
+    },
+    "ui/art/standouts/81634188-e9eca56f.webp": {
+      "sha256": "1428f3c58058924cffa3c828323da760e281938521e36dd6a1dea2d95c98ac30"
+    },
+    "ui/art/standouts/81e38f7f-2e8939ab.webp": {
+      "sha256": "5138345d60cbed0104a76c91630e1a7d9b05929ccb1e479a106bbb3f0975ac96"
+    },
+    "ui/art/standouts/81e38f7f-b0a71748.webp": {
+      "sha256": "3e1613606144f6a43666d780f41268bd2373d97df0fffa04699e185703eba3d9"
+    },
+    "ui/art/standouts/831a21d5-dcad3f31.webp": {
+      "sha256": "6b232bc0ecf918fee9086468b9133aed4c6c7c442a5dcc77c88368e1fbaff9ea"
+    },
+    "ui/art/standouts/8cf5cae1-eb876476.webp": {
+      "sha256": "797fc32687526923a928a3dd592535e06db243980b78811ad742a48e46860b2d"
+    },
+    "ui/art/standouts/a5325278-2ca6bdbb.webp": {
+      "sha256": "05ec76cc8370814e6009276057f5b7ee07f253eeb8e1438e76edac63ce6b05a5"
+    },
+    "ui/art/standouts/a9cd7aa5-0e3292e8.webp": {
+      "sha256": "e0701188a741778c2c8877682766abeabb15fdd24af08a07fe00c04eba8f69ec"
+    },
+    "ui/art/standouts/ba5334ac-842a9a8f.webp": {
+      "sha256": "f16b8781d93db8cd07743d1a9a72212eb84c30d3ae0d363fd196c793b931d67f"
+    },
+    "ui/art/standouts/bb78956a-dcfa746e.webp": {
+      "sha256": "f14d3326d723aada5a5b99f370874c876477fb71095ec2a2ba7b03fc825bfbba"
+    },
+    "ui/art/standouts/cc891feb-e39dd5a4.webp": {
+      "sha256": "b60b27711b29071abcd46f1d7ec865b53ec287a1fd0f27e86f7fcf48c0728fb0"
+    },
+    "ui/art/standouts/cff986eb-6b2e1a88.webp": {
+      "sha256": "9e32c63daee44ad11386856889ebe2475d125c3236af252794358636f6b265f6"
+    },
+    "ui/art/standouts/d3be5f0c-9cf77514.webp": {
+      "sha256": "13ab16ecf6c47a1798c84d6d24bd75d49374a3f704cfa05f4cf392330dbc821b"
+    },
+    "ui/art/standouts/d757d97d-56b9d012.webp": {
+      "sha256": "1e4b6a1e8e547b5c4aae70a96f87f8afdd341b0437ebd62305df665c22e9b119"
+    },
+    "ui/art/standouts/de05fb87-d4cb11ea.webp": {
+      "sha256": "a5af4f2c458b07b7bcacc0edf9205134c3dd37f0d39e0968062e83a4b4d91dfe"
+    },
+    "ui/art/standouts/f3a5f200-1220ebb7.webp": {
+      "sha256": "39815b83823cd6f586460af2588c6636699f757ec737e1c2baf3e19ea96e05fc"
+    },
+    "ui/art/standouts/f8c2e0e7-0d86c547.webp": {
+      "sha256": "440b40eaa8b5d4cb7bcf7d94f5c07be6d96eb07efce2df0d73571aa7bc2b4de7"
+    },
+    "ui/art/standouts/f8c2e0e7-9a7e96f5.webp": {
+      "sha256": "60d46ba71b19e49261ba0b8cf90714b591c7c0d340e45ae3b6697c44d3fbdc88"
+    },
+    "ui/art/standouts/fa9d4065-f0a6d024.webp": {
+      "sha256": "e4b5e7671e7b9da8fb3266772d53be0977bb291b37e2a853044331e1cdd7f248"
+    },
+    "ui/art/texture-night-city-1600.webp": {
+      "sha256": "c0a09669a62e735c6d7a05174076eafde883a2343da6be31da78dd18d16d6dec"
+    },
+    "ui/art/texture-sunset-palms-1600.webp": {
+      "sha256": "a26c157c4a67aadb1936d9025eebc09e13915e413ac183326936ab26109138bf"
+    },
+    "ui/art/vehicles/48434af0-320.webp": {
+      "sha256": "6d86bec3c627a9152cefab75ed394beb4901a8cede08905ce6fa1fe63259a11b"
+    },
+    "ui/art/vehicles/6e7590fc-320.webp": {
+      "sha256": "d747fd2c36c6f75dcb23e729b512e1404415dbc84be789797ae55794fb163a76"
+    },
+    "ui/art/vehicles/7fc98542-320.webp": {
+      "sha256": "c543b6ea2109537bc244151ab538c3a9b27359d43f9bd72720e746fe26799ab9"
+    },
+    "ui/art/vehicles/9d45fc69-320.webp": {
+      "sha256": "7b41601cd239ee9326f31133ced83db267244de71c8394716bb1912d06c66999"
+    },
+    "ui/art/vehicles/airbus-320.webp": {
+      "sha256": "5f8ce4331b93d39862d818ed482d3dc03054770d65228935b267d18b3adf585a"
+    },
+    "ui/art/vehicles/airgator-320.webp": {
+      "sha256": "3f3aea04e205cad57cca02208cbdcdabc94c162e0ee2ffc3568731f6804d5610"
+    },
+    "ui/art/vehicles/airtug-320.webp": {
+      "sha256": "ef111575f40346506489861686859f48500e30c2c240ec5f89e3dbd6dfdd8628"
+    },
+    "ui/art/vehicles/akane-320.webp": {
+      "sha256": "d0e24acd165fc271592929e6ed6c27b7fa6cb4aa7da1124c59dd649f7f6e8382"
+    },
+    "ui/art/vehicles/aleutian-320.webp": {
+      "sha256": "bbe2e145ade88b6c051f4f61038e69168ecf5f890a14d2035a082d19d446d515"
+    },
+    "ui/art/vehicles/allander-320.webp": {
+      "sha256": "6cdd09af1e67adc5058dc7c2f434cc7f9b89a0ea8c5497589a2da29c384e8960"
+    },
+    "ui/art/vehicles/alvinov1-320.webp": {
+      "sha256": "1e3caab3bd274b50396a518a6de80d79c2209da94857a33d120c74d2df2b7671"
+    },
+    "ui/art/vehicles/ambulance-320.webp": {
+      "sha256": "7e43a7a071b4f0840fd13fad3371c9c3ece99074ecd14ec192131792910f0588"
+    },
+    "ui/art/vehicles/ambulance2-320.webp": {
+      "sha256": "634afb2fd37b077b39e699355eaebb9b3f964df7cbd73d606e523426c9a8d3d4"
+    },
+    "ui/art/vehicles/animus-320.webp": {
+      "sha256": "261116b970f69a67146c95ac884014672ade33c95339bf4c1621708a3260b9b3"
+    },
+    "ui/art/vehicles/apc-320.webp": {
+      "sha256": "e929d7982549c8491f7c841ea835a4ac47f316c45876d04d2228a7e46f8c5099"
+    },
+    "ui/art/vehicles/aphid-320.webp": {
+      "sha256": "506bd4ad90b279494f37cf3b2930e242e24c5d6f9bd3343559860b3658843139"
+    },
+    "ui/art/vehicles/arcturus-320.webp": {
+      "sha256": "e528b1dc287f4afbb72621ca8e151a4eaa26c56512a32bf1e1e81fd6d098e79c"
+    },
+    "ui/art/vehicles/asterope2-320.webp": {
+      "sha256": "77c6029ba0c1068bfe5bb644047362bdb35dd55388f5f40a1e99b074b9d26e3f"
+    },
+    "ui/art/vehicles/astron-320.webp": {
+      "sha256": "4c6aa1aee6cfdfa08c464f4f40a597c540cfc6764254992d800a0ff5eb00c911"
+    },
+    "ui/art/vehicles/avarus-320.webp": {
+      "sha256": "4abf57a38c7931c84519c26863d6b84a9df6ce5afe54696f05e76dca6b9861e7"
+    },
+    "ui/art/vehicles/azure-320.webp": {
+      "sha256": "74c6a76b749cb6ca83755e092b6fbaacbcf35c442c18b219e56a1d7b5d3be4cb"
+    },
+    "ui/art/vehicles/baller2-320.webp": {
+      "sha256": "0d0be18f8decde8c69abe62bf6af8a502f0865b4d3cb832cb7184320c55473c8"
+    },
+    "ui/art/vehicles/baller8-320.webp": {
+      "sha256": "8bd5dea242caf029ce982a3a69423391db5318eb94cfe0706b11ca3ad8aca501"
+    },
+    "ui/art/vehicles/banshee-320.webp": {
+      "sha256": "1db00472da3c7ed6170370c343d0c863f66a4865f92c5ca80c099af453f009a0"
+    },
+    "ui/art/vehicles/benson-320.webp": {
+      "sha256": "28a52d541045983bb123ba4b3e6de45dcf38a2eb25e14b5e3f6869fbc5253aa7"
+    },
+    "ui/art/vehicles/biff-320.webp": {
+      "sha256": "ef7aebf6de3a4392d684b3de4736ce69519366385fc2c0324d246edb11760255"
+    },
+    "ui/art/vehicles/bison-320.webp": {
+      "sha256": "6c583f737ca83a20c57b6e611eedddd66c2f81fc1f13e815c19eccba76d8de36"
+    },
+    "ui/art/vehicles/bison1800-320.webp": {
+      "sha256": "2877da6a7fe2261152201f756db30f183c7c1ebbbf0f116b853f76068ffcf872"
+    },
+    "ui/art/vehicles/bison3800-320.webp": {
+      "sha256": "1e207f148a5fc39c9a3e9dbd850c0e732e661894c028b119a8e79a7c0a2d36da"
+    },
+    "ui/art/vehicles/bison4-320.webp": {
+      "sha256": "12c82ffd841c00557de464ac6dda3f7078ec37f540e6ae177c3419dad385e39b"
+    },
+    "ui/art/vehicles/bison900-320.webp": {
+      "sha256": "1e2e80a7bfe2a0b4b12911a9c59d9f572cd58fc395a2ff697015d4a755d5e6c4"
+    },
+    "ui/art/vehicles/blade500-320.webp": {
+      "sha256": "042b3b2639aaec188dd475a74d178da79d7c56e070279a47a1abe0425177f9c6"
+    },
+    "ui/art/vehicles/blast-320.webp": {
+      "sha256": "0d79339a9ad1404d079bcc850b8e03829bfd586ba58e2b17fc8bd044bd020505"
+    },
+    "ui/art/vehicles/blazer4-320.webp": {
+      "sha256": "a9c647b9a05baa955fe1b8de44b0e99fc090b1a0d1d36b7daa489180a255e752"
+    },
+    "ui/art/vehicles/blista2-320.webp": {
+      "sha256": "3adc19dd8979a63baa0828476e52472cda355adf7562e3a1ec455a93a59dd8c5"
+    },
+    "ui/art/vehicles/bmx-320.webp": {
+      "sha256": "7e66b7eac2fdf5d11d979178a6a978608d5e0d0dc27212ddd410252657da47e1"
+    },
+    "ui/art/vehicles/bobcatxl-320.webp": {
+      "sha256": "61ac1d652af747cf46bb34de35c7196fbba9b323a37d917d392db565c34476f8"
+    },
+    "ui/art/vehicles/bogan-320.webp": {
+      "sha256": "0390233edd9dc64f17d655682a3d504fcbf6be83630bd9fff4075f1df0db9450"
+    },
+    "ui/art/vehicles/bombora-320.webp": {
+      "sha256": "2a700be2d9e7653b8449b25a590d06a0e3c54482fb5a365900a9ac66112f2ca2"
+    },
+    "ui/art/vehicles/boxville-320.webp": {
+      "sha256": "318d1a59bb1e9c57245f470adc1b5586d28dd67ec381d1794f9792f87caa7ce2"
+    },
+    "ui/art/vehicles/brigade-320.webp": {
+      "sha256": "5c33eac157df70012f54c1997cc4477b608464370e788156bac69d0988f83316"
+    },
+    "ui/art/vehicles/buccaneer-320.webp": {
+      "sha256": "ef195b6d61803b939fb8b75d6524f7313c60520828f4eebef33e74fcc91c9431"
+    },
+    "ui/art/vehicles/buffalo-320.webp": {
+      "sha256": "b17996231531b452298c383e208a2bc46fd37af97b8e4efc7222ec6fd82028d4"
+    },
+    "ui/art/vehicles/buffalo6-320.webp": {
+      "sha256": "d3c338efaefdfeac8470f717afd642bfd6ec67f1854906bf4360959f79f8985b"
+    },
+    "ui/art/vehicles/burrito-320.webp": {
+      "sha256": "fd1f314a905bee23a874c8dcf75c36a4740d269ba9a54062abc115c0491e352f"
+    },
+    "ui/art/vehicles/bus2-320.webp": {
+      "sha256": "4fdc7e4eb709e8a41a3e92756ca61d75f0ac2811d7cd992009d74fae45083cdb"
+    },
+    "ui/art/vehicles/buzzard-320.webp": {
+      "sha256": "4351daad2a9aff918ca7d0dbf810a3924a8a342bfd7beb0cc96ba4cb61c3dd1f"
+    },
+    "ui/art/vehicles/caddy-320.webp": {
+      "sha256": "745b5c6ff1e8e7f0ad8aea778ab4675dbc517d63b13c6f2214563645d977f3d6"
+    },
+    "ui/art/vehicles/calder-320.webp": {
+      "sha256": "17f741c5a31e371068a5f69f19809f2b001a2456eacebc0af145d06586d387fd"
+    },
+    "ui/art/vehicles/caracara4x4-320.webp": {
+      "sha256": "c01a0d6f510f15433b781fc64902af57ae96ce1fac30fae4e3864ba239b3485f"
+    },
+    "ui/art/vehicles/carbonizzare-320.webp": {
+      "sha256": "b65f24e2e54acda5bff22e79a5eb8b6f098153ee45bfeb8cdefefe36ced577ed"
+    },
+    "ui/art/vehicles/carbonrs-320.webp": {
+      "sha256": "7d4f4e64cd8fb9437e98d5bc487274108fc8a13a05dc831a21d171ebe984359c"
+    },
+    "ui/art/vehicles/cargobob-320.webp": {
+      "sha256": "0da425d3f72260d144cc0488748cfbdc0f02ca2c64c92c348d4b2358bfe71dd6"
+    },
+    "ui/art/vehicles/cavalcade3-320.webp": {
+      "sha256": "951e222a0519d5989c777160aa21fdefbdc642de6ec3f1ee5eb1045c53c9262a"
+    },
+    "ui/art/vehicles/chavosxs-320.webp": {
+      "sha256": "08244a5269c1c923903a63e94467202fbafb2d473e82e04e92b99715f5cd4356"
+    },
+    "ui/art/vehicles/cheetah2-320.webp": {
+      "sha256": "8c1ba949c947613f67d8401e31a6623f3d1bf85488a61084586c709caadec39e"
+    },
+    "ui/art/vehicles/chino-320.webp": {
+      "sha256": "a310c2a9460348bedc692fdcceb581984160f5005b158442811a52ba22ba27d5"
+    },
+    "ui/art/vehicles/clarion-320.webp": {
+      "sha256": "334e3fb376e810c2320420de6baf2d9097bdc50616d3c996619f96a9b77b7891"
+    },
+    "ui/art/vehicles/coach-320.webp": {
+      "sha256": "d167819d6f0cc7a08d8f4d62031d7575cb97f7d195ae1c6cf8c6aca2b6afedd6"
+    },
+    "ui/art/vehicles/coastguard-320.webp": {
+      "sha256": "521016fc2d5d6544a3309c883a42a946d044146e2cb6a1e1fcd941b78b9c0d6b"
+    },
+    "ui/art/vehicles/comet7-320.webp": {
+      "sha256": "e1c6d83bdd10234190595d6a94345f62662499aa3c9355761282acbfb13e0262"
+    },
+    "ui/art/vehicles/cometretro-320.webp": {
+      "sha256": "7eec44336b07a72f4bbcd26d0ab04514dd591a85938c80ecc7a0443a6595657a"
+    },
+    "ui/art/vehicles/contender-320.webp": {
+      "sha256": "5e47f9ee3335cc80a6dbe2c6955ea126bcbf6376187fcc7cadaa6674bf844cda"
+    },
+    "ui/art/vehicles/coquette-320.webp": {
+      "sha256": "e9e7a75bd8f578effee37421a35719a14e88c2dfdf00687e2df017f68c0c3540"
+    },
+    "ui/art/vehicles/coquette2-320.webp": {
+      "sha256": "b7974f9690440b8de6b4838a9f4b0c88c853d146f29ee161329dac1c9f03e4c2"
+    },
+    "ui/art/vehicles/coquette4-320.webp": {
+      "sha256": "fdc1c76a15b279cb7f43895bef6ed24874efc93cd545683b78a8d4946acb6087"
+    },
+    "ui/art/vehicles/crane-320.webp": {
+      "sha256": "3ccdf08832d69fa71394f120bbb2de162f141ea564114a35e03cb9070853d490"
+    },
+    "ui/art/vehicles/crawler-320.webp": {
+      "sha256": "36c1d8b9b41d2db14ba1fc7d23dca90087916749077ce3de59b8fa49a4f78f84"
+    },
+    "ui/art/vehicles/cruiser-320.webp": {
+      "sha256": "3932e96cf5befa3935205d0e6feeebddf139f206d46d25f08bb080975f04c830"
+    },
+    "ui/art/vehicles/cypher-320.webp": {
+      "sha256": "618b880db1cd682ec89cdc86a5e6ea1aa080bfb7edec6c1974de2e3f3aba227c"
+    },
+    "ui/art/vehicles/declasse500-320.webp": {
+      "sha256": "783cc9c26d6687462776fe63b57acc42e4145c733e760810d1466cf6dd64b5b6"
+    },
+    "ui/art/vehicles/devanity-320.webp": {
+      "sha256": "52ce43b47c8cf910a43184256d7c4aecbbaccf400f7f88d18efa8ec8939364d7"
+    },
+    "ui/art/vehicles/deviant-320.webp": {
+      "sha256": "4a1ed81d5634209f5201792396f185d4222ca31459f2d89831fc1fd1875accde"
+    },
+    "ui/art/vehicles/dibnah-320.webp": {
+      "sha256": "94dee19d681d7dd5b08c31fe54fd8c0cb3e3791e83aae4bf2b7d65a5ff42275c"
+    },
+    "ui/art/vehicles/digger-320.webp": {
+      "sha256": "b843389bd6b607e89c0ffb5331d5d4a10dad2a97d5addbda504994b5a1d60835"
+    },
+    "ui/art/vehicles/dinghy-320.webp": {
+      "sha256": "0699066a4ad59987126c25bfc8005d13f288888dfe91cd0314b14943d8ca7e29"
+    },
+    "ui/art/vehicles/dodo-320.webp": {
+      "sha256": "67bbc51df694460e6f669fe309834fd9a50b5e9f0d6997cf0bc527ed7d5242e8"
+    },
+    "ui/art/vehicles/dominator-320.webp": {
+      "sha256": "ba6d845d7b5de5c9da5d93cde43d4870755af1f58a9758ff1d33ef9454f162ed"
+    },
+    "ui/art/vehicles/dominator7-320.webp": {
+      "sha256": "67b15176410f20fc82bfa8514f1321671a5784ce4c1ecc79edaaa08e84f49957"
+    },
+    "ui/art/vehicles/dominator9-320.webp": {
+      "sha256": "08cb877ad2dd7994e70b1ba4257cd40caaae39ea2d7f4e08ce7000034f13ddd7"
+    },
+    "ui/art/vehicles/dominatorbuggy-320.webp": {
+      "sha256": "0330ab97730d0d112628bdd10fbcdcf9bd0e552af9d851724a1571f7c08c996e"
+    },
+    "ui/art/vehicles/dominatorclassic-320.webp": {
+      "sha256": "a5fc6f405b808030cf7a9edf1ae379b9190f1db0fd216c551f4a3175770cbd32"
+    },
+    "ui/art/vehicles/dorado-320.webp": {
+      "sha256": "ef62d9167f92973730ff93a05ba8e5a1dbc7fef60ae5983d985a342ff0aabd85"
+    },
+    "ui/art/vehicles/double-320.webp": {
+      "sha256": "4bc3e7c467486feb433839adaf63116890a9e7f56a1c8a6997747526a4d0a55a"
+    },
+    "ui/art/vehicles/drafter-320.webp": {
+      "sha256": "a8b83ff31d94b0e216f314e1d395f063c415acf503c5620f58b1fa14cc960ad2"
+    },
+    "ui/art/vehicles/dubsta-320.webp": {
+      "sha256": "9476207ddccdd7296e1e7c0f2beda5c993bbc605bdfb726a782062f68aa7cc88"
+    },
+    "ui/art/vehicles/dump-320.webp": {
+      "sha256": "7cec5b3162f94ce22b1a58b1e9f004d41862c9b542c2f035a06b8cd6157d5a23"
+    },
+    "ui/art/vehicles/duster-320.webp": {
+      "sha256": "41384fc6cc482ce717a9f3fdaa33ff6d44f2be8dffff4da60146ef6115c3e219"
+    },
+    "ui/art/vehicles/eboost-320.webp": {
+      "sha256": "eec2f1b6d6e8fd4a72dff4fb8ad6911c3dceab66745413792f8fb32944e2ad1b"
+    },
+    "ui/art/vehicles/elegy-320.webp": {
+      "sha256": "429f518dbf92333614a51062720d66b7216d8e48d7661ced85aeb79ddd1cbbcb"
+    },
+    "ui/art/vehicles/emerus-320.webp": {
+      "sha256": "4b9acba88273cce6737ccc38a04ef1f6c3ffc933676ace3c29a375cc244ca722"
+    },
+    "ui/art/vehicles/emperor-320.webp": {
+      "sha256": "b5ca0441052390645227b80de22f175b0a5fddeb8ef59627eb80be0a059e2ec5"
+    },
+    "ui/art/vehicles/enduro-320.webp": {
+      "sha256": "9f4b6fe2f3acd90700e7814b10b6388c734828cdf5a486d20289c6689cb45409"
+    },
+    "ui/art/vehicles/erode-320.webp": {
+      "sha256": "66ef2b688458debc1fb9e42a94951a835e80bec200a21bcf2ca1c886fd4163f3"
+    },
+    "ui/art/vehicles/esskey-320.webp": {
+      "sha256": "b87bb44bf73e676b984112ca5bfb6bf570c3dd1539ea426d0f691c242e59c3ae"
+    },
+    "ui/art/vehicles/fcr-320.webp": {
+      "sha256": "99e3160500a8185bf82e2d75565ea2b7de5341773d334b25afb3c3564a5fa8ab"
+    },
+    "ui/art/vehicles/feroci-320.webp": {
+      "sha256": "910c3ebd144ccce382ae14a58ac71ea8d067642d76327d408c824b5971e6b33f"
+    },
+    "ui/art/vehicles/firetruk2-320.webp": {
+      "sha256": "05408102759c84dc94ad4262dee4a48b85cb213a0305134c25a78761516a0204"
+    },
+    "ui/art/vehicles/flatdeck-320.webp": {
+      "sha256": "2abe4596e60f1c4625de0f70b47450cfbbfa8a83232d6c1701f5c1493f109c37"
+    },
+    "ui/art/vehicles/forklift-320.webp": {
+      "sha256": "dcb7559f16989dc82a3caee46bdd9472b4b5a6effd81a1da6273f63b1031ec90"
+    },
+    "ui/art/vehicles/fortune-320.webp": {
+      "sha256": "694826a47d72a179507878bf5890524b12454bc3ff533ba86db16d308478c0c3"
+    },
+    "ui/art/vehicles/fr36-320.webp": {
+      "sha256": "7a3ce745112870f84dc8d055b31cda34b25522f0c822d2c23edd9e2e8c39dae0"
+    },
+    "ui/art/vehicles/freighttrailer-320.webp": {
+      "sha256": "27a8a38d850df690162fe68e655210725baa5cbb616b6545a51aab1dd5cb82e1"
+    },
+    "ui/art/vehicles/furia-320.webp": {
+      "sha256": "8d8d726a707c67de1023b4b4cb35507efc6ebc6272ea91ab5e63a4657502ae00"
+    },
+    "ui/art/vehicles/futo-320.webp": {
+      "sha256": "71ed70665f67d1ad1c9f8ded70cf28ce7f9de0266c2a0bf921abe56924687c86"
+    },
+    "ui/art/vehicles/ganado-320.webp": {
+      "sha256": "214e8c52eeaa0593bcd3b41caee6b738c503c910ac9017cdc4211d5104201f25"
+    },
+    "ui/art/vehicles/gauntlet4-320.webp": {
+      "sha256": "ae9cc7d96482b2da1f13d5392d73073c141b116858a424a183868c254aba7e72"
+    },
+    "ui/art/vehicles/gauntlet5-320.webp": {
+      "sha256": "c6d0316e658a1b11279177263394d3149b86af84825c131907243895d0a11a3b"
+    },
+    "ui/art/vehicles/granger-320.webp": {
+      "sha256": "6cf9749c583b09eb64774698110e86dac4775de6c6fde1e928aa540adbad486f"
+    },
+    "ui/art/vehicles/granger3600lx-320.webp": {
+      "sha256": "3a0930bb95cd6ac6dc8b9922b658a18718f5a5db373ad55056823313c2a2578a"
+    },
+    "ui/art/vehicles/gresleyxt-320.webp": {
+      "sha256": "efd8e2e0638cf6c89efe4ccc4d711df99ab7b20216bc918937034adecdf2a4e9"
+    },
+    "ui/art/vehicles/greta-320.webp": {
+      "sha256": "a755cd887bf67697c7692bd55e7d87c451a69a04154074d398dd01954f39db9d"
+    },
+    "ui/art/vehicles/grouse-320.webp": {
+      "sha256": "8d379fb0d708ee457f90a1ed6a6124539b5fe0df405510d661fa38b6c2686404"
+    },
+    "ui/art/vehicles/growler-320.webp": {
+      "sha256": "f3ab6ea2606c6e13f6d144208490d2aa0dba5c7c3fcbd48231db2c8baca030ed"
+    },
+    "ui/art/vehicles/guardiantx2-320.webp": {
+      "sha256": "a6bdfdd514ac9c14524b01fad0dc9990bf43266aa7a73d3d8ec24795a7db33e2"
+    },
+    "ui/art/vehicles/hauler-320.webp": {
+      "sha256": "de203d211b0bee3ea2a2f8f07d37d070d3a02038e07b9d08cfa358eded54a9cb"
+    },
+    "ui/art/vehicles/hellion-320.webp": {
+      "sha256": "946369f7bb1b501676adb2af1e7d39e35cfb8d2c2a70ed74a59ef7047d31925a"
+    },
+    "ui/art/vehicles/hemming-320.webp": {
+      "sha256": "7ea90da2621357da1bd6b148c26ab1dfdf081c175765fd3544b4a143d0c7954f"
+    },
+    "ui/art/vehicles/hustler-320.webp": {
+      "sha256": "048e189f20525b1e8b36c888e3363b3220e5b91cab912ee11157dfb938384133"
+    },
+    "ui/art/vehicles/impaler5-320.webp": {
+      "sha256": "87bbb265bba1ec5b2ae554e18c3f0d088b7df13f9deac92b75086e293dbc08fa"
+    },
+    "ui/art/vehicles/impaler6-320.webp": {
+      "sha256": "d8af1255d07b2db4b84ce6e6269435d5109869d9d5665841e854601157d2e36f"
+    },
+    "ui/art/vehicles/infernus2-320.webp": {
+      "sha256": "8f14f369b70faa2b70c1eea10e20b95ff16943d02b09551fea72c7e5c4d6851a"
+    },
+    "ui/art/vehicles/intruder-320.webp": {
+      "sha256": "7fc50af1e28505df44ffa2e7f8e87b7b0a8e315cd2f40497ca08cec8924b3c35"
+    },
+    "ui/art/vehicles/iota-320.webp": {
+      "sha256": "fb242a7c5f72c972a41c0f367371facc3e24c88beb91dbaad5708d083a5e663e"
+    },
+    "ui/art/vehicles/italirsx-320.webp": {
+      "sha256": "2f66864e74a14ec0e252fa0e10d618e326020c27faf660a74f24fc58cd2acd77"
+    },
+    "ui/art/vehicles/jet-320.webp": {
+      "sha256": "3b19ec2a53b72859bceec9d81e69e9f530456d6d81acf29faf767393c7fe4073"
+    },
+    "ui/art/vehicles/jet2-320.webp": {
+      "sha256": "a07f3e77ec758b22056e69e8c6664a9eea79057339f4fb9b898a18137663eab3"
+    },
+    "ui/art/vehicles/journey-320.webp": {
+      "sha256": "94f0b2a150d76d3476be61bc15e9c622556905644e98faadcd3797bb087e748d"
+    },
+    "ui/art/vehicles/jubilee-320.webp": {
+      "sha256": "f87e6fc4ae2877c104764723a123991061555eaad4f5f5681cc103ee793fdbd6"
+    },
+    "ui/art/vehicles/jugular-320.webp": {
+      "sha256": "db626c648b1217c4432aaa4abae50fd34767fb9e36c378019e0a202e838e21a1"
+    },
+    "ui/art/vehicles/kamacho-320.webp": {
+      "sha256": "177837db2515812a56372e5ed91857f37880d5edd184690bbecfc6a1536b5782"
+    },
+    "ui/art/vehicles/kayak-320.webp": {
+      "sha256": "f8fe97b1a4b0e2daa5f5cd7a2a90b61e0cc6e58cade859d97ea26c89715ebe3f"
+    },
+    "ui/art/vehicles/landstalker2-320.webp": {
+      "sha256": "ec37419058866d04cbf1035bb336b03d7120189082046a533a9e5b4d0822b3a3"
+    },
+    "ui/art/vehicles/lasso-320.webp": {
+      "sha256": "2b55fabaa6951d5f7fa037a9ee87ba3b5b07f0e3ff84fd546adf8b10f021eeb9"
+    },
+    "ui/art/vehicles/lazer-320.webp": {
+      "sha256": "2f06521dce279b420fc3be4b4cd1ce31a6fbc5ed00bcd8e4733465d0819c2609"
+    },
+    "ui/art/vehicles/lectro-320.webp": {
+      "sha256": "f5431400b47bf67b34903ed969cb2b00c3eb659a89893326a8936666c9e2a12f"
+    },
+    "ui/art/vehicles/lombike-320.webp": {
+      "sha256": "2dda64286acf5f27a39bea4aa9dbed2b2d4493381169cc0aa23ef19c4bed765b"
+    },
+    "ui/art/vehicles/lowline-320.webp": {
+      "sha256": "5bf0459c0e93be4faba511000c41cf86ccfe921c6f5abbcf6cd585466577f059"
+    },
+    "ui/art/vehicles/lurepredator-320.webp": {
+      "sha256": "38826dca11b83499116b39ae43e22c9ae9c8a995c982e1b008d4fb60748a990c"
+    },
+    "ui/art/vehicles/mallard-320.webp": {
+      "sha256": "29afcf3917ad397fd04db792becf76dda3243326a97a3fdfcc693c11a682677f"
+    },
+    "ui/art/vehicles/mambagt-320.webp": {
+      "sha256": "300941e8230895017f3c3e3b86cffe93fdec1a12783350f6314b2b532fa511c0"
+    },
+    "ui/art/vehicles/mammatus-320.webp": {
+      "sha256": "c68ddaef066759f29ac60761f19b3e47832e6f113113a638757803de2ed95516"
+    },
+    "ui/art/vehicles/manana-320.webp": {
+      "sha256": "82e068304dd8316d4313689c33fa206e7689711f5bec9d734589472925186ce4"
+    },
+    "ui/art/vehicles/manchez-320.webp": {
+      "sha256": "600d01a61fca53e99f7982c672b28d8c830f695aaa9b7db6984ee49804ab68be"
+    },
+    "ui/art/vehicles/marquis-320.webp": {
+      "sha256": "54b62e09a3f1fb2a78a03c0b15ad2522ed0d3292ecb5cdec8dbf62e476bf6b04"
+    },
+    "ui/art/vehicles/marshall-320.webp": {
+      "sha256": "8a11cffa93360f5465cb43504df0a1d1ebe9b594fce9c414b297756f45bfb12a"
+    },
+    "ui/art/vehicles/maverick-320.webp": {
+      "sha256": "567a37aab0db2b2c366fa35fb6b39158e3220e74933d73b4784bf4598b14058d"
+    },
+    "ui/art/vehicles/mb210-320.webp": {
+      "sha256": "dacc69bd473620a194735eecfaf228428a4989e4400e0d068f484144745b6fdc"
+    },
+    "ui/art/vehicles/meritlx-320.webp": {
+      "sha256": "6345b681e9074a2caba895aaafea194dc37eeac2e469e60eeecd73b9610e4230"
+    },
+    "ui/art/vehicles/mesa-320.webp": {
+      "sha256": "bb532c7d22036bf0f56bd5237c7b63bf83a82939f7988ffc3c3fe45cd19be04b"
+    },
+    "ui/art/vehicles/metrotrain2-320.webp": {
+      "sha256": "2a9460383a5e7b5f96675d18798e94280f80d66ba6e71cf6b10d0007b901bfe5"
+    },
+    "ui/art/vehicles/minivan-320.webp": {
+      "sha256": "55319f45ce79a36eefc6279c1929995eb307ab9f0d716bb9eb60855d6b16251f"
+    },
+    "ui/art/vehicles/mobilityscooter-320.webp": {
+      "sha256": "27ed545663c03c70ea543a5820d09bb543d93b3e8f00b9aa26f6c54cf73100a1"
+    },
+    "ui/art/vehicles/montagne-320.webp": {
+      "sha256": "f04a1395da770820aaeecbc99a6237bb98a6d314ed4f30df6bfffa48a47cbc33"
+    },
+    "ui/art/vehicles/montagnepu-320.webp": {
+      "sha256": "ea9e673cab7323b4a21054d3d5200a247011869fd1df38a545db8bb365971754"
+    },
+    "ui/art/vehicles/montagnexl-320.webp": {
+      "sha256": "2b1554513e02b21877ccddc1ca8d4041d8475259ea55a5f64cd263b78fea9915"
+    },
+    "ui/art/vehicles/moocher-320.webp": {
+      "sha256": "3fd109a566d2800f32165ebe7ad4ee88080f7560e9b108dc06e1b9fe20736285"
+    },
+    "ui/art/vehicles/mule-320.webp": {
+      "sha256": "aa16945788f28e1809915eef0ae5bf04e3913c704bab6c10f0df45c14d210b5b"
+    },
+    "ui/art/vehicles/neon-320.webp": {
+      "sha256": "47c02e12deb5b459e0fc96bc20dd58fa34fe3bd50d8b2d48f991f9ef230a6608"
+    },
+    "ui/art/vehicles/nepa-320.webp": {
+      "sha256": "818274f3b8e1c2a5e0678a023a7cf7253a88497e8cd4b68177e6ad9c94c784b9"
+    },
+    "ui/art/vehicles/nightblade2-320.webp": {
+      "sha256": "869aa382f1b63ec48136a9104e07da2c048b0a0a817d5fc92c3c357080cdd38d"
+    },
+    "ui/art/vehicles/nimbe-320.webp": {
+      "sha256": "f4df44a9ae97d8f7d10135a35a0ec81b69d9232f3003ba6f0c96d2f78965e62e"
+    },
+    "ui/art/vehicles/nimbus-320.webp": {
+      "sha256": "9366b7a4ce74a6ee34d47268efa0e2d2d4cc0c1ae98159252d0c15fe69bd8ef6"
+    },
+    "ui/art/vehicles/outlaw-320.webp": {
+      "sha256": "4c31d04c8b14697a173eba1967bd6f82ad0e52fd65904da169ece40a99d15299"
+    },
+    "ui/art/vehicles/packer-320.webp": {
+      "sha256": "9117c200496041f1ec22ad36eea9e496a21a646fe4837f4d9df38a139a42adb8"
+    },
+    "ui/art/vehicles/paragon-320.webp": {
+      "sha256": "7f4d4bc02eb890e41937eb4140f7aa8e4a3f53a06e57361cd809ba9f8b529899"
+    },
+    "ui/art/vehicles/patriot3-320.webp": {
+      "sha256": "11b6fcf8c5df01033b51e6499b36000b9099810eaf0881e52ce78b164eb3672f"
+    },
+    "ui/art/vehicles/penumbra-320.webp": {
+      "sha256": "a252e9ab23dddd4d69bc5d9549589d17badc91df7581df50ac69d4a8c99797cb"
+    },
+    "ui/art/vehicles/penumbraff-320.webp": {
+      "sha256": "a81cf7c5089173aacfb02b4ef93460e8c9e9887bc1669761e87042c4f91c7713"
+    },
+    "ui/art/vehicles/phantom3-320.webp": {
+      "sha256": "b32ed4dd9774fa69cf2ad0c71dc9b275d422692fac7470ee65c2b2376ae8d7f0"
+    },
+    "ui/art/vehicles/phoenix-320.webp": {
+      "sha256": "1054cfe5708fcf5d597f38e7235fb3dc27110e75fd722cd5bcafb056052622ca"
+    },
+    "ui/art/vehicles/picador-320.webp": {
+      "sha256": "3c119587a9a27c51f7fca1685e4a9aea7e24f63d85261ec3a6baf789c0b02d60"
+    },
+    "ui/art/vehicles/pmp700-320.webp": {
+      "sha256": "568f05bbcc26064ba776f57bb98a439d7ec548eb4de8fb0fcd7d82510dc8e22b"
+    },
+    "ui/art/vehicles/police-320.webp": {
+      "sha256": "dc40fc6d1bd7cd208f2fcb44383c45b9de35517ac4660505c83109720c2cd8dd"
+    },
+    "ui/art/vehicles/polmav-320.webp": {
+      "sha256": "aa268c61961d821cb668be3d6452db699301d25ea4181216bbc44d799da3e39e"
+    },
+    "ui/art/vehicles/pontoon-320.webp": {
+      "sha256": "a7678eae910708b372c41ca779d496820985d2a19ba0828bfa2a6c03847bdc3c"
+    },
+    "ui/art/vehicles/primo-320.webp": {
+      "sha256": "b15ff2314ef024b765dd0183abf4ace91a18ef83d90c0a91904b4f5a8d0c1028"
+    },
+    "ui/art/vehicles/ragno-320.webp": {
+      "sha256": "771184402ceefe9a03fe13468dfcfd90947aaea87b7938c669948f143aa71333"
+    },
+    "ui/art/vehicles/raiden-320.webp": {
+      "sha256": "a67fc2d320c8e1ec73844f2be2dfdd0ffbc2c637d4ce0dc9ce8b301e633b1ad3"
+    },
+    "ui/art/vehicles/rancher-320.webp": {
+      "sha256": "b61acd3618782a9c8a65da1769739bb37c482dcbae4c133081efeaf1ead565dd"
+    },
+    "ui/art/vehicles/rebel-320.webp": {
+      "sha256": "77b4a6bb3763bf4492f61a445ff6f9d7e9a53616a24c2c251ca10f2557ce59ab"
+    },
+    "ui/art/vehicles/reblagts-320.webp": {
+      "sha256": "5e56cc1e6d76f5b5a3bb56b8711e07c73fbb11c39008501a629074b813f8d7b2"
+    },
+    "ui/art/vehicles/reclaimer-320.webp": {
+      "sha256": "331eeff508896520cb99dabf670e524001c0536965d418cf1af8e1d7d5d47f80"
+    },
+    "ui/art/vehicles/reclaimerclassic-320.webp": {
+      "sha256": "a81368c087e241c50e000f5b002a1b76ac971be5f2443b4d1a83c6820927f62a"
+    },
+    "ui/art/vehicles/rentalbus-320.webp": {
+      "sha256": "5fb4daf4b55b0dcae8df8254c4374f8c02246396d3003f67d4b5b3a6098ddc03"
+    },
+    "ui/art/vehicles/rhode-320.webp": {
+      "sha256": "7e1f155e4cad0a227805eacc6ad4dcf5dc166c1040754e17c16cc607d31a801a"
+    },
+    "ui/art/vehicles/riata-320.webp": {
+      "sha256": "813a15ab6202178e840be3f129714e915f60d9906b46d9d74892b42e84bef76c"
+    },
+    "ui/art/vehicles/riataclassic-320.webp": {
+      "sha256": "4f2b8789636fe96d9197c70a50f444c0809ed98135319071ac6e5daabe8649fd"
+    },
+    "ui/art/vehicles/riot-320.webp": {
+      "sha256": "2b0c83fd63f09ea2b426ad16a93749ed1c9d3399eecc1ff92ec6615dd50f7d12"
+    },
+    "ui/art/vehicles/ripley-320.webp": {
+      "sha256": "633d34bf048f577dee9e5f6d34edcf70deab7475a1cc57d9b252aef7021db2cd"
+    },
+    "ui/art/vehicles/rubble-320.webp": {
+      "sha256": "05d58275f09367698ee552adc747440de5f42c72d7037671096d84900872e87b"
+    },
+    "ui/art/vehicles/ruiner-320.webp": {
+      "sha256": "a0a45e0bc985f83136b358c0a49ab6900d3faaf4bdbb35427505ed0c3b86ce59"
+    },
+    "ui/art/vehicles/rumpo-320.webp": {
+      "sha256": "3689d1b9e6206cdd850149857693fc8325fa0cd4c9684c86232a2c0b35118ab1"
+    },
+    "ui/art/vehicles/sanchez-320.webp": {
+      "sha256": "cf8438a1ef990ea16cfaf0a2c8974d667e6c7d039fd2cf49c8be20df670b4b91"
+    },
+    "ui/art/vehicles/sandking_4dr-320.webp": {
+      "sha256": "5eef00a9a9e081304eb018c097d20a8276d89f8a80664f419d424fa3c80950d9"
+    },
+    "ui/art/vehicles/sandkingxt-320.webp": {
+      "sha256": "94b8415f1ae6545324a09a878f1e0307cb536ea6fd8039527aa0af29f5e0f685"
+    },
+    "ui/art/vehicles/schafter3-320.webp": {
+      "sha256": "2507ac815d03c2c25ff5dbed582470850139baedeffcd0a94a8677dbcbcebfa9"
+    },
+    "ui/art/vehicles/schafters-320.webp": {
+      "sha256": "941b670a5fb69f78138c1cdc90b95b6f759f3076bd7d62b493ca9246c2ae8fad"
+    },
+    "ui/art/vehicles/seacab-320.webp": {
+      "sha256": "c2fc276fa1836d0e3dc1c5926baef4449fa0d42bd89980ade70bb71a8e817cbf"
+    },
+    "ui/art/vehicles/seaenchantress-320.webp": {
+      "sha256": "41f5101d52d2c31c5cc2865cd6d9075bdeeebd9e09ed3fafd5009d218d0d00c2"
+    },
+    "ui/art/vehicles/seashark-320.webp": {
+      "sha256": "98d3d3c45fe2ad28bec2b74980d4bf0246efc88bfe95ced438ab8964fcdd019d"
+    },
+    "ui/art/vehicles/seasparrow-320.webp": {
+      "sha256": "86b3deb72e49f112e8b0b827356b285ed62f78b4d6637ab62ba583be9ecb8bcd"
+    },
+    "ui/art/vehicles/sedna-320.webp": {
+      "sha256": "fd1d75eeac94e9c6740b13aa775919e51f527df7c8a3c21231173be8928e1ccf"
+    },
+    "ui/art/vehicles/sentinelclassic2-320.webp": {
+      "sha256": "e2e4f4965e654c3a5909b38f4f095f7d01751c3c46ed65aea4ebb77bec2e7a3a"
+    },
+    "ui/art/vehicles/sfb1000-320.webp": {
+      "sha256": "2519d767b96096acf2d93eeb7ed78e226e6b2b75c6577cf3775b7dd177a473ea"
+    },
+    "ui/art/vehicles/shamal-320.webp": {
+      "sha256": "6e8d848cf44e9f1e39e0b047c64dfdb570b4c3402ea32e4d5985ff74bd059e60"
+    },
+    "ui/art/vehicles/shasa-320.webp": {
+      "sha256": "2693e1dbff4e10b582ccfd66a2ac34492299395dda66006ee8e65367549f5a15"
+    },
+    "ui/art/vehicles/shifter-320.webp": {
+      "sha256": "65a966ec9ab5f0d2eda17328c0cb4ec905c54021c882dc415ff8ea083bbb5b89"
+    },
+    "ui/art/vehicles/shuttle-320.webp": {
+      "sha256": "4a5dde818356a63263e01c9dc1468238e9eeb99d8a64eb793ae9ba332f80b6a8"
+    },
+    "ui/art/vehicles/skivvy-320.webp": {
+      "sha256": "c9433a0b6abeb76fc6c8ee1044bee7bfe5d7a99091689893524da4cf58904f19"
+    },
+    "ui/art/vehicles/slamvan-320.webp": {
+      "sha256": "ec80bd4563ab92b4fd5efc2ba5fc5b49a4d5be1cb796e07f079718e831bbe418"
+    },
+    "ui/art/vehicles/sovereign107-320.webp": {
+      "sha256": "1d67aedd2ddada7fa22b17d40e9a69350f8a453decae84a71b37c6533bf3d0bf"
+    },
+    "ui/art/vehicles/speeder700gt-320.webp": {
+      "sha256": "f6ff54b0ae21ee4212cea2ee837dd2319c2de5c4a2f4599d2167cb997aaa1317"
+    },
+    "ui/art/vehicles/speedo-320.webp": {
+      "sha256": "a01fb0cbf30145d531ba4773f47550bb17d8fccaed03dde237d2a2dd6d6095f4"
+    },
+    "ui/art/vehicles/spritz-320.webp": {
+      "sha256": "1c95506d9573d92a1346fa65f4379931c19953f08fa91746ad9e5e137a797f31"
+    },
+    "ui/art/vehicles/squalo-320.webp": {
+      "sha256": "ba08aed47cd81d2674844e9ddd766346fc16bd0801b076729575a097f6d1a54c"
+    },
+    "ui/art/vehicles/stallion-320.webp": {
+      "sha256": "ecff2aca1125bdad77e033b1b7b215a0a8d914bb111a47907f8f34c46b50b582"
+    },
+    "ui/art/vehicles/stanier-320.webp": {
+      "sha256": "3248c56a80124143f1de1c40eedc66a53d749a7906f52c5b103044e5d95ebbce"
+    },
+    "ui/art/vehicles/stanier55-320.webp": {
+      "sha256": "bcac88ebf1b725d13716e1bd0a04c183d2bc9389eb1f30da3fb35a7d8a99b749"
+    },
+    "ui/art/vehicles/stanierg2-320.webp": {
+      "sha256": "d740f5883e2369342b44c7e00d74c54c4234eca7ecd4ddad24efd69429993786"
+    },
+    "ui/art/vehicles/stockade-320.webp": {
+      "sha256": "8dc092939c8bc60b6598c4540c2490ff912847057b4e4b424ff536fe7e02b61b"
+    },
+    "ui/art/vehicles/sugoi-320.webp": {
+      "sha256": "869da1e64394c7a749aa6ed54a97ff4e463868b7a3b0a94a0c4bae0fd552ae9e"
+    },
+    "ui/art/vehicles/sultan-320.webp": {
+      "sha256": "8c62b031f3852ad03f1536015024b8c6ef882f3a96093bc69e458a52e6be09b1"
+    },
+    "ui/art/vehicles/sungrazer-320.webp": {
+      "sha256": "f0bf21ce87539f439bc846e7e9a768aed1b95b568417e1d0ea4e6b079f3fd939"
+    },
+    "ui/art/vehicles/supervolito-320.webp": {
+      "sha256": "18680166c2284d93b7fde9f35ef22892e10d51fb785c42ca6c3c903be90199ea"
+    },
+    "ui/art/vehicles/swamp-320.webp": {
+      "sha256": "c4c4dbec0c180f16463439fa157914bf841ebeca504787bee03f87d2e1c9a091"
+    },
+    "ui/art/vehicles/swift-320.webp": {
+      "sha256": "86730b13beb75a986dd26e03dcc9fc716f883d9d8509a05d013077bfcc45f795"
+    },
+    "ui/art/vehicles/taco-320.webp": {
+      "sha256": "37be3c399b71febc60c37e41680597b13440c80cadb2d4d2356f030aad723ec2"
+    },
+    "ui/art/vehicles/tailgater2-320.webp": {
+      "sha256": "41bd4104e36a649f3fbef52e4e240cdd602311f47790779c75d73080b3186770"
+    },
+    "ui/art/vehicles/tankercar-320.webp": {
+      "sha256": "e50d64bcc5c95f8c3a817a261f9eb10ad650c0f3158deb6483a4803228cebd9d"
+    },
+    "ui/art/vehicles/tao-320.webp": {
+      "sha256": "df95c2b80b773118087604a17d2cce6921434b48eb33e832178075da0d795ab9"
+    },
+    "ui/art/vehicles/tempesta-320.webp": {
+      "sha256": "4fc0c8f0b6b87a4ac809d7b30324a757c3d2e346249ca98f82168e858b610dad"
+    },
+    "ui/art/vehicles/thrax-320.webp": {
+      "sha256": "002fcfd747fdd8385a72da7d990a795ea2a4bf8ed79f53af45f9ea7eee942562"
+    },
+    "ui/art/vehicles/torlan-320.webp": {
+      "sha256": "5e3b26bfc8b67086a76008d4ddc826fbaefa6224024eba7dafbbdd2f89257704"
+    },
+    "ui/art/vehicles/toros-320.webp": {
+      "sha256": "2b0a454826a9077159afe7e7d6736ca68b64fa5445390fed0369ac2cb3e09c20"
+    },
+    "ui/art/vehicles/towtruck-320.webp": {
+      "sha256": "b1e6b15881edfb91a52a1bcb3195c9060769d487fd97b7097b490e1acf5260be"
+    },
+    "ui/art/vehicles/trailerbox-320.webp": {
+      "sha256": "a20b8ba46b8956ac46b5473963d2143e5c38a3600c5ab213adb43cd65b586cb4"
+    },
+    "ui/art/vehicles/train-320.webp": {
+      "sha256": "e10055ee404c616daae9fdbcbf973e2da60e53d7bad32e7fe53b807347b8b368"
+    },
+    "ui/art/vehicles/transgressor-320.webp": {
+      "sha256": "75e98d26c503a652d05c15a1d07737c068e06527e33e775b91e2d58aacbf1e13"
+    },
+    "ui/art/vehicles/tribike-320.webp": {
+      "sha256": "12472734c277d14eaba2b138990b134bdb63ea5ef5cf3b8e199e8849a77ec9cc"
+    },
+    "ui/art/vehicles/trotter-320.webp": {
+      "sha256": "f718d36fffdab3667bd2319cf4a1bbb7cfe8656703a48e4ab95904ddc25ba65a"
+    },
+    "ui/art/vehicles/tulip-320.webp": {
+      "sha256": "b88f30601698b6d9b1e46c7ee66e6e40425fc091f69042edd56678a36e52a856"
+    },
+    "ui/art/vehicles/tulip2-320.webp": {
+      "sha256": "73e0757ff5800021958d9cec828fe7236c90c9a3310781390055d565abac7f34"
+    },
+    "ui/art/vehicles/valkyrie-320.webp": {
+      "sha256": "1fbe60625a8e968844bca36c1699a2835407bdc4fb490a6335361eb2ed705c60"
+    },
+    "ui/art/vehicles/vamos-320.webp": {
+      "sha256": "e6f5d1bcc68f4959d8c9be84a66ffee8f9c58b0b1d2f076c6dcc669f74bb3a18"
+    },
+    "ui/art/vehicles/vectre-320.webp": {
+      "sha256": "0282b46542f530cdfea3aade071cda64ae431d15b5b83343797d25c267ff66ab"
+    },
+    "ui/art/vehicles/verus-320.webp": {
+      "sha256": "5cf72c25afe8b9171d4ef0707c426d99b9ecdb1e29695ea87969a45356a471a3"
+    },
+    "ui/art/vehicles/vigero3-320.webp": {
+      "sha256": "866f17cc46385f0629533fc176e85cee6c3e05b97bcffed7b385437e2e6e1dff"
+    },
+    "ui/art/vehicles/vitello-320.webp": {
+      "sha256": "89063e2e688528715b5dda1346fb31407b3d8abdd0f5469450632229210a496d"
+    },
+    "ui/art/vehicles/vivanite-320.webp": {
+      "sha256": "b920cd42de527ee7e0ace784f518636cadcd4411188f06e57dc4313156b0cf57"
+    },
+    "ui/art/vehicles/volatus-320.webp": {
+      "sha256": "139847a204cde1472a5381cb94dec692cd9a2f6b6411a53c4dc584e8dc76ce76"
+    },
+    "ui/art/vehicles/vstr-320.webp": {
+      "sha256": "3f4e3717bc1a2c241b3e324b298bda9e564802c47f3e5fb74c4609d401342be9"
+    },
+    "ui/art/vehicles/walton-320.webp": {
+      "sha256": "38305694ebd4e4b00d5c422ff79bd3c69ddf3f116fdeb33659adac70db69c8b6"
+    },
+    "ui/art/vehicles/wastelander-320.webp": {
+      "sha256": "650cf57204aa5782f81179c4a6ac412226730183b07ae3cc96b47830483521e2"
+    },
+    "ui/art/vehicles/willard-320.webp": {
+      "sha256": "42c24ea4e6a027d471b0353998d39764ebe71ccb85f8a70c19d4a10bda46faf7"
+    },
+    "ui/art/vehicles/windsor2-320.webp": {
+      "sha256": "6c5a7883928afb8669cb17b494d349f46253045fb392813ff8e5ca365360c4b2"
+    },
+    "ui/art/vehicles/woodland-320.webp": {
+      "sha256": "10fe5f5e502de4266913e87d882e663dd9975d7dbb0d04a621f0a4c6603b7665"
+    },
+    "ui/art/vehicles/wymankitcar-320.webp": {
+      "sha256": "1baa65ff59db470863fad66b7d41fac4369dbc6857d521738b6513c6efef9464"
+    },
+    "ui/art/vehicles/xls-320.webp": {
+      "sha256": "9f737100f6a247d07c7b3100f0997862ab97ec1ffda6e88ef8136354ac9dd678"
+    },
+    "ui/art/vehicles/yakuruna-320.webp": {
+      "sha256": "a0b56334d7001cd35d4d61ccbc1f252f74e4ada7a82a675184ff6ad7e14aeff9"
+    },
+    "ui/art/vehicles/yosemite-320.webp": {
+      "sha256": "f6fa93707b85b22f9e06231275ed339122a58ab24893ae5103a1481dafd63ca1"
+    },
+    "ui/art/vehicles/yosemite1500-320.webp": {
+      "sha256": "995074f91319f6f3e49b6010fa91dd249624abb2cb796a4229576c03b4018522"
+    },
+    "ui/art/vehicles/youga2-320.webp": {
+      "sha256": "dc7049f73fb2df90faa295c6c6a08055ea3f05da3d4935e170c6ea5a46fe1a85"
+    },
+    "ui/art/vehicles/yougaxl-320.webp": {
+      "sha256": "0c7c5e37219851e2fcf5c4fb8b991551fe126865f9ace7616dfa923c610e42c4"
+    },
+    "ui/art/vehicles/zion2-320.webp": {
+      "sha256": "f7f2b593243e60c19834d52d0dc2a7334fe40945a0df3e8bdc5d3f1c08601ffc"
+    },
+    "ui/art/vehicles/zombieb-320.webp": {
+      "sha256": "af8fbe332fa65f64b49cc35162699dd924701462efe3ab729436e233f75a0a92"
+    },
+    "ui/art/vehicles/zorrusso-320.webp": {
+      "sha256": "66e3db2534a2cf7aa255c5e53edab6066740e5538fe45c44443d572e981bfca6"
+    },
+    "ui/art/weapons/adb-fra-192.webp": {
+      "sha256": "bf33c4a283c484247dc444245036677765c04edbf70e35c6189bcc215c979164"
+    },
+    "ui/art/weapons/adb-m350-192.webp": {
+      "sha256": "64dc22f042c6cf8495ac9ac0d71fe5a938b3684e1bc43aa2d184a8218b8c19d2"
+    },
+    "ui/art/weapons/adb-pd-90-192.webp": {
+      "sha256": "0c03d209ff036c60796236780f16f1be4216e561d99a95b7e93691bfd26a57c2"
+    },
+    "ui/art/weapons/arras-bullhead-192.webp": {
+      "sha256": "4751b1a65a9067e661df5ca66e02d31ab336154c62aea7c74eb01c40356b23fd"
+    },
+    "ui/art/weapons/bat-192.webp": {
+      "sha256": "18ec4bcc5d77a3dc1cc7d21c99669849f1dabbc3781eb0d471fb2677a52c824e"
+    },
+    "ui/art/weapons/brass-knuckles-192.webp": {
+      "sha256": "eea5f3f67c848f36d54d6d47edb5abf28dcf1734cf3b5b6b7ac34bfc607d74b4"
+    },
+    "ui/art/weapons/bushcraft-knife-192.webp": {
+      "sha256": "a9ee3ee1d47c540feb02726933b116b7d26888a9eb2f127e6dd6843dd49f419d"
+    },
+    "ui/art/weapons/bzi-vatra-192.webp": {
+      "sha256": "7a53b5a6f7017b5090edf88adbe23933a14f74a61e6b8bdff9069f6e221aac8c"
+    },
+    "ui/art/weapons/coil-shocker-192.webp": {
+      "sha256": "bf182a210b8f74260cc638196808ab2d1ed2cdabc06593e2ac6b37cd182bd4e7"
+    },
+    "ui/art/weapons/combat-knife-192.webp": {
+      "sha256": "b066ddf581303d2688ae445c7be8d1b3edfdae0d6d2a7287af1818838304420a"
+    },
+    "ui/art/weapons/deever-tech-dsg-192.webp": {
+      "sha256": "e936660f99fbb6ae56af75454b2320bc77c0dce390ba54f75cb7d8372ce251a2"
+    },
+    "ui/art/weapons/deever-tech-glr40-192.webp": {
+      "sha256": "5cb1b6bde6ffeb3a995de7c2ad53f73c89c1f0db04a564e0373f83b3afbecbd5"
+    },
+    "ui/art/weapons/diving-knife-192.webp": {
+      "sha256": "4d0e3927aa10f45aaa005fc3959aec46683861c06400fda886716d1791652ea4"
+    },
+    "ui/art/weapons/duke-1922-192.webp": {
+      "sha256": "e4e7e83eba7a6de9291449af27278fffbb4d24cc29ae71678d0b9e351c57b3b4"
+    },
+    "ui/art/weapons/duke-556-192.webp": {
+      "sha256": "e63d97addaedb0dcd0d6ef6bfd2a93798b983a0d1105d0b4a01bb09c31b2cfbf"
+    },
+    "ui/art/weapons/duke-556-clunker-192.webp": {
+      "sha256": "64d5acde773fbc60e7681b40c328589af899f3bfda41e80355f4765562bc660c"
+    },
+    "ui/art/weapons/duke-556-cockroach-xtreme-192.webp": {
+      "sha256": "c115b580d8a43f437dbf6b85f99682f8194e71662284515305a00a4630d5f579"
+    },
+    "ui/art/weapons/duke-556-cold-war-192.webp": {
+      "sha256": "9b301b662f637e0582c9704c7062a3f902b494e87ea97315ba55254eeda6b5a4"
+    },
+    "ui/art/weapons/duke-556-grx-192.webp": {
+      "sha256": "e1b48c740b55396d76571dfc568a5b4b1ba514353172ed53904270cb9a796979"
+    },
+    "ui/art/weapons/duke-556-kolt-associates-192.webp": {
+      "sha256": "ae061fe7e8f17e5500d59b067dc793598caf18ee888a24ce1a195e85dfbe73f1"
+    },
+    "ui/art/weapons/duke-556-rauls-cqb-192.webp": {
+      "sha256": "08590c97603b876fd2ee9fbbe4880e881ced4932339c08c05b58fd901b439720"
+    },
+    "ui/art/weapons/duke-556-rauls-heist-192.webp": {
+      "sha256": "1ecf3f8466fd42cc6e9079187a0edf6fd1342ab758425874f78a8ae35dafba44"
+    },
+    "ui/art/weapons/duke-556-star-spangled-192.webp": {
+      "sha256": "249fbdfbece256d0e6e50d4561dba40c7129c6021ba995bc4b03f9ba0963ef4e"
+    },
+    "ui/art/weapons/duke-mustang-357-192.webp": {
+      "sha256": "f43b339b762361c57850825984d69d50124133fd9ffb9ae69222d9bcdc5f12d0"
+    },
+    "ui/art/weapons/edc-knife-192.webp": {
+      "sha256": "18bfd87be4e4137f182e5c8259a3491257d891f98ae581885e8fb209d5c22247"
+    },
+    "ui/art/weapons/fairview-ff-50-192.webp": {
+      "sha256": "08009458ddb9c1735428b3842ca29073cc7518cc538cec885bfd809631cc70c6"
+    },
+    "ui/art/weapons/fairview-ff-sr-192.webp": {
+      "sha256": "cddcc700932bc073247c3d77efa8b28d46b19617d85b0b9fc730a4316a89b446"
+    },
+    "ui/art/weapons/fairview-kalinga-50-192.webp": {
+      "sha256": "e4bb33786954868c3a19260e96b5292d869b9f790b9a12709097c5d5194510c5"
+    },
+    "ui/art/weapons/fortune-son-gorse-425-192.webp": {
+      "sha256": "9a177e8dae463c4c7e2dd683b59a1bb958c0d15df86e72a7c225d9873ba7e2f2"
+    },
+    "ui/art/weapons/fortune-son-laird-350-192.webp": {
+      "sha256": "fac7fb9a0db2b9f0367d4bbd95cb2ed3c66628a9e86a19ff301b7161a5403177"
+    },
+    "ui/art/weapons/fortune-son-moreland-850-192.webp": {
+      "sha256": "9e73717d62810a92df07c1df994a42f563bd8046b4d7d3a54502b625697f715d"
+    },
+    "ui/art/weapons/frag-grenade-192.webp": {
+      "sha256": "e87c92a7f9193ada64ceae248f15d22f9a107d29639dcdda40dfa5c23585398d"
+    },
+    "ui/art/weapons/girardi-az1200-192.webp": {
+      "sha256": "52f2aa1d86f3d90e97353f32ec8a7618c30d95da24a5a011a250fda16dc775ad"
+    },
+    "ui/art/weapons/girardi-es18-192.webp": {
+      "sha256": "f5ea59ab159dfeecef9bfd71b4dc7032cf35d70607e78b5a01b2a5929bbefbe7"
+    },
+    "ui/art/weapons/girardi-es9-192.webp": {
+      "sha256": "6d718c37f1620b6cabc469d0297b489b094cd73b140f0848165d333c00a9a3c9"
+    },
+    "ui/art/weapons/girardi-super400-192.webp": {
+      "sha256": "538912abf47298cc145d897c41095bf6c3743dd767170884ad322cfcaa91f939"
+    },
+    "ui/art/weapons/girardi-verro-192.webp": {
+      "sha256": "0df6ccb26d87057d5771be32d762bd13a67d726b8f6d5cd22cc5341a496bab85"
+    },
+    "ui/art/weapons/goodwin-comshot-12-192.webp": {
+      "sha256": "a6a06ba2d3808f0eeb0b9ebf5b7c9fcb68dd5138b0ce2c6e5908856d379646fd"
+    },
+    "ui/art/weapons/goodwin-lmg-6-192.webp": {
+      "sha256": "1cab2b36530ef201b126d746a71f57d0c92dd7e51ee58859c36ba234cfcb73f8"
+    },
+    "ui/art/weapons/hawk-little-38-192.webp": {
+      "sha256": "4b6bb32fc649dc87fb8db5387a58eec304f21e98067a1c14faa19b416cdb6c47"
+    },
+    "ui/art/weapons/hawk-little-mediator-192.webp": {
+      "sha256": "e7dc2efdf142e5f4804ef4b3dfc1d14ed72f9a00e8b57d45e1c7abc4a1089903"
+    },
+    "ui/art/weapons/hawk-little-morgan-192.webp": {
+      "sha256": "980295cf8e7650572b1de5098a62a80be405110542917c46e7fda1452668c226"
+    },
+    "ui/art/weapons/hillinger-boomer-192.webp": {
+      "sha256": "72e5a71ba67263ac40853ded4281a70df05ea6857827d39a5a89d1ca5ef03294"
+    },
+    "ui/art/weapons/hillinger-heathen-192.webp": {
+      "sha256": "f131619468398c9a421bc4b61910f704e24cf55282c523494c8077bd8b4e1f90"
+    },
+    "ui/art/weapons/hillinger-m306-192.webp": {
+      "sha256": "4e010a11c96a133518cae2cf79d003b1e23eaaf33d8f8c05f696c0a4104dde62"
+    },
+    "ui/art/weapons/hillinger-m306-tmr-192.webp": {
+      "sha256": "b05391577266c4936117d1a4601a78a6234e46be81767115f8484c1587aadc1e"
+    },
+    "ui/art/weapons/hunting-knife-192.webp": {
+      "sha256": "d7473b89617077b136044077d442f559fd8b2e59d1269044e4a4081f2fac0f64"
+    },
+    "ui/art/weapons/klose-k17-192.webp": {
+      "sha256": "47138c86d255c7465d80cce4a0d15c752cd891704b234dde2677cf6cd371eb9f"
+    },
+    "ui/art/weapons/klose-k17-mcd-192.webp": {
+      "sha256": "09c583a896f5b11684fb7e3061fc48081dd570e05a71fa1d743467cdc8bf4919"
+    },
+    "ui/art/weapons/kozlov-hind-192.webp": {
+      "sha256": "1d5930b6bf979560efb370d8847e21cdeddfb480e008ba8ff935c57d4cbf6dda"
+    },
+    "ui/art/weapons/kozlov-kvga-12-192.webp": {
+      "sha256": "b3384b25f403795e533f6a0748544435acc0aa2b06fdf4d8d1e1bdabc33cfe6c"
+    },
+    "ui/art/weapons/kozlov-kz-59-192.webp": {
+      "sha256": "cbe5c5e33a70967e67ac93862838ea4f67519a5b9b1826e75e38ee2407795998"
+    },
+    "ui/art/weapons/mason-keen-longshot-192.webp": {
+      "sha256": "ba4a2f094337b831b650adfaf459530f5d71623b5c9750ea0574d064ee427302"
+    },
+    "ui/art/weapons/mason-keen-shortstraw-192.webp": {
+      "sha256": "dd092e1cb6636b0fdf308074a6ea24e9c0fcbe79369ca89bf27aa925d83aace2"
+    },
+    "ui/art/weapons/mediator-mossy-192.webp": {
+      "sha256": "573380235afced834f8d2bb6f818bf1390e7ae4c114d41961349cb6c9e2e3529"
+    },
+    "ui/art/weapons/molotov-192.webp": {
+      "sha256": "e5998178886ffafc05ae6056ad3716f08c1d690052db2a8cdcb3917877396c02"
+    },
+    "ui/art/weapons/nipper-38-assassin-192.webp": {
+      "sha256": "0db3f30d45e81d77a987641dcc4d22fe799f5fa0892f708620ea631017facac4"
+    },
+    "ui/art/weapons/nipper-38-low-point-192.webp": {
+      "sha256": "0ec913d11843ac370d36ed2edb9bdf56a2729f70c8f527771bf4d0f8224b47b2"
+    },
+    "ui/art/weapons/nipper-38-mahi-192.webp": {
+      "sha256": "d762ea46e3c6ce6b8e3467db9567bd3932ee893d81409d6a081e98f69755497c"
+    },
+    "ui/art/weapons/nipper-38-turnt-192.webp": {
+      "sha256": "806a5933e75c205b8dd07f225f3e27e69d472e27788a27784c28b86902e001b6"
+    },
+    "ui/art/weapons/nipper-38-zodiac-192.webp": {
+      "sha256": "094f3eaffb85771544aa8db70bd88eaf573f042d53c8d12c3a2b6505c4d1e1ef"
+    },
+    "ui/art/weapons/schlamm-drx-192.webp": {
+      "sha256": "a3d788d4eaa9e170a85330eef1e8d1f82d2882c4dd40c04774a33f900990e48b"
+    },
+    "ui/art/weapons/schlamm-dw-9-192.webp": {
+      "sha256": "4ad35c205dfeeec13823cf498c2d711eb65332b48bd8e992debf3858d831c83d"
+    },
+    "ui/art/weapons/scorpio-akulus-192.webp": {
+      "sha256": "8af83cabf060a9143fbc7cd4f4a61ad5a8420a654af0b9681eb39b2a5f5ac174"
+    },
+    "ui/art/weapons/scorpio-nipper-38-192.webp": {
+      "sha256": "0f16ca1163c4cdd72d19da87bda643c4136d8e8b51919de97b387787932fd9ec"
+    },
+    "ui/art/weapons/shrewsbury-drifter-192.webp": {
+      "sha256": "027f4847b523e418af4cbab7d67cd8b421ad286d309eb798dbe6a581200ab2ee"
+    },
+    "ui/art/weapons/shrewsbury-hobo-192.webp": {
+      "sha256": "1224f05d36902e4b66c0bc5b9f27d78775fe69e75e82d9b39e4e8832d5bd0029"
+    },
+    "ui/art/weapons/shrewsbury-sm-69-192.webp": {
+      "sha256": "24f1a8ae739edcf1ef0cc9b9c323d68622d030a6d90f109d044d3fd7e1f986e3"
+    },
+    "ui/art/weapons/shrewsbury-sms-01-192.webp": {
+      "sha256": "d2b457f744fa6fc3b4fb436aff967efad1b42301077d18ff41d4a76e5bcbee2c"
+    },
+    "ui/art/weapons/sticky-bomb-192.webp": {
+      "sha256": "e8a3d1de61d208c8736e20feb0962c04c2095cdc99647447fc49472de94c418b"
+    },
+    "ui/art/weapons/survival-knife-192.webp": {
+      "sha256": "8e541fb7bceed4de7af288bb3791ac7d4e1b04cc17dfcb454d661d9ab209d440"
+    },
+    "ui/art/weapons/switchblade-192.webp": {
+      "sha256": "07da654646f6204b84e0e1acfc7c49bf8c1906be17f905afebae2f4c40887155"
+    },
+    "ui/art/weapons/vom-feuer-vf-g1-192.webp": {
+      "sha256": "54cb81f1141ec4310c649990a3600b9aeffb67a1377248cba56b0e82b1bcc91f"
+    },
+    "ui/art/weapons/vom-feuer-vf5-192.webp": {
+      "sha256": "76dc189dc1674c46339e3267aea9b1ac0e03e3be07ff6e85c82ae6fb8ce6fdc1"
+    },
+    "ui/art/weapons/vom-feuer-vf5c-192.webp": {
+      "sha256": "35977b50c58b571437369237e814e45a29edeffa0e26112d3ab75cf07e982f35"
+    },
+    "ui/art/weapons/w22-kingfishers-192.webp": {
+      "sha256": "79a102af69fcd499c38b30756c52efe5601c731ebda00dabb2e9d06ae6cdf6a4"
+    },
+    "ui/art/weapons/w22-redneck-192.webp": {
+      "sha256": "2640b6a6616bda2253dab0aca1f9a13dadb2be7dd4a7a50dc9de5f534fadcaf7"
+    },
+    "ui/art/weapons/wortham-w-10-192.webp": {
+      "sha256": "c43476bb83e585d94afe12e8f4075bb2c80aa61c1f0016cc8edf6e6a5f3a4fdb"
+    },
+    "ui/art/weapons/wortham-w-14-192.webp": {
+      "sha256": "ba9d284088b6c005663357641cf04c2b59274203b1c1370675f0b4998c7d5d94"
+    },
+    "ui/art/weapons/wortham-w-22-192.webp": {
+      "sha256": "fabc20e077bc830bc330af76f59501bb3ad075d2b4689b5e6dcb7857f6ce6a9b"
+    },
+    "ui/art/weapons/wortham-wcr1-192.webp": {
+      "sha256": "bad880cb8701c6d83c7b836caf28e8cdff5c11ab61b50664750fc6848182c5f5"
+    },
+    "ui/art/weapons/zhang-wu-type-9-192.webp": {
+      "sha256": "4aba34c58857c04b1031224797eeabe682c508f023441b2da3f0695cffa3b1e1"
+    },
+    "ui/art/wordmark.svg": {
+      "sha256": "14522d08db6480bd3e3c531447dc01a39eb91a30701d443592c7c4a12b0788ec"
+    },
+    "ui/boot-check.js": {
+      "sha256": "856cd4d337570ed48cef0dd4ccb52b97a5fb41092b767cbf91e619c48c444d1b"
+    },
+    "ui/discord-invite.js": {
+      "sha256": "be4cd36b4b4164dcf923e4c5e0c618faf0334711286af9b87d44c78af23c6512"
+    },
+    "ui/fonts/Archivo-OFL.txt": {
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b"
+    },
+    "ui/fonts/Onest-OFL.txt": {
+      "sha256": "071195d8806e226faeee60259c28ca67b458227af5195a73f5cfcab06e3003bc"
+    },
+    "ui/fonts/archivo-display-italic.woff2": {
+      "sha256": "849c80de2b1240dc4d1f8751bf8c84d6cf8fa2339a419bba42fdb25a2c6b964c"
+    },
+    "ui/fonts/archivo-display.woff2": {
+      "sha256": "47ab7fb1f2ced6ea68cfdbe5c19e2a80777af8f8b88f272e9a3f518fe6f5ff75"
+    },
+    "ui/fonts/onest-text.woff2": {
+      "sha256": "aecd10bf45cc12a6c7b8156fe76ca2495e2cd4afaf28f0541bbe094a79b3b864"
+    },
+    "ui/garage3d.js": {
+      "sha256": "ea98c761fa8a5b571df8026d57b546f7708fc37a360ba89c3e3889458deda0eb"
+    },
+    "ui/garmentsearch.js": {
+      "sha256": "9a64758c186dfb587e68b4ec49a594d89fddee9feb03ac017e58ddb6f415ebc2"
+    },
+    "ui/guns3d.js": {
+      "sha256": "a2ef3e2ad2fecbc2524c20c2548a789c74750807b9b89771f438a88f326b1524"
+    },
+    "ui/i18n.js": {
+      "sha256": "fb6114371c0f45656863dbb87e30789bb9c62e58e5767878f97ee00aa9709ee9"
+    },
+    "ui/i18n/ar.json": {
+      "sha256": "6dfd38d2acb33b4e120c264ab4041f22b6c37f837075febd361344cdc79e8f31"
+    },
+    "ui/i18n/de.json": {
+      "sha256": "8fd07b39c6eb0a71ecf2027d173cec9e3a9a0b1d5ced61e0261472ddcac8bb82"
+    },
+    "ui/i18n/es.json": {
+      "sha256": "958b7e7c60de6031bbe3ac55ff7a97d630fc4527ebad765c04515320b716bd26"
+    },
+    "ui/i18n/fr.json": {
+      "sha256": "caf26e20393dfd2601da4fb91f83d25e0d35b20dc5f3c0b8af883f6a50b7d2b4"
+    },
+    "ui/i18n/it.json": {
+      "sha256": "94114640f3b1940b56600851ca90ad6193c8e751c0b40b255d382beef6ccb555"
+    },
+    "ui/i18n/ja.json": {
+      "sha256": "15cece511242b5aa9b1a486a32e30540d41170d4939e58a59282c0f011ca47da"
+    },
+    "ui/i18n/ko.json": {
+      "sha256": "f052071b884628d56877f8235182e311bed213b42c7208c62a266e4fbaf59481"
+    },
+    "ui/i18n/nl.json": {
+      "sha256": "7a1511d21eb9b48cba898f5513a923f343b61956ff930340e5586f83738bd6aa"
+    },
+    "ui/i18n/pl.json": {
+      "sha256": "8f677ba5bf06552dfb9d7fcfbc10b0175f56acb2bd012db1c17738a6422b6ad6"
+    },
+    "ui/i18n/pt-BR.json": {
+      "sha256": "181896ee08d8508bc55b79258708039537518bef8087c5f119001ba585399831"
+    },
+    "ui/i18n/ru.json": {
+      "sha256": "ab18a30738dff6b34ce2153a7141c691b9b992c86fc61be4ca88f10522efe6ec"
+    },
+    "ui/i18n/tr.json": {
+      "sha256": "11f205f98a64d17247dd092da76e0e1868ed590794515b6c3bb52410865d9dc4"
+    },
+    "ui/i18n/zh-CN.json": {
+      "sha256": "6f4bab5aa2c875969ac0a962ec66ee221e599db9de6724e82ea4f5b3beeeb29c"
+    },
+    "ui/icons-LICENSE.txt": {
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    "ui/index.html": {
+      "sha256": "d302608f0274375bfe0fc86a134c0311b7fecab9eb2cb3cd1c5c90de9386fdf0"
+    },
+    "ui/map/gamemap.bin.gz": {
+      "sha256": "47ec00abdd48f16188e5c117fe9c028fe364cf0cb0a207009bdaa154ec19ae5e"
+    },
+    "ui/map/ground.bin.gz": {
+      "sha256": "7c7b7bce04efa5dc011c0f34c0a177d3d29607f6fab0db6e0c78e008ccd4e483"
+    },
+    "ui/map/land.webp": {
+      "sha256": "0ded527c5fbe16d5f90f429aa48118841404d139d0b9e2a0580a29027602bf7f"
+    },
+    "ui/map/leonida.json": {
+      "sha256": "7ef732d918365b59bea9031f6058eeca488b7ec8fab63dc3fd6b85fa18358f15"
+    },
+    "ui/map/map3d.json": {
+      "sha256": "1b786649ea793d4e3857187bfd54ec161bacfdb10d727a8a5a2a0ec5cf876874"
+    },
+    "ui/map/minimap.bin.gz": {
+      "sha256": "cf2cb9c5bfcc76ee2efe98462383571a4f065089530d45030e43af033a17f0c4"
+    },
+    "ui/map/places-vehicles.json": {
+      "sha256": "cd94a8a4f124390b6c3f44bdf3f315ae2ff9b7c9a108096ded9f09ded7338bba"
+    },
+    "ui/map/places.json": {
+      "sha256": "2a8540f32a76a13db8cdf92d185f24c107f4fd4755c0e66665aca1f5e57ecda7"
+    },
+    "ui/map/world.bin.gz": {
+      "sha256": "9a12386b5e90d28afe8c9a114109aae6b2a8f45a1738bda6388363b87307712e"
+    },
+    "ui/map3d/data.js": {
+      "sha256": "aa75f644760669641723812913f9ea41f5d0055763cd05de0c5d9ebe4cbed309"
+    },
+    "ui/map3d/flat.js": {
+      "sha256": "4ba5093f010364389f0312f08a2d35eabcee6e082514bc78ac8e802362e17cac"
+    },
+    "ui/map3d/icons.js": {
+      "sha256": "404fc269863e4ff6a1aa9c96f9a01b8f959199e66a471afd4d42061ed1573435"
+    },
+    "ui/map3d/map3d.css": {
+      "sha256": "ed0848ff448503b76781493ecec4045808f85ff30834b8b8e13a3e87cb91ed83"
+    },
+    "ui/map3d/map3d.js": {
+      "sha256": "8fb870b5c69e95fb530808a3822d81da827de3f428f0fe32a337c0975a6bdd50"
+    },
+    "ui/map3d/model.js": {
+      "sha256": "ea058f9cda311146f7b53b013a9cdc51a2c72769945e6c094d690c7df87f0cb1"
+    },
+    "ui/map3d/paint.js": {
+      "sha256": "b8420f1515584472ceaab0b0721c580e16bba2c0865033da604c962abad217cf"
+    },
+    "ui/map3d/scene.js": {
+      "sha256": "cd3a1b5825f7e0279dcddb22cf60c69f7bc7b04e2b21167180c89f6b96f6b519"
+    },
+    "ui/mm-studio.css": {
+      "sha256": "950fe411c5a372ba9d128dbf2dc09ae5446763dff5149b3670ee7ed56b486c7e"
+    },
+    "ui/outfitshare.js": {
+      "sha256": "795f2ef71c3f5d1e317024988d3ffe820994930ab74b841441c9e2bacdf21d58"
+    },
+    "ui/platform-choice.css": {
+      "sha256": "4568edf774a9861929d309c4ee1b16378a5c31a0ebd7309e49f124af38dee764"
+    },
+    "ui/platform-choice.js": {
+      "sha256": "cb9f3e072307e95dc86fb9da2f967442b15c9cdb5111e73b2613e20265a46c84"
+    },
+    "ui/quality3d.js": {
+      "sha256": "e3fe2c5da86e637cdfaddea81dd146c7f1b73f10ceafbbaae5c264c05da91266"
+    },
+    "ui/sharecode2-data.js": {
+      "sha256": "90837c17ba8377b52a39f9418929acabcbdbbbda175f0b2d6d66856c8508d830"
+    },
+    "ui/sharecode2.js": {
+      "sha256": "f9c7a59337a384f5a7b909b841449e5f9619742a6bd06510be7c1b902c38be0b"
+    },
+    "ui/studio/studio-cars.json": {
+      "sha256": "8c70d8d0d2f1dceca02a28ee5739798a02768d1fbfc2a72f15060edaf3cdea10"
+    },
+    "ui/studio/studio-handling.json": {
+      "sha256": "033f6ca364bc6a89159cf943f4113cfc68e0f8f6568988a6a10fe548c62ec408"
+    },
+    "ui/styles.css": {
+      "sha256": "76e21087c8c27fdbddf7ac1653a5041543f0a10470b1be36b06bcfe4710b9d3b"
+    },
+    "ui/teleport-gamemap.js": {
+      "sha256": "637af87532f7ab4820814424e68eb177a51efed41d3892928218d30a18a11569"
+    },
+    "ui/teleport-map.js": {
+      "sha256": "72a9a5d6233f8fb82707c3f1b3c634f045dcaad101e32adc2ac5228476274c70"
+    },
+    "ui/teleport-places.js": {
+      "sha256": "f4e11b11daac908979ecfefdc32f7a6926da0ef68842ab2c447c12f05f4d6bee"
+    },
+    "ui/tested-status.js": {
+      "sha256": "650ae2452e05bae3dd40a296e3839f333ed733f9b25c8ff82034f05e8238471f"
+    },
+    "ui/tokens.css": {
+      "sha256": "2c106c1f1df6ef2a882cb0ed395221cce870b6db6651f6adc26c065556a84e24"
+    },
+    "ui/vendor/meshoptimizer/LICENSE.md": {
+      "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+    },
+    "ui/vendor/meshoptimizer/meshopt_decoder_reference.js": {
+      "sha256": "207f64595be3d5d0c0d728a981673c3fee8b4d9e671341831d556485d96de8dc"
+    },
+    "ui/vendor/three/LICENSE": {
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    },
+    "ui/vendor/three/build/three.module.min.js": {
+      "sha256": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
+    },
+    "ui/vendor/three/examples/jsm/controls/OrbitControls.js": {
+      "sha256": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e"
+    },
+    "ui/vendor/three/examples/jsm/environments/RoomEnvironment.js": {
+      "sha256": "85869bdd22f7cf0b22e68dcefe6cb710480af0f5c901a76f7a7764fd07fc8014"
+    },
+    "ui/vendor/three/examples/jsm/lines/LineMaterial.js": {
+      "sha256": "4a58808a6e3a48f2a98eb2a410022ae648f801eaae89d457fcd662b077a7cf27"
+    },
+    "ui/vendor/three/examples/jsm/lines/LineSegments2.js": {
+      "sha256": "9dcce823f86d7f00c4faa8c80ea3833fa86bf4957f394a1f64f3b126f6eea661"
+    },
+    "ui/vendor/three/examples/jsm/lines/LineSegmentsGeometry.js": {
+      "sha256": "213a12e0e1ea878495d4998817cb83b1945441f19194267dba108c3a9e8f31ac"
+    },
+    "ui/vendor/three/examples/jsm/loaders/GLTFLoader.js": {
+      "sha256": "45139faddd5aaf48ed2d62203d976e5cbd703db1a592de40527f9f6cf58abd44"
+    },
+    "ui/vendor/three/examples/jsm/utils/BufferGeometryUtils.js": {
+      "sha256": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6"
+    },
+    "ui/viewer3d.js": {
+      "sha256": "7f350a2c7bb35cba6756b7ebba151a569e7041cfcb61420ea8d26ac8375cd106"
+    },
+    "ui/wardrobe/CONTRACT.md": {
+      "sha256": "bc1d0b78eba0bd1f83369e85038dc1ea01481aba4c4f9debbeba6eae61828fd2"
+    },
+    "ui/wardrobe/avatar-stream.js": {
+      "sha256": "11b893be3e83f2c53ea4a91f485e8473b77664fd811eec64a2d177c2fec7f906"
+    },
+    "ui/wardrobe/browse.css": {
+      "sha256": "8c8e674b183894b9bc7c6fd2dc3908da9cf0abca6322fe022a76fca7f55f560d"
+    },
+    "ui/wardrobe/browse.js": {
+      "sha256": "334c1a3557a6cdb47409c3261622cbb05fc1d60b7e89831c92c0aa5a3d15e673"
+    },
+    "ui/wardrobe/builder.css": {
+      "sha256": "829cdee6738cb2017e7593d52e3299dda24b87673878f11520042d2ba89e6144"
+    },
+    "ui/wardrobe/builder.js": {
+      "sha256": "7185e70fe563dad8bee01b2405447696b7c80ce5b44b1aee2be853cdccc0708f"
+    },
+    "ui/wardrobe/bus.js": {
+      "sha256": "9815674c8f5fba53da8ab6e0a1628465dd7c8103d24f338caac3e6277a177c2e"
+    },
+    "ui/wardrobe/data.js": {
+      "sha256": "bec03375443dfd806a3186195b4002b4b92e6366d6ad3418bcffac94c2a1a803"
+    },
+    "ui/wardrobe/index.js": {
+      "sha256": "8fb3e27e96c31bc224253d8b1127ba35bd145cf27f9befc033e1785942800582"
+    },
+    "ui/wardrobe/lighting.css": {
+      "sha256": "c642a67fd641152c2403c4b6c8e2eb19d7613f306184f3c263969209ba1cc042"
+    },
+    "ui/wardrobe/lighting.js": {
+      "sha256": "655543d89f88e29826c9a3ac62ceca5222d97a68acb1ed1b1ab9d49a23219ecf"
+    },
+    "ui/wardrobe/looks.css": {
+      "sha256": "b372133fcb9ec818f9cccd27e40e478281d7386be489924bfacad61445461751"
+    },
+    "ui/wardrobe/looks.js": {
+      "sha256": "16995eece98868a5a3ab7b0733ba3d307a765196c7bf613f9e19881b9081d5d1"
+    },
+    "ui/wardrobe/photo.js": {
+      "sha256": "7efe8e8b2840cde74b5bf659b116f2b4ebe2e042650d6d661d8ab7a5ad5c49a7"
+    },
+    "ui/wardrobe/share.css": {
+      "sha256": "a73bd34d32c4e984e61d5261bba9fbc5afbd3c174a0b38392b9dfe891ca68029"
+    },
+    "ui/wardrobe/share.js": {
+      "sha256": "80d42f63361c77c183490302c771a264ad06d7fd48583942cc604cf8d05d3a3d"
+    },
+    "ui/wardrobe/shell.css": {
+      "sha256": "d0dfb102f632be05c8e3522bae5ed1ac0e8783c1ec79acdc5043989988aed837"
+    },
+    "ui/wardrobe/store.js": {
+      "sha256": "ec56381532de29de14c4b2a9a90edbd1a4b502d9acc2f85f02eb5e7ff3017656"
+    },
+    "ui/wardrobe/viewer-camera.js": {
+      "sha256": "0ba220fe4c3cecc0e5a354c48f0b57ce37e75a4bfe80082f138796c37fe29866"
+    },
+    "ui/wardrobe/viewer-hair.js": {
+      "sha256": "3252999f4db062706f3a2712f2bf693a98bfeca55c5104ff4becce059dd3f8f4"
+    },
+    "ui/wardrobe/viewer-look.js": {
+      "sha256": "9e7df2e55f0ea686d29bdb6eb8319c2631e9b7e51fa2e9f5092e9a12a4f5d6a6"
+    },
+    "ui/wardrobe/viewer-stances.js": {
+      "sha256": "3f37c1855fcee051f6452676352419e492ce6f5a26426cefb2cfc34d22371a86"
+    },
+    "ui/wardrobe/viewer-still.js": {
+      "sha256": "f7bd0bec874b23b867dc4528e6ddcf36d2bce5e1df31d6011b3d940a135aecf4"
+    },
+    "ui/wardrobe/viewer.css": {
+      "sha256": "0d7ecfea0f5a86c7e6315c02f27eda741d3d318aa61673f81323665c7a9295b6"
+    },
+    "ui/wardrobe/viewer.js": {
+      "sha256": "7ba886ac177899ba169ea1e890d4be5fc84a81e207df8a46ec8691bdbd24b393"
+    },
+    "ui/xbox-cloud.css": {
+      "sha256": "cef8584dba37367316fc6dd632b742c3957248269f6786f687fff2e61214edb8"
+    },
+    "ui/xbox-download.js": {
+      "sha256": "d60f410701b36e9c7351a553f39340a9c5a58cbaa5b28b169d12a545ee3da6f0"
+    },
+    "vendor/README.md": {
+      "sha256": "ac1a3b10d28f6806bf20ef924564f3719b82f4d691ec3a60b60eb6480af6ecb0"
+    },
+    "vendor/poc/dt_backend.py": {
+      "sha256": "466090bc2b90b4a61d4e9a7c691f92bb4cfb9f59cdd8d71d86726c7ae1a2ba98"
+    },
+    "vendor/poc/dt_discovery.py": {
+      "sha256": "828c5c2d580bd4ceaab6d5698bde210bc96cccf12fe6711194bf2f3d232fa862"
+    },
+    "vendor/poc/dt_download.py": {
+      "sha256": "7767a74829447929bd8885a4c448c70be5fbfb62e39eedc19f2275d063f73056"
+    },
+    "vendor/poc/dt_layout.py": {
+      "sha256": "6edbb9ad32a93e713cc011e7ae9cd6922822128e84d0873a0bd78982b64e4fe2"
+    },
+    "vendor/poc/dt_local_saves.py": {
+      "sha256": "7ec0c77dcb3ab0ef65f34909139e76015e74dd23d72ce5ecddcd7c032958dc24"
+    },
+    "vendor/poc/dt_metadata.py": {
+      "sha256": "709ba7e129da6dff4fd22bb73b27ca1dcac9452ab2a7836cdd8a2abcb2b19cf8"
+    },
+    "vendor/poc/dt_pair.py": {
+      "sha256": "f165b63754a292dd8e43e8f6dd141a3c24244fde70d719d4f6eb92964079704b"
+    },
+    "vendor/poc/dt_ppr_client.py": {
+      "sha256": "60a495ba29a16c60b7dfbe4788b225beffeb775e852f44c7b7c29a508b4d3da8"
+    },
+    "vendor/poc/dt_ppr_power.py": {
+      "sha256": "3e17aef139c6e52b762a4a91b0a05eccbf230c67842194706a92ad0bf40bd488"
+    },
+    "vendor/poc/dt_psk_client.py": {
+      "sha256": "4856f2588418e59a4f47518509c42384cc18c8d2a722171f566953a4f9abb71c"
+    },
+    "vendor/poc/dt_resign.py": {
+      "sha256": "12bd626487b65686d66dc094912d230b930192792022697590f3b885e019dc69"
+    },
+    "vendor/poc/dt_source.py": {
+      "sha256": "026f4b7ea89dd0548cd60e247ecd062d08298d079acd4a2883d9265d9437526e"
+    },
+    "vendor/poc/templates/single-save.db": {
+      "sha256": "839e2563aae5cda3e016324f896efb8a1aac17333c6c0d30caec2fba1dea13c7"
+    }
+  }
+}

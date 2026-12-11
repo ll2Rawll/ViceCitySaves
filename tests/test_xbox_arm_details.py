@@ -97,7 +97,8 @@ class Page(unittest.TestCase):
         # 1.53.0: the errors are the page's problem cards (their own Show details, with the job's detail and log);
         # errorDetails stays for a page without window.SGProblem
         self.assertIn("{code:j.error?.code||'xbox_cloud_failed',detail:j.error?.detail,log:j.log||[]}", self.JS)
-        self.assertEqual(self.JS.count('${errorDetails()}'), 1)
+        # Pending handoffs also expose the failed release/check detail and log.
+        self.assertEqual(self.JS.count('${errorDetails()}'), 2)
         self.assertIn('${problemHtml()||problemHtml(', self.JS)          # under the send step's error
         self.assertIn('problem || `<p class="sgxb-message"', self.JS)    # and the other steps'
 

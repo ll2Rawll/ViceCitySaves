@@ -150,13 +150,7 @@ def execute(storage,directory,after_path,progress=lambda *args,**kwargs:None,wai
                 raw=storage.download(atom['atom']);want=expected[atom['name']]
                 if len(raw)!=want['size'] or sha(raw)!=want['sha256']:raise ToolError('Cloud readback differs from the local files')
             status['state']='verified';record('CloudReadbackVerified')
-        journal['cloud_verified']=True;journal['outcome']='verified'
-        try:
-            backup(storage,after_path);journal['after']=str(after_path)
-        except Exception as exc:
-            journal['warning']='refresh_failed';journal['refresh_error']=type(exc).__name__
-        record('Complete')
-        return journal
+        journal['content_verified']=True
     except Exception as exc:
         journal['outcome']='partial-or-uncertain' if journal['containers'] else 'not-written'
         record('Failed',error_type=type(exc).__name__,index_update_confirmed=updated)
@@ -164,14 +158,76 @@ def execute(storage,directory,after_path,progress=lambda *args,**kwargs:None,wai
     finally:
         # also after an AcquireLock that got no answer (lock_ext still set): the cloud may have given the lock
         if locked or getattr(storage,'lock_ext',None):
-            try:storage.release_lock(uploaded=updated or update_attempted);record('ReleaseLock')
+            try:
+                storage.release_lock(uploaded=updated or update_attempted)
+                journal['release_confirmed']=True;record('ReleaseLock')
             except Exception as exc:
                 journal['lock_release_failed']=True;record('ReleaseLockFailed',error_type=type(exc).__name__)
+    # A successful read while our lock is held is not a completed handoff. In 1.57.0 a
+    # failed DELETE /lock?newSavesUploaded=true still returned "verified" to the UI.
+    if not journal.get('release_confirmed'):
+        journal['outcome']='finalize-pending';record('FinalizePending')
+        raise errors.CodedError('xbox_finalize_pending', 'The edited cloud files were read back, but releasing the upload lock was not acknowledged.')
+    return _complete(storage,directory,journal,after_path,record)
+
+
+def _complete(storage,directory,journal,after_path,record):
+    """Certify a stable, fresh cloud snapshot AFTER the upload lock was released."""
+    journal['cloud_verified']=False
+    try:
+        fresh=backup(storage,after_path)
+        for entry in journal['containers']:
+            actual=select_container(fresh,entry['name'])
+            manifest=read_json(safe_file(after_path,actual['manifest_path']))
+            actual_files={a['name']:{'size':a['size'],'sha256':a['sha256']} for a in actual['atoms']}
+            if reference_fingerprint(manifest)!=reference_fingerprint(entry['intended']) or actual_files!=entry['expected']:
+                raise errors.CodedError('xbox_cloud_copy_changed', 'The cloud copy changed after the upload lock was released.')
+        journal.update(after=str(after_path),cloud_verified=True,outcome='verified',verifiedAt=now())
+        journal.pop('lock_release_failed',None)
+        journal.pop('warning',None)
+        record('PostReleaseReadbackVerified');record('Complete')
+        return journal
+    except Exception as exc:
+        journal['outcome']='cloud-changed' if getattr(exc,'code',None)=='xbox_cloud_copy_changed' else 'verification-pending'
+        record('PostReleaseVerificationFailed',error_type=type(exc).__name__)
+        if isinstance(exc,errors.CodedError):raise
+        raise errors.CodedError('xbox_verify_pending', 'The upload lock was released, but the final cloud read-back did not finish.') from exc
+
+
+def resume(storage,directory,after_path,progress=lambda stage:None,wait=None):
+    """Finish an existing send only; never upload atoms or overwrite a cloud save."""
+    directory=Path(directory);journal=read_json(directory/'journal.json')
+    result=reconcile(storage,directory)  # validates account/game before any lock operation
+    if not result['cloud_verified']:
+        raise errors.CodedError('xbox_cloud_copy_changed', 'The cloud no longer matches this send. Nothing was overwritten.')
+    journal['cloud_verified']=False
+    def record(stage,**fields):
+        journal['events'].append({'time':now(),'stage':stage,**fields})
+        journal['stage']=stage;write_json(directory/'journal.json',journal);progress(stage)
+    if not journal.get('release_confirmed') or journal.get('lock_release_failed'):
+        try:
+            left=storage.release_leftover(uploaded=True) if hasattr(storage,'release_leftover') else None
+            if left=='failed':raise ToolError('The previous upload lock is still unconfirmed')
+            if left is None:
+                # Old releases may have lost the lock receipt. Obtain our own lock,
+                # then notify the service of the already-verified save, without rewriting it.
+                take_lock(storage,record,wait)
+                storage.release_lock(uploaded=True)
+            journal['release_confirmed']=True
+            journal.pop('lock_release_failed',None)
+            record('ReleaseLock')
+        except Exception as exc:
+            journal.update(lock_release_failed=True,outcome='finalize-pending')
+            record('ReleaseLockFailed',error_type=type(exc).__name__)
+            raise errors.CodedError('xbox_finalize_pending', 'The previous upload handoff is still unconfirmed.') from exc
+    return _complete(storage,directory,journal,after_path,record)
 
 
 def reconcile(storage,directory):
     directory=Path(directory);journal=read_json(directory/'journal.json');plan=read_json(directory/'plan.json')
-    if not same_target(journal['target'],storage.target):raise ToolError('Journal belongs to another game or account')
+    require_gta6(journal['target']);require_gta6(storage.target)
+    if not same_target(journal['target'],storage.target) or storage.identity.xuid!=journal['target']['xuid']:
+        raise ToolError('Journal belongs to another game or account')
     result=[]
     for entry in journal['containers']:
         actual,_=storage.manifest(entry['name']);matches=reference_fingerprint(actual)==reference_fingerprint(entry['intended'])
@@ -179,6 +235,10 @@ def reconcile(storage,directory):
             for a in atoms_of(actual):
                 raw=storage.download(a['atom']);want=entry['expected'][a['name']]
                 if len(raw)!=want['size'] or sha(raw)!=want['sha256']:matches=False;break
+            # The console can sync while this read is in progress. Certify neither
+            # a mixture of revisions nor data whose references changed mid-check.
+            again,_=storage.manifest(entry['name'])
+            if canonical(again)!=canonical(actual):matches=False
         result.append({'name':entry['name'],'verified':matches})
     verified=len(result)==len(plan['containers']) and all(r['verified'] for r in result)
-    return {'cloud_verified':verified,'containers':result,'before':journal['before'],'read_only':True}
+    return {'cloud_verified':verified,'containers':result,'before':journal['before'],'read_only':True,'checkedAt':now()}

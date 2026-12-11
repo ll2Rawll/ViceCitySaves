@@ -41,6 +41,13 @@ jobs:
           python -m unittest discover -s tests -p test_vicecity_fork.py -v
           python -m unittest discover -s tests -p test_xboxsave.py -v
           python -m pytest tests/test_custom_ammo.py tests/test_edit_order.py tests/test_stash_bank_ammo.py tests/test_vicecity_vehicles.py tests/test_streetbuilds.py tests/test_bmxbuilds.py tests/test_afterhours_looks.py tests/test_vehicle_underglow.py tests/test_vehicle_fuel.py tests/test_garage_upgrades.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py tests/test_garage_carstudio_157.py tests/test_garage_studiolists_157.py tests/test_garage_studiomerge_157.py tests/test_garage_studioparity_157.py tests/test_garage_standout_pick_157.py tests/test_garage_trunks.py tests/test_garage_trunks_add_157.py tests/test_garage_trunks_exp_157.py tests/test_garage_mods_157.py tests/test_holopaint_157.py tests/test_garage_plates_157.py tests/test_garage_handling_157.py tests/test_encfirst_157.py tests/test_diskfull_157.py tests/test_diskfull2_157.py tests/test_queuewait_253.py -q
+      - name: Xbox cloud and save delivery regression checks
+        shell: python
+        run: |
+          import subprocess, sys
+          from pathlib import Path
+          tests = sorted(str(p) for p in Path('tests').glob('test_xbox*.py'))
+          subprocess.run([sys.executable, '-m', 'pytest', *tests, 'tests/test_platforms.py', 'tests/test_upstream_audit.py', '-q'], check=True)
       - name: Build, install, launch, upgrade and uninstall
         shell: cmd
         run: scripts\build_windows.bat

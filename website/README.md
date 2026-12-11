@@ -44,7 +44,7 @@ Run the publisher without `--push` to preview the source tree. It requires the s
 
 ## Release downloads
 
-The primary download is the published `v0.8.1` Windows setup executable, which opens a dedicated desktop window and bundles Python and dependencies. Setup installs WebView2 automatically when needed. Windows instructions use three setup steps; macOS and Linux retain source ZIP links and terminal commands. The copy-commands control only appears for source setup. When a new app release is published, update all version labels, download links, setup folder names and release-note links together. Do not relabel source archives as native installers.
+The primary download is the published `v0.8.2` Windows setup executable, which opens a dedicated desktop window and bundles Python and dependencies. Setup installs WebView2 automatically when needed. Windows instructions use three setup steps; macOS and Linux retain source ZIP links and terminal commands. The copy-commands control only appears for source setup. When a new app release is published, update all version labels, download links, setup folder names and release-note links together. Do not relabel source archives as native installers.
 
 ## Credits & checks
 

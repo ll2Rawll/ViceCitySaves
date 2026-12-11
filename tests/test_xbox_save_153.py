@@ -265,8 +265,9 @@ class AfterASend(Base):
                 raise OSError('disk full')
             return real(storage, out)
         with patch('xbox_cloud.uploads.backup', no_after):
-            self.c.upload()
-        self.assertEqual(self.c.transfer['status'], 'verified')
+            with self.assertRaises(ToolError):
+                self.c.upload()
+        self.assertEqual(self.c.transfer['status'], 'finalize_pending')
         self.assertEqual(self.c.batch, first)
         self.assertFalse(self.c.public()['sent'])
 
@@ -280,7 +281,7 @@ class Page(unittest.TestCase):
     JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
     XB = (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8')
     NEW = ['Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.',
-           'Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.',
+           'No new local edits to send. Use Check cloud copy to confirm the last upload, then load the listed save on Xbox.',
            'Download Xbox saves first (step 3), then edit them.',
            'Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.']
 
@@ -302,7 +303,7 @@ class Page(unittest.TestCase):
     def test_the_codes_have_their_words(self):
         errors = cut(self.XB, '  const errors={', '\n  };')
         self.assertIn("xbox_no_changes:'Nothing to send yet:", errors)
-        self.assertIn("xbox_sent_already:'Nothing new to send:", errors)
+        self.assertIn("xbox_sent_already:'No new local edits to send.", errors)
         self.assertNotIn('No local changes to upload.', self.XB)
 
     def test_save_edits_refusals_show_next_to_the_button(self):
@@ -368,7 +369,7 @@ console.log(JSON.stringify(out));
         self.assertIn('Nothing to send yet: you haven’t changed anything in this download.', out['none'])
         self.assertIn(upload + ' disabled', out['none'])
         self.assertIn('Nothing sent yet.', out['none'])
-        self.assertIn('Sent and checked', out['sent'])
+        self.assertIn('Cloud upload completed and verified', out['sent'])
         self.assertNotIn(upload, out['sent'])                    # nothing new: the button waits for more edits
         self.assertIn('Download Xbox saves first (step 3), then edit them.', out['nodl'])
         for k in ('some', 'drafts'):                              # a send to make: no hint, the button on
