@@ -3808,10 +3808,22 @@
   }
 
   // ---- ammo
+  function onAmmoCustom(el) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    const d = draftOf(s.file), input = el.closest('.field')?.querySelector('input[data-edit="ammo"]');
+    if (!input) return;
+    (d.ammoCustomOn ??= {})[el.dataset.ammoCustom] = el.checked;
+    input.dataset.custom = String(el.checked);
+    input.max = el.checked ? el.dataset.customMax : input.dataset.max;
+    if (!el.checked && Number(input.value) > Number(input.max)) input.value = input.max;
+    onEdit(input);
+  }
+
   // 1.53.0 (rd3): the section opens with Fill all ammo and how full each character is; each ammo type is a card of one
   // size (what the save holds now, the box, Full); the weapons carried fold away, grouped by type
   function panelAmmo(s, d) {
-    const dm = draftOf(s.file).ammo || {}, cur = a => dm[`${a.inv}:${a.idx}`]?.newValue ?? a.value;
+    const draft = draftOf(s.file), dm = draft.ammo || {}, cur = a => dm[`${a.inv}:${a.idx}`]?.newValue ?? a.value;
     const by = inv => d.ammo.filter(a => a.inv === inv);
     const toFill = inv => by(inv).filter(a => a.full && cur(a) < a.full).length;
     const status = inv => { const n = toFill(inv); return !n ? 'Every ammo type is full.' : n === 1 ? '1 ammo type isn’t full.' : `${nf.format(n)} ammo types aren’t full.`; };
@@ -3822,13 +3834,17 @@
       const fold = carried.length ? `<details class="plat-more mg3-carried" data-keep="mg3Carried-${inv}" ${S.keep['mg3Carried-' + inv] ? 'open' : ''}><summary><span class="pm-text"><span>Weapons carried</span><span class="mg3-count">${nf.format(carried.length)}</span></span></summary>
           <div class="plat-more-body">${mg3Grouped(named, w => w.name, gunTile, 'weapons', `mg3-c${inv}`)}${unnamed ? `<p class="note">${unnamed === 1 ? '1 more isn’t identified yet.' : `${nf.format(unnamed)} more aren’t identified yet.`}</p>` : ''}</div></details>` : '';
       const cards = rows.map(a => {
-        const id = `mg3-a-${a.inv}-${a.idx}`;
+        const id = `mg3-a-${a.inv}-${a.idx}`, key = `${a.inv}:${a.idx}`;
+        const customMax = a.customMax || a.max;
+        const custom = !!a.full && (draft.ammoCustomOn?.[key] ?? (dm[key]?.custom === true || a.value > a.max));
         return `<div class="field mg3-card mg3-ammo"><div class="mg3-card-head"><span class="mg3-name" id="${id}">${esc(a.label)}</span></div>
             <p class="mg3-now"><span>In the save now:</span> <b class="fig">${a.full ? `${nf.format(a.value)} of ${nf.format(a.full)}` : nf.format(a.value)}</b></p>
-            <div class="inputs" data-scope="ammo-${inv}">${cell({kind: 'ammo', key: `${a.inv}:${a.idx}`, label: /^(thrown|molotov)/.test(a.type) ? 'How many' : 'Rounds', value: a.value, display: String(a.value), unit: 'count', type: 'int', min: 1, max: a.max,
-              attrs: `data-inv="${a.inv}" data-idx="${a.idx}" data-label="${esc(a.label + ', ' + who)}" data-full="${a.full || ''}" data-max="${a.max}"`,
+            <div class="inputs" data-scope="ammo-${inv}">${cell({kind: 'ammo', key, label: /^(thrown|molotov)/.test(a.type) ? 'How many' : 'Rounds', value: a.value, display: String(a.value), unit: 'count', type: 'int', min: 1, max: custom ? customMax : a.max,
+              attrs: `data-inv="${a.inv}" data-idx="${a.idx}" data-label="${esc(a.label + ', ' + who)}" data-full="${a.full || ''}" data-max="${a.max}" data-custom="${custom}" ${a.full ? `aria-describedby="${id}-custom-help"` : ''}`,
               extra: a.full ? `<button class="btn small" data-act="fill" data-to="${a.full}" aria-describedby="${id}">Full</button>` : `<button class="btn small" data-act="fill" data-to="${a.max}" aria-describedby="${id}">Max</button>`})}</div>
-            ${a.full ? '' : `<p class="help">Can go up to ${nf.format(a.max)}. The game’s full load for this isn’t known yet.</p>`}
+            ${a.full ? `<label class="toggle small mg3-custom"><input type="checkbox" role="switch" data-ammo-custom="${key}" data-custom-max="${customMax}" aria-describedby="${id} ${id}-custom-help" ${custom ? 'checked' : ''}><span class="track" aria-hidden="true"></span><span>Custom amount</span></label>
+              <p class="help" id="${id}-custom-help">Experimental: enter up to ${nf.format(customMax)}. The game may reduce it to ${nf.format(a.full)} on load. Full still uses the normal limit.</p>`
+              : `<p class="help">Can go up to ${nf.format(a.max)}. The game’s full load for this isn’t known yet.</p>`}
             <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p></div>`;
       }).join('');
       return `<section class="group mg3-who" aria-labelledby="mg3-ammo-${inv}"><div class="section-head"><h3 id="mg3-ammo-${inv}">${person(inv ? 'jason' : 'lucia', who)}</h3><div class="head-actions"><button class="btn small" data-act="fillall" data-scope="ammo-${inv}" ${toFill(inv) ? '' : 'disabled'}>Refill all</button></div></div>
@@ -3837,9 +3853,9 @@
     const any = toFill(0) + toFill(1);
     const hero = d.ammo.length ? `<div class="mg3-hero"><button class="btn primary mg3-big" data-act="mg3-ammo-all" ${any ? '' : 'disabled'}>${ic('ammo')}<span>Fill all ammo</span></button>
         <ul class="mg3-status" id="mg3-ammo-status" tabindex="-1">${[[0, 'lucia', 'Lucia'], [1, 'jason', 'Jason']].filter(([inv]) => by(inv).length).map(([inv, k, n]) => `<li>${person(k, n)}<span>${status(inv)}</span></li>`).join('')}</ul>
-        <p class="mg3-line is-ok">${sign('tested')}<span>Tested on a PS5. The game keeps up to a full load and cuts larger amounts back to it.</span></p></div>` : '';
+        <p class="mg3-line">${sign('caution')}<span>Custom amounts change the saved count, not the game’s ammo cap. In the project’s earlier PS5 test, the game reduced 9,999 rounds to the normal full load.</span></p></div>` : '';
     return `<div class="mg3 mg3-guns"><div class="section-head"><h2>Guns and ammo</h2>${testedBadge('guns')}
-        <p class="mg3-lead">Fill up Lucia’s and Jason’s ammo, and give them guns they don’t have yet.</p></div>
+        <p class="mg3-lead">Refill ammo or enter custom amounts for Lucia and Jason, and give them guns they don’t have yet.</p></div>
       ${hero}
       ${d.ammo.length ? block(0, 'Lucia') + block(1, 'Jason') : empty('Neither character is carrying ammo in this save.', 'ammo')}
       ${expFold('mammo', 'Missing ammo', consCount(draftOf(s.file).missingAmmo || {}), missingAmmoSection(s, d))}
@@ -18950,6 +18966,7 @@
       d[bucket][key] = kind === 'stat'
         ? {group: el.dataset.group, row: +el.dataset.row, base: +el.dataset.base, qual: +el.dataset.qual, owner: +el.dataset.owner, ...base}
         : {inv: +el.dataset.inv, idx: +el.dataset.idx, ...base, ...(kind === 'money' && stacksOn(s.file, key) ? {stacks: true} : {}),
+           ...(kind === 'ammo' && el.dataset.custom === 'true' ? {custom: true} : {}),
            ...(fix ? {repair: true} : {})};
     }
     mark(cellEl, !same, el);
@@ -20572,6 +20589,7 @@
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaGlow !== undefined || el.dataset.gaGlowAdd !== undefined || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined) onGarage(el);
     if (el.dataset.stacks && el.type === 'checkbox') onStacks(el);
+    if (el.dataset.ammoCustom && el.type === 'checkbox') onAmmoCustom(el);
     if (el.dataset.edit && el.type === 'checkbox') onEdit(el);
     if (el.dataset.raw && el.type === 'checkbox') onRaw(el);
     if (el.dataset.find === 'varies' || el.dataset.find === 'named' || el.dataset.find === 'game') {

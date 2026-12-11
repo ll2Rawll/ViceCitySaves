@@ -287,8 +287,8 @@ SLOT_AMMO = joaat('slotid_ammo')
 # standard type leaves in a real save. The full amount of grenades, sticky bombs, RPG and speargun ammo isn't known.
 AMMO_FULL = {'pistol': 100, 'shotgun': 100, 'marksman': 120, 'rifle': 300, 'sniper': 80,
              'revolver': 100, 'smg': 300, 'mg': 200, 'minigun': 300, 'sporting': 200}
-# The most Save Garage writes where the full load isn't known. Where it is, the full load is the limit: tested on a PS5,
-# the game cut 9,999 rounds back to a full load when it loaded the save.
+# Editor limit for unknown full loads and explicitly requested custom counts. This is not the int64 storage limit
+# or an in-game cap bypass: the upstream PS5 test cut 9,999 rounds back to a full load on loading.
 AMMO_MAX = 9999
 
 
@@ -302,7 +302,7 @@ def ammo(sec_txt):
             if item & M32 in AMMO_ITEMS and v['slot'][r] & M32 == SLOT_AMMO:
                 t = AMMO_ITEMS[item & M32]
                 out.append({'inv': n, 'idx': r, 'type': t, 'label': AMMO_LABELS[t], 'value': v['qty'][r],
-                            'full': AMMO_FULL.get(t), 'max': AMMO_FULL.get(t) or AMMO_MAX})
+                            'full': AMMO_FULL.get(t), 'max': AMMO_FULL.get(t) or AMMO_MAX, 'customMax': AMMO_MAX})
     return out
 
 
@@ -313,16 +313,20 @@ def _apply_ammo(txt, changes):
         a = current.get((int(ch['inv']), int(ch['idx'])))
         if not a or a['value'] != ch['value']:
             raise SaveError('stale_item')
+        custom = ch.get('custom', False)
+        if not isinstance(custom, bool):
+            raise SaveError('bad_value')
         nv = ch['newValue']
         if isinstance(nv, bool) or not isinstance(nv, (int, float)) or (isinstance(nv, float) and not nv.is_integer()):
             raise SaveError('bad_value')
         nv = int(nv)
-        if not 1 <= nv <= a['max']:
+        if not 1 <= nv <= (a['customMax'] if custom else a['max']):
             raise SaveError('out_of_range')
         if nv == a['value']:
             continue
         txt = money._set(txt, money._qty_span(txt, a['inv']), a['idx'], a['value'], nv)
-        log.append({'what': 'ammo', 'inv': a['inv'], 'type': a['type'], 'label': a['label'], 'from': a['value'], 'to': nv})
+        log.append({'what': 'ammo', 'inv': a['inv'], 'type': a['type'], 'label': a['label'], 'from': a['value'], 'to': nv,
+                    **({'custom': True, 'experimental': True} if a['full'] and nv > a['full'] else {})})
     return txt, log
 
 

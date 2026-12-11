@@ -2498,7 +2498,8 @@ def summarize(plog):
         if w == 'money':
             out.append({'kind': x.get('kind'), 'from': x.get('from'), 'to': x.get('to')})
         elif w == 'ammo':
-            out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
+            out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason')
+                        + (' — custom amount (experimental)' if x.get('custom') else ''),
                         'from': x['from'], 'to': x['to']})
         elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber'):
             label = str(x.get('label') or _completion_label(x))

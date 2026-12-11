@@ -71,6 +71,36 @@ def check_garage_features(request):
             'Bundled UI includes Fill all gas tanks and Purple underglow controls']
 
 
+def check_custom_ammo(request):
+    """Roundtrip custom counts through the installed executable, not the source engine."""
+    from test_custom_ammo import fixture, change, assert_only_counts, rows
+
+    sample = fixture()
+    opened = json.loads(request('/api/local-open?name=SARC0001', sample, 'application/octet-stream'))
+    edits = [change(sample, inv=0, count=4321, custom=True), change(sample, inv=1, count=9999, custom=True)]
+    request('/api/patch', json.dumps({'slot': opened['slots'][0]['file'],
+                                    'selectionId': opened['selectionId'], 'ammo': edits}).encode())
+    deadline = time.monotonic() + 60
+    while True:
+        state = json.loads(request('/api/state'))
+        if state['job']['status'] != 'running':
+            break
+        if time.monotonic() > deadline:
+            raise TimeoutError('Packaged custom ammo edit did not finish.')
+        time.sleep(.2)
+    assert state['job']['status'] == 'done', state['job']
+    result = request('/api/local-file?selectionId=' + opened['selectionId'])
+    assert_only_counts(sample, result, edits)
+    assert [a['value'] for a in rows(result) if a['type'] == 'pistol'] == [4321, 9999]
+    assert b'data-ammo-custom' in request('/app.js')
+    request('/api/local-close', json.dumps({'selectionId': opened['selectionId']}).encode())
+    reopened = json.loads(request('/api/local-open?name=SARC0001', result, 'application/octet-stream'))
+    assert request('/api/local-file?selectionId=' + reopened['selectionId']) == result
+    request('/api/local-close', json.dumps({'selectionId': reopened['selectionId']}).encode())
+    return ['Installed app writes and reopens custom ammo counts of 4,321 for Lucia and 9,999 for Jason; unrelated save values preserved',
+            'Bundled UI includes the Custom amount controls; no in-game cap bypass claimed']
+
+
 def check(installer):
     if sys.platform != 'win32':
         raise SystemExit('This check must run on Windows against the real setup executable.')
@@ -174,6 +204,7 @@ def check(installer):
             assert next(item for item in money.scan(edited)['items'] if item['kind'] == 'cash')['value'] == cash['value'] + 1
             report['checks'].append('Synthetic cash edit is saved and verified in exported bytes')
             report['checks'].extend(check_garage_features(request))
+            report['checks'].extend(check_custom_ammo(request))
             request('/api/quit', b'{}')
             assert process.wait(timeout=20) == 0
             process = None

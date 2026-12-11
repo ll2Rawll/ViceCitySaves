@@ -6,8 +6,8 @@ somewhere else in another save, so each edit is matched by what it is, not where
 
   * money: the same account or wallet (bank, BuckMe pending, Family Savings, bed stash, a character's cash), set to the same amount, at
     most what that save allows. The bank's extra stacks and the BuckMe limit fix go along only where that save has them.
-  * ammo: the same ammo type for the same character, at most its full load in that save. A type the character doesn't
-    carry there is left out.
+  * ammo: the same ammo type for the same character, at most its full load unless the edit explicitly requests a
+    custom count (up to AMMO_MAX, experimental). A type the character doesn't carry there is left out.
   * missingAmmo (the Ammo tab): ordinary ammo types that save's characters don't carry yet; types already carried there
     are dropped, and a character whose inventory that save can't change is left out with the reason.
   * stats: the same stat (its base, qualifier and owner hashes), set to the same value.
@@ -101,10 +101,11 @@ def _ammo(src, dst, changes, skipped):
         if not d:
             skipped.append({'part': 'ammo', 'label': _label(ch, 'Ammo'), 'why': 'not_carried'})
             continue
-        nv = min(int(round(ch['newValue'])), d['max'])
+        nv = ch['newValue'] if ch.get('custom') is True else min(int(round(ch['newValue'])), d['max'])
         if nv == d['value']:
             continue
-        out.append({'inv': d['inv'], 'idx': d['idx'], 'value': d['value'], 'newValue': nv, 'label': _label(ch, d['label'])})
+        out.append({'inv': d['inv'], 'idx': d['idx'], 'value': d['value'], 'newValue': nv, 'label': _label(ch, d['label']),
+                    **({'custom': ch['custom']} if 'custom' in ch else {})})
     return out
 
 
