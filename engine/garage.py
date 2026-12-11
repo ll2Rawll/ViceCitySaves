@@ -945,6 +945,7 @@ import garagevariants as gvar
 import vehiclewheels as vwheels
 import garagearmed as garm
 import vehicleunderglow as vglow
+import vehiclefuel as vfuel
 import money
 import savedit
 import standout
@@ -1831,8 +1832,9 @@ def _plates(v, recs):
             continue
         form, car['offset'], car['old'] = p
         car['plate'] = plate_text(car['old'])
-        car['why'] = 'street_record' if form != 'garage' else 'no_plate' if car['plate'] is None else None
-        car['tested'] = car['why'] is None
+        garage_form = form == 'garage' or vfuel.garage_extension(raw)
+        car['why'] = 'street_record' if not garage_form else 'no_plate' if car['plate'] is None else None
+        car['tested'] = car['why'] is None and form == 'garage'
         # a plate the editor can change but whose last position is blank: the game reads that as "no plate" and keeps the
         # car's registered plate (plate_halves refuses to write one now, but an older version or another editor could)
         car['reverts'] = car['why'] is None and car['old'][PLATE_LEN - 1:PLATE_LEN] in (b' ', b'\x00')
@@ -3377,7 +3379,10 @@ def _choice(choice):
     if set(choice) & UPGRADE_KEYS_TOP:
         raise fl.FeatureError('not_supported_yet')
     if set(choice) - {'add', 'properties', 'plates', 'upgrades', 'remove', 'replace', 'untag', 'untrack', 'tracker', 'experimental',
-                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs', 'underglow'}:
+                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs', 'underglow', 'refuelAll'}:
+        raise fl.FeatureError('bad_request')
+    refuel_all = choice.get('refuelAll', False)
+    if type(refuel_all) is not bool:
         raise fl.FeatureError('bad_request')
     # untrack: the record ids of parked cars whose tracker to take out (REMOVE TRACKER, _plan_untrack)
     untrack_raw = choice.get('untrack')
@@ -3855,7 +3860,8 @@ def _choice(choice):
         raise fl.FeatureError('experimental_only')
     return {'add': out, 'give': gives, 'ledger': ledger, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
-            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'underglow': underglow}
+            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'underglow': underglow,
+            'refuelAll': refuel_all}
 
 
 def _variant_of(a, mh, police, exp):
@@ -5477,7 +5483,7 @@ def apply(b, choice):
     look or variant with it)}], 'shared': [{'code': text | 'car': dict,
     'spot' | 'replace' (optional), 'plate' (optional), 'name' (optional)}] (experimental only: SHARED CARS),
     'underglow': [{'key': record id, 'purple': bool}] (experimental, bikes/military; an ordinary add takes
-    'purpleUnderglow': true too), 'experimental': bool,
+    'purpleUnderglow': true too), 'refuelAll': bool (fill compatible owned vehicle records, including adds), 'experimental': bool,
     'autosave': bool (optional)} -> (new bytes, log).
 
     remove and replace name a car by its record id (SaveKey, 8 hex or an int), by its spot id (the "<property>:<spot>"
@@ -5509,6 +5515,11 @@ def apply(b, choice):
     Adding it again skips an occupied spot only when the existing vehicle has the same model, preset, spec and parts."""
     req = _choice(choice)
     out, log = _apply(b, req)
+    if req['refuelAll']:
+        out, flog = vfuel.apply(out)
+        log += flog
+        if req['autosave'] and len(out) > AUTOSAVE_MAX:
+            raise fl.FeatureError('autosave_too_big')
     if req['tracker']:
         out, tlog = gt.apply(out)
         log += tlog
@@ -5980,6 +5991,8 @@ def read(b):
             if isinstance(rec, dict) and isinstance(rec.get(K_REC_ID), int):
                 rec_by_id.setdefault(rec[K_REC_ID] & M32, []).append(i)
         glow_states = vglow.states(v, recs_list)
+        fuel_states = vfuel.states(v, recs_list)
+        out['fuel'] = vfuel.summary(fuel_states)
         tags = _untag_state(v, _record_numbers(s))
         for r in v['vehicles']:
             par = v['by_guid'].get(r['parent_guid'])
@@ -6069,6 +6082,7 @@ def read(b):
                              # record's words (less tracker words) and per slot the part fitted (None: the stock) and the
                              # shop item under the car for it
                              'underglow': vglow.describe(glow_states.get(r['guid'])) if vglow.eligible(mh) else None,
+                             'fuel': {k: val for k, val in fuel_states[r['guid']].items() if k not in ('key', 'index')},
                              'modEdit': r['guid'] in car_mods and car_mods[r['guid']]['why'] is None,
                              'modWhy': (car_mods.get(r['guid']) or {'why': 'layout'})['why'],
                              'mods': _mods_view(car_mods.get(r['guid'])),

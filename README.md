@@ -183,6 +183,10 @@ Most use a road-car listing in ScooterBrothers while keeping their own model and
 
 Delivery, weapon behavior and stability vary by model/platform. The new page does not make boats, trains, props or known crash cases universally callable. [Full military instructions and player-report evidence](docs/VICECITYSAVES-VEHICLE-RESEARCH.md#military-vehicles).
 
+### Fill all gas tanks
+
+Go to **Garage → Your garages → Fill all gas tanks**, then save/export normally. This fills compatible owned vehicle records to 100%, including vehicles added in the same edit. Undo is available before saving; full tanks are unchanged and unsupported records are skipped. The saved fuel field and round trips are verified; an in-game gauge/persistence check is still pending. [Evidence and validation](docs/VEHICLE-FUEL.md).
+
 ### Purple underglow for bikes and military vehicles
 
 Enable **Experimental** in Garage. When adding a bike or military vehicle, select **Purple underglow** in its pending vehicle card. For an existing vehicle, open **Your garages → Change this car** or **Mod shop** and use the same checkbox. Save edits, then export/send the edited copy normally. Untick the checkbox to remove the purple lighting parts.

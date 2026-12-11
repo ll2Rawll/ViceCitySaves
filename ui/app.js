@@ -9416,7 +9416,7 @@
   };
   const gaOwnerOk = x => x === 'jason' || x === 'lucia' ? x : '';
   const gaOwnerLabel = x => x === 'jason' ? 'Jason' : x === 'lucia' ? 'Lucia' : 'Shared';
-  const gaCount = g => Object.keys(g?.underglow || {}).length + Object.keys(g?.add || {}).length + Object.keys(g?.give || {}).length + Object.keys(g?.plates || {}).length + gaUpCount(g?.upgrades) + Object.keys(g?.remove || {}).length + Object.keys(g?.replace || {}).length + Object.keys(g?.untag || {}).length + Object.keys(g?.untrack || {}).length + (g?.tracker ? 1 : 0) + Object.keys(g?.mods || {}).length + Object.keys(g?.swaps || {}).length + Object.keys(g?.mm || {}).length + Object.keys(g?.sirens || {}).length + Object.keys(g?.owners || {}).length + Object.keys(g?.shared || {}).length + (g?.moves || []).length + Object.keys(g?.specs || {}).length;
+  const gaCount = g => (g?.refuelAll ? 1 : 0) + Object.keys(g?.underglow || {}).length + Object.keys(g?.add || {}).length + Object.keys(g?.give || {}).length + Object.keys(g?.plates || {}).length + gaUpCount(g?.upgrades) + Object.keys(g?.remove || {}).length + Object.keys(g?.replace || {}).length + Object.keys(g?.untag || {}).length + Object.keys(g?.untrack || {}).length + (g?.tracker ? 1 : 0) + Object.keys(g?.mods || {}).length + Object.keys(g?.swaps || {}).length + Object.keys(g?.mm || {}).length + Object.keys(g?.sirens || {}).length + Object.keys(g?.owners || {}).length + Object.keys(g?.shared || {}).length + (g?.moves || []).length + Object.keys(g?.specs || {}).length;
   // a pick's key: its spot (one car a spot), its edition car, or a car copied without a spot; uid keeps a pick's place and
   // its controls' ids while its spot changes
   const gaKey = a => a.edition ? 'e:' + a.model : a.spot ? 's:' + a.spot : 'a:' + a.model + ':' + a.uid;
@@ -9426,6 +9426,7 @@
   function gaMerge(d, e, sameSave = false) {
     const g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, moves: [], specs: {}, exp: false, seq: 0}), had = {}, got = {};
     g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.underglow ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.specs ||= {};
+    if (e.refuelAll === true) g.refuelAll = true;
     // These targets belong to the original save. Restore them when reopening that save only.
     if (sameSave) {
       // shared cars (vehicleshare.py): their spot or the car they replace is this save's; the engine checks the car again
@@ -9547,7 +9548,7 @@
     // shared cars (vehicleshare.py): experimental, so the edit says so; a car to replace that another pick takes out is left
     const shared = Object.values(g.shared || {}).filter(x => x.spot || (x.replace && !g.remove?.[x.replace] && !g.replace?.[x.replace]))
       .map(x => ({car: x.car, ...(x.spot ? {spot: x.spot} : {replace: x.replace}), ...(x.plate ? {plate: x.plate} : {}), ...(x.name ? {name: [...x.name]} : {})}));
-    return {...(underglow.length ? {underglow} : {}), ...(shared.length ? {shared, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length ? {properties: {give}} : {}), ...(plates.length ? {plates} : {}),
+    return {...(g.refuelAll ? {refuelAll: true} : {}), ...(underglow.length ? {underglow} : {}), ...(shared.length ? {shared, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length ? {properties: {give}} : {}), ...(plates.length ? {plates} : {}),
             ...(upgrades.length ? {upgrades} : {}), ...(remove.length ? {remove} : {}), ...(replace.length ? {replace} : {}),
             ...(untag.length ? {untag} : {}), ...(untrack.length ? {untrack} : {}), ...(g.tracker ? {tracker: true} : {}), ...(g.exp ? {experimental: true} : {})};
   }
@@ -9561,7 +9562,7 @@
     (e.shared || []).map(x => [JSON.stringify(x.car || {}), x.spot || '', x.replace || '', x.plate || '', (x.name || []).join(',')]).sort(),
     (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed]),
     (e.specs || []).map(x => [x.key, !!x.police]).sort(), (e.underglow || []).map(x => [x.key, x.purple]).sort(),
-    (e.add || []).map(a => !!a.purpleUnderglow)]) : '';
+    (e.add || []).map(a => !!a.purpleUnderglow), !!e.refuelAll]) : '';
   // the save's data, indexed once: the properties by id, the models by id with their search text, in list order
   function gaIndex(G) {
     if (G._ix) return G._ix;
@@ -10401,7 +10402,7 @@
     const mineStaged = Object.keys(g.remove || {}).length + Object.keys(g.replace || {}).length
       + Object.keys(g.plates || {}).length + Object.values(g.upgrades || {}).reduce((a, x) => a + (x?.length || 0), 0)
       + Object.keys(g.sirens || {}).length + Object.keys(g.underglow || {}).length + Object.keys(g.owners || {}).length + (g.moves || []).length
-      + Object.keys(g.untag || {}).length + Object.keys(g.untrack || {}).length + (g.tracker ? 1 : 0);
+      + Object.keys(g.untag || {}).length + Object.keys(g.untrack || {}).length + (g.tracker ? 1 : 0) + (g.refuelAll ? 1 : 0);
     const propStaged = Object.keys(g.give || {}).length;
     const addActive = !!(S.ga.replaceFor?.file === s.file || gaTarget(s.file, plan));
     const tabs = [
@@ -10685,6 +10686,7 @@
   // Parked-car customization summary strip: compact plate tag + installed/pending upgrade chips at a glance
   function gaCarMeta(file, v, open) {
     const G = S.garage[file], g = gaDraft(file), pills = [];
+    if (v.fuel?.editable && (v.fuel.fraction != null || g.refuelAll)) pills.push(`<span class="ga-mod-chip${g.refuelAll && v.fuel.fraction !== 1 ? ' is-done' : ''}">${g.refuelAll && v.fuel.fraction !== 1 ? 'Fuel → 100%' : `Fuel ${Math.round(v.fuel.fraction * 100)}%`}</span>`);
     const plateEdit = v.key && g.plates[v.key], shownPlate = plateEdit ? plateEdit.to : v.plate;
     if (shownPlate) {
       pills.push(`<span class="ga-mini-plate${plateEdit ? ' is-edited' : ''}"${v.key ? ` id="ga-mp-${esc(v.key)}"` : ''} data-no-i18n dir="ltr" title="${esc(T('License plate'))}">${esc(shownPlate)}</span>`);
@@ -10818,6 +10820,19 @@
       return {pid, xs, main, head, mainSpots, parkLists, allSpots, planned: xs.some(x => x.planned)};
     });
   }
+  function gaFuelBar(file) {
+    const G = S.garage[file], g = gaDraft(file), f = G?.fuel;
+    if (!f) return '';
+    const additions = [...Object.values(g.add), ...Object.values(g.replace), ...Object.values(g.shared)].length;
+    const possible = f.ready > 0 || additions > 0;
+    const status = g.refuelAll ? 'Fuel will be set to 100% when you save.'
+      : `${nf.format(f.ready)} ready to fill · ${nf.format(f.full)} already full${f.skipped ? ` · ${nf.format(f.skipped)} skipped` : ''}`;
+    return `<div class="ga-fuel-bar${g.refuelAll ? ' is-changed' : ''}"><div><strong>Garage fuel</strong>
+      <span class="note" role="status">${esc(status)}</span>
+      <span class="note">All compatible owned vehicles, including new additions. Bicycles, trailers and unsupported records are skipped.</span></div>
+      <button type="button" class="btn small${g.refuelAll ? ' quiet' : ''}" data-act="ga-refuel" aria-pressed="${!!g.refuelAll}" ${!g.refuelAll && !possible ? 'disabled' : ''}>${g.refuelAll ? 'Undo refill' : 'Fill all gas tanks'}</button></div>`;
+  }
+
   function gaGarages(s, plan) {
     const G = S.garage[s.file], X = gaIndex(G), g = gaDraft(s.file);
     const groups = gaPropGroups(plan);
@@ -10854,6 +10869,7 @@
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
         <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Mod shop.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
+      ${gaFuelBar(s.file)}
       <div class="ga-mine-bar">
         <span class="search ga-mine-search">${ic('search')}<input type="search" id="ga-mine-q" placeholder="Search your vehicles, plates or garages" aria-label="Search your vehicles" value="${esc(S.ga.mineQ || '')}" data-ga-mine-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <h4 class="ga3-h" id="ga3-gpick-h"><span class="ga3-h-n" aria-hidden="true">1</span>Pick a garage</h4>
@@ -14236,7 +14252,8 @@
     const X = gaIndex(G), name = id => X.byId.get(id)?.label || id, prop = id => gaPropName(X.props.get(id)) || id;
     const plate = a => a.record === 'donor' ? `, plate ${a.plate || gaStandout(X, a)?.plate || GA_DONOR}` : '';
     const carAt = spot => gaCarAt(file, spot).label;
-    return [...adds.map(a => {
+    const fuel = g.refuelAll ? [{label: 'Fill all gas tanks', value: 'Compatible owned vehicles', newValue: '100% fuel, including new additions'}] : [];
+    return [...fuel, ...adds.map(a => {
       if (a.edition) { const e = (G.editionCars || []).find(x => x.model === a.model); return {label: `Edition car added: ${e?.label || name(a.model)} (${e?.edition || ''})`, value: '', newValue: (a.record === 'donor' ? 'delivered' : 'waiting for delivery') + plate(a)}; }
       const [pid, x, y] = (a.spot || '').split(':');
       const pv = a.police && a.variant ? gaVariant(X.byId.get(a.model), a.variant) : null;
@@ -17611,6 +17628,7 @@
     ['Merge Cars · Wheels & tyres', [W_EDIT, W_GA], 'donor custom parts monster truck marshall tyres tires wheels rim transplant', {tab: 'garage', ga: 'merge', find: 'Wheels & tyres'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
     ['Custom builds', [W_EDIT, W_GA], '20 curated supercars sports rims street art max upgrades custom cars', {tab: 'garage', ga: 'builds'}],
+    ['Fill all gas tanks', [W_EDIT, W_GA], 'fuel petrol gas refill refuel full garage tanks', {tab: 'garage', ga: 'mine'}],
     ['Purple underglow', [W_EDIT, W_GA], 'neon glow purple bikes bmx motorcycles military lights experimental', {tab: 'garage', ga: 'mine'}],
     ['Military vehicles', [W_EDIT, W_GA], 'military army tank rhino apc buzzard cargobob lazer patriot ridgway valkyrie armed scooterbrothers', {tab: 'garage', ga: 'military'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
@@ -19718,6 +19736,11 @@
       const s = slotOf(S.slot), G = s && S.garage[s.file];
       if (!G || G.failed || G.problem) return;
       const g = gaDraft(s.file), list = () => { const m = $('#ga-models'); if (m) m.innerHTML = gaModelList(s, gaPlan(s.file), gaCanAdd(s.file, gaPlan(s.file))); };
+      if (a === 'ga-refuel') {
+        g.refuelAll = !g.refuelAll; gaTidy(s.file); gaRender();
+        $('[data-act="ga-refuel"]')?.focus({preventScroll: true});
+        return;
+      }
       if (a === 'ga-sub') {
         const sub = b.dataset.sub;
         if (['mine', 'studio', 'merge', 'add', 'builds', 'military', 'police', 'special', 'props', 'share'].includes(sub)) { S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }

@@ -359,3 +359,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,text
 .ga-glow-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #b78aff; }
 .ga-underglow .ga-mod-note { margin: 7px 0 0; }
 .ga-underglow .ga-flag { margin-top: 6px; }
+/* A compact bulk action; keep the garage grid in view on smaller displays. */
+.ga-fuel-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; margin:8px 0; border:1px solid var(--sg-line-2); border-radius:12px; background:var(--sg-surface-1); }
+.ga-fuel-bar > div { display:grid; gap:3px; min-width:0; }
+.ga-fuel-bar .note { margin:0; font-size:12px; }
+.ga-fuel-bar .btn { flex-shrink:0; }
+.ga-fuel-bar.is-changed { border-color:#62d8cb70; background:#62d8cb0b; }
+@media (max-width:540px) { .ga-fuel-bar { align-items:stretch; flex-direction:column; gap:8px; } .ga-fuel-bar .btn { align-self:flex-start; } }
