@@ -39,9 +39,12 @@ ADMIN_HOW = ('Right-click Save Garage on the desktop or in the Start menu, then 
 
 class AdminLine(unittest.TestCase):
     def test_off_windows_it_cannot_tell(self):
-        self.assertIsNone(native_bridge.elevated())
-        self.assertIsNone(native_bridge.process_state(1234))
-        self.assertEqual(native_bridge.admin_line(), 'Save Garage as administrator: unknown')
+        # Test the non-Windows branch on every host, including the Windows
+        # release runner (which may itself be elevated).
+        with patch.object(native_bridge, 'os', SimpleNamespace(name='posix')):
+            self.assertIsNone(native_bridge.elevated())
+            self.assertIsNone(native_bridge.process_state(1234))
+            self.assertEqual(native_bridge.admin_line(), 'Save Garage as administrator: unknown')
 
     def test_each_answer(self):
         for value, word in ((True, 'yes'), (False, 'no'), (None, 'unknown')):

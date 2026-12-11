@@ -1,4 +1,4 @@
-# Xbox delivery audit — ViceCitySaves 0.8.2
+# Xbox delivery audit — ViceCitySaves 0.8.3
 
 The reported failure was the whole edited save not appearing after the app's Xbox cloud / Send back flow. No physical Xbox or signed-in account is available in the build environment. This audit therefore separates source completeness, a reproducible delivery defect, and the remaining hardware check.
 
