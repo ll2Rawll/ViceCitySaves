@@ -56,7 +56,7 @@ class FakeGarlicSaves:
         self.made, self.sent, self.checked, self.results = 0, 0, [], 0
         self.lock = threading.Lock()
 
-    def __call__(self, args, timeout=320, key=True, data=None, stall=None):
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None, cwd=None):
         url = next(a for a in reversed(args) if a.startswith('http'))
         with self.lock:
             if args[:2] == ['-X', 'POST']:
@@ -69,7 +69,10 @@ class FakeGarlicSaves:
             if url.endswith('/result'):
                 self.results += 1
                 if '-o' in args:            # a save job's result, downloaded to a file
-                    with zipfile.ZipFile(args[args.index('-o') + 1], 'w') as z:
+                    dest = Path(args[args.index('-o') + 1])
+                    if cwd is not None and not dest.is_absolute():
+                        dest = Path(cwd) / dest
+                    with zipfile.ZipFile(dest, 'w') as z:
                         z.writestr('image', IMAGE)
                     return 200, {}, b''
                 return answer(KEYS)
@@ -118,6 +121,12 @@ class SaveJobs(unittest.TestCase):
         self.assertEqual(self.encrypt(g), IMAGE)
         self.assertEqual((fake.sent, fake.made, fake.results), (1, 1, 1))     # one job, kept, never sent again
         self.assertGreaterEqual(len(fake.checked), 14)
+
+    def test_windows_relative_curl_paths_keep_the_one_job_roundtrip(self):
+        fake = FakeGarlicSaves(checks=['queued', 'running'], then='done')
+        with patch.object(garlic, 'CURL_RELATIVE', True):
+            self.assertEqual(self.encrypt(new_garlic(fake=fake)), IMAGE)
+        self.assertEqual((fake.sent, fake.made, fake.results), (1, 1, 1))
 
     def test_the_wait_is_the_setting_not_the_old_twenty_minutes(self):
         fake = FakeGarlicSaves(then='queued')
@@ -262,8 +271,20 @@ class Keys(unittest.TestCase):
     def test_it_stops_asking_when_nobody_waits_any_more(self):
         fake = FakeGarlicSaves(then='queued')
         gone = time.monotonic() + 0.3
-        out, g, seen = self.derive(fake, wait=None, wanted=lambda: time.monotonic() < gone)
-        self.assertIsInstance(out, garlic.GarlicError)
+        workers, thread_type = [], threading.Thread
+        def track(*args, **kwargs):
+            worker = thread_type(*args, **kwargs)
+            workers.append(worker)
+            return worker
+        with patch.object(garlic.threading, 'Thread', side_effect=track):
+            out, g, seen = self.derive(fake, wait=None, wanted=lambda: time.monotonic() < gone)
+            self.assertIsInstance(out, garlic.GarlicError)
+            # Cancellation can return while a status request is already in flight. Require
+            # every fake worker to stop, then prove that no further polling is scheduled.
+            for worker in workers:
+                worker.join(timeout=1)
+                self.assertFalse(worker.is_alive(), 'cancelled key request kept polling')
+        self.assertEqual(fake.made, 1)
         n = len(fake.checked)
         time.sleep(0.15)
         self.assertEqual(len(fake.checked), n)

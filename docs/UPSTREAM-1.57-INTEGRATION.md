@@ -1,6 +1,6 @@
 # Save Garage 1.57.0 integration
 
-ViceCitySaves v0.8.0 merges upstream tag `v1.57.0`, commit `381f458fe8096cbaddc3eef4947fb0f0f3eeedd1`, from the previous common base `1ce831edcaaba47e45a57733a44b97c83ffeb064`. This is an engine and interface update, not a version-label change.
+ViceCitySaves v0.8.1 merges upstream tag `v1.57.0`, commit `381f458fe8096cbaddc3eef4947fb0f0f3eeedd1`, from the previous common base `1ce831edcaaba47e45a57733a44b97c83ffeb064`. This is an engine and interface update, not a version-label change.
 
 ## Additions retained
 
