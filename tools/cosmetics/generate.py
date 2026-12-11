@@ -1,4 +1,4 @@
-"""Build optional purple-underglow imports using synthetic saves only.
+"""Build optional cosmetic experiments using synthetic saves only.
 
     python tools/cosmetics/generate.py [--check]
 
@@ -7,6 +7,7 @@ This checks serialization, NOT the appearance or delivery of a vehicle in game.
 It does not modify the built-in presets or an uploaded/player save.
 """
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
 
@@ -24,6 +25,9 @@ PURPLE = (
     ('side', 0x924557af, 0xdb27eec9),
 )
 NOTE = 'Experimental purple underglow transfer. Save-format tested; in-game appearance unverified.'
+PATTERN_DATA = json.loads(Path(__file__).with_name('pattern-slots.json').read_text())
+PATTERNS = frozenset(word for words in PATTERN_DATA['patterns'].values()
+                     for word in (words[i:i + 8] for i in range(0, len(words), 8)))
 
 
 def with_purple(car):
@@ -44,6 +48,28 @@ def with_purple(car):
             raise ValueError('The build already contains an underglow entry')
         result['words'].append(f'{word:08x}')
         result['rows'].append([f'{item:08x}', slot, False, 1])
+    vs.catalogue_check(result)
+    return result
+
+
+def with_cyberlines(car):
+    """Pattern-only experiment on the clean templates produced by builds().
+
+    Replace only group 46268fee. Preserve paint, ordinary livery, all other
+    parts and all inventory rows. This does NOT reproduce the donor's whole
+    shop transaction, nor support arbitrary edited saves with bought pattern
+    entries. Factory patterns can exist without ordinary livery entries.
+    """
+    original = vs.check_car(car)
+    result = deepcopy(original)
+    chosen = PATTERN_DATA['nativeCyberlines7'].get(original['model'], '2f5d8514')
+    existing = [word for word in original['words'] if word in PATTERNS]
+    if len(existing) > 1:
+        raise ValueError('The source has multiple customizable patterns')
+    if existing:
+        result['words'][result['words'].index(existing[0])] = chosen
+    else:
+        result['words'].append(chosen)
     vs.catalogue_check(result)
     return result
 
@@ -69,17 +95,35 @@ def builds():
     return out
 
 
+def pattern_builds(pairs, purple=False):
+    out = []
+    for original, glow in pairs:
+        variant = with_cyberlines(with_purple(original) if purple else original)
+        title = glow['label'].replace(' / Purple glow', '')
+        title += ' / Cyberlines 7' + (' + purple' if purple else '')
+        native = original['model'] in PATTERN_DATA['nativeCyberlines7']
+        note = ('Catalogue Cyberlines 7; target paint retained. In-game appearance unverified.' if native else
+                'Experimental pattern transplant; target paint retained. In-game appearance unverified.')
+        if original['model'] in MILITARY:
+            note = 'Experimental native base; no delivery alias/Armed selection. Pattern appearance unverified.'
+        out.append((original, dict(variant, label=title, note=note)))
+    return out
+
+
 def main():
-    cars = [variant for _, variant in builds()]
-    path = ROOT / 'extras' / 'purple-underglow.sgvehicle.json'
-    text = vs.build_file(cars) + '\n'
-    if '--check' in sys.argv:
-        if path.read_text() != text:
-            raise SystemExit('Regenerate extras/purple-underglow.sgvehicle.json')
-    else:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
-    print(f'{len(cars)} optional purple-underglow imports; no gameplay compatibility claimed')
+    base = builds()
+    for name, pairs in [('purple-underglow', base),
+                        ('cyberlines7-pattern', pattern_builds(base)),
+                        ('cyberlines7-purple', pattern_builds(base, purple=True))]:
+        path = ROOT / 'extras' / (name + '.sgvehicle.json')
+        text = vs.build_file([variant for _, variant in pairs]) + '\n'
+        if '--check' in sys.argv:
+            if path.read_text() != text:
+                raise SystemExit('Regenerate ' + str(path.relative_to(ROOT)))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        print(f'{name}: {len(pairs)} optional imports; gameplay compatibility unverified')
 
 
 if __name__ == '__main__':

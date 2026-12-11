@@ -1,0 +1,1087 @@
+{
+  "scope": "Part identity elimination; shared values may still be visual dependencies.",
+  "sameVehicle": true,
+  "catalogueSha256": "8c70d8d0d2f1dceca02a28ee5739798a02768d1fbfc2a72f15060edaf3cdea10",
+  "counts": {
+    "addedParts": 103,
+    "removedParts": 78,
+    "alsoOnOtherModels": 79,
+    "remainingAfterSharingCheck": 24,
+    "knownUnrelatedAmongRemaining": 8,
+    "unresolvedAmongRemaining": 14,
+    "addedRows": 32
+  },
+  "categories": {
+    "body_or_other_known_mod": 4,
+    "customizable_pattern": 1,
+    "interior": 6,
+    "ordinary_livery": 1,
+    "paint_finish": 3,
+    "performance": 5,
+    "underglow": 3,
+    "unresolved": 67,
+    "wear": 7,
+    "wheels": 6
+  },
+  "addedParts": [
+    {
+      "part": "008b11db",
+      "category": "wear",
+      "name": null,
+      "slots": [
+        "wear"
+      ],
+      "otherModelCount": 10
+    },
+    {
+      "part": "01721334",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "03b0dbd7",
+      "category": "performance",
+      "name": "cmn_statmod_induction_turbo_3",
+      "slots": [],
+      "otherModelCount": 14
+    },
+    {
+      "part": "0487aacd",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "04c6f686",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "05f7b77f",
+      "category": "performance",
+      "name": "Engine Upgrade Stage 4",
+      "slots": [
+        "engine"
+      ],
+      "otherModelCount": 6
+    },
+    {
+      "part": "073d47bd",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "08c1b8aa",
+      "category": "wheels",
+      "name": "Black",
+      "slots": [
+        "respray_wheel_brake_caliper"
+      ],
+      "otherModelCount": 2
+    },
+    {
+      "part": "0baf33d1",
+      "category": "wear",
+      "name": "cmn_wearstate_bodywork_clean",
+      "slots": [],
+      "otherModelCount": 10
+    },
+    {
+      "part": "0cda4098",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 8
+    },
+    {
+      "part": "1296d630",
+      "category": "wear",
+      "name": "cmn_wearstate_interior_clean",
+      "slots": [],
+      "otherModelCount": 10
+    },
+    {
+      "part": "1331897a",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 7
+    },
+    {
+      "part": "138a13f1",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 8
+    },
+    {
+      "part": "148aac1e",
+      "category": "body_or_other_known_mod",
+      "name": "Perforated Tips",
+      "slots": [
+        "exhaust"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "1883d717",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "1be4bc23",
+      "category": "interior",
+      "name": "Ergonomic High-end Race Wheel",
+      "slots": [
+        "steering"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "1dbaa9c8",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 2
+    },
+    {
+      "part": "1dfb7dd6",
+      "category": "wear",
+      "name": "cmn_wearstate_exhaust_clean",
+      "slots": [],
+      "otherModelCount": 16
+    },
+    {
+      "part": "1f96ae2f",
+      "category": "unresolved",
+      "name": null,
+      "slots": [
+        "5c667635"
+      ],
+      "otherModelCount": 8
+    },
+    {
+      "part": "20d4dd0a",
+      "category": "performance",
+      "name": "Transmission Upgrade Level 3",
+      "slots": [
+        "transmission"
+      ],
+      "otherModelCount": 14
+    },
+    {
+      "part": "2128be35",
+      "category": "body_or_other_known_mod",
+      "name": "Painted",
+      "slots": [
+        "respray_ext_spoiler_body"
+      ],
+      "otherModelCount": 8
+    },
+    {
+      "part": "2798da69",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 13
+    },
+    {
+      "part": "2a99048e",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 20
+    },
+    {
+      "part": "2b5aa90b",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 5
+    },
+    {
+      "part": "2ec0e71f",
+      "category": "underglow",
+      "name": "cmn_lightmod_neonlights_back_purple",
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "2f5d8514",
+      "category": "customizable_pattern",
+      "name": "Cyberlines 7",
+      "slots": [
+        "46268fee"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "3283b29c",
+      "category": "ordinary_livery",
+      "name": null,
+      "slots": [
+        "livery"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "33224fee",
+      "category": "wheels",
+      "name": null,
+      "slots": [
+        "wheel_spacing_rear"
+      ],
+      "otherModelCount": 5
+    },
+    {
+      "part": "3526364f",
+      "category": "underglow",
+      "name": "cmn_lightmod_neonlights_front_purple",
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "412f5fd1",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 9
+    },
+    {
+      "part": "48e3289d",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 11
+    },
+    {
+      "part": "50929331",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "5362d6e7",
+      "category": "body_or_other_known_mod",
+      "name": "Shouldered Wing",
+      "slots": [
+        "spoiler"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "53d76233",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 9
+    },
+    {
+      "part": "541491ad",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "550a8784",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "587b20f4",
+      "category": "performance",
+      "name": "Nitrous Boost",
+      "slots": [
+        "boost"
+      ],
+      "otherModelCount": 13
+    },
+    {
+      "part": "5aac579b",
+      "category": "performance",
+      "name": null,
+      "slots": [
+        "suspension"
+      ],
+      "otherModelCount": 5
+    },
+    {
+      "part": "5b57d780",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 13
+    },
+    {
+      "part": "61a70619",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "62351e72",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "630af3e6",
+      "category": "paint_finish",
+      "name": null,
+      "slots": [
+        "body_paint_finish",
+        "c22b0bd3"
+      ],
+      "otherModelCount": 3
+    },
+    {
+      "part": "65930fdf",
+      "category": "wheels",
+      "name": "Open Coffin Fives",
+      "slots": [
+        "rims"
+      ],
+      "otherModelCount": 1
+    },
+    {
+      "part": "65a05d9f",
+      "category": "interior",
+      "name": null,
+      "slots": [
+        "seat_lf"
+      ],
+      "otherModelCount": 4
+    },
+    {
+      "part": "670d140a",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 12
+    },
+    {
+      "part": "67258400",
+      "category": "unresolved",
+      "name": null,
+      "slots": [
+        "4b9516fd"
+      ],
+      "otherModelCount": 12
+    },
+    {
+      "part": "6ab34d2d",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 3
+    },
+    {
+      "part": "6cf662bd",
+      "category": "interior",
+      "name": "Violet",
+      "slots": [
+        "respray_int_stitching"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "71b8a62b",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 8
+    },
+    {
+      "part": "721b6413",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 13
+    },
+    {
+      "part": "74151025",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 11
+    },
+    {
+      "part": "7491b3a0",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 7
+    },
+    {
+      "part": "754630e6",
+      "category": "body_or_other_known_mod",
+      "name": null,
+      "slots": [
+        "exhaust_vfx"
+      ],
+      "otherModelCount": 6
+    },
+    {
+      "part": "75dacca4",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 5
+    },
+    {
+      "part": "7a425be9",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "7d4602ed",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 5
+    },
+    {
+      "part": "7edd9473",
+      "category": "wheels",
+      "name": null,
+      "slots": [
+        "tyres"
+      ],
+      "otherModelCount": 1
+    },
+    {
+      "part": "7f7a39d1",
+      "category": "unresolved",
+      "name": null,
+      "slots": [
+        "5f0df297"
+      ],
+      "otherModelCount": 3
+    },
+    {
+      "part": "8436fb70",
+      "category": "wheels",
+      "name": null,
+      "slots": [
+        "wheel_width"
+      ],
+      "otherModelCount": 5
+    },
+    {
+      "part": "852b9f34",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 3
+    },
+    {
+      "part": "859bdb84",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 2
+    },
+    {
+      "part": "866734bd",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 11
+    },
+    {
+      "part": "899a9b73",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 3
+    },
+    {
+      "part": "924557af",
+      "category": "underglow",
+      "name": "cmn_lightmod_neonlights_side_purple",
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "947d0243",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "94b4b4bc",
+      "category": "wear",
+      "name": "cmn_wearstate_wheels_clean",
+      "slots": [],
+      "otherModelCount": 10
+    },
+    {
+      "part": "94dd81f3",
+      "category": "wear",
+      "name": "cmn_wearstate_tires_clean",
+      "slots": [],
+      "otherModelCount": 10
+    },
+    {
+      "part": "974ff7fa",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 8
+    },
+    {
+      "part": "9b865b6f",
+      "category": "interior",
+      "name": "Roll Cage",
+      "slots": [
+        "interior_rollcage"
+      ],
+      "otherModelCount": 0
+    },
+    {
+      "part": "9d4bf146",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 7
+    },
+    {
+      "part": "9f8386f3",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "a819e02f",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "aa5191b0",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 9
+    },
+    {
+      "part": "abf42764",
+      "category": "wheels",
+      "name": "Sizing: 16",
+      "slots": [
+        "wheel_rim_size"
+      ],
+      "otherModelCount": 4
+    },
+    {
+      "part": "b0b2d5dd",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 7
+    },
+    {
+      "part": "b3d09c29",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "b62705ee",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 5
+    },
+    {
+      "part": "b6f9540b",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 8
+    },
+    {
+      "part": "b7a12501",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 5
+    },
+    {
+      "part": "b94fe0f6",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "be3360f2",
+      "category": "unresolved",
+      "name": null,
+      "slots": [
+        "228a800e"
+      ],
+      "otherModelCount": 2
+    },
+    {
+      "part": "c9e37703",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 5
+    },
+    {
+      "part": "d0ec294e",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "d4386071",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 4
+    },
+    {
+      "part": "d5d5fe90",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 6
+    },
+    {
+      "part": "e07e9b46",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 9
+    },
+    {
+      "part": "e3a835ad",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "e70e6ce9",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "e7250c34",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 6
+    },
+    {
+      "part": "ecb5abc0",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "edb789e7",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 7
+    },
+    {
+      "part": "f198f6c7",
+      "category": "unresolved",
+      "name": null,
+      "slots": [
+        "341c88ca"
+      ],
+      "otherModelCount": 2
+    },
+    {
+      "part": "f20d3e14",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 13
+    },
+    {
+      "part": "f22bc299",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    },
+    {
+      "part": "f36e3644",
+      "category": "paint_finish",
+      "name": null,
+      "slots": [
+        "1fd596cb",
+        "body_paint_finish"
+      ],
+      "otherModelCount": 2
+    },
+    {
+      "part": "f426b4db",
+      "category": "interior",
+      "name": "cmn_mf_int_layout_full_mat_fill_shop_03",
+      "slots": [],
+      "otherModelCount": 6
+    },
+    {
+      "part": "f63a117e",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "f9c270bb",
+      "category": "wear",
+      "name": "cmn_wearstate_engine_clean",
+      "slots": [],
+      "otherModelCount": 10
+    },
+    {
+      "part": "fb0c8772",
+      "category": "interior",
+      "name": null,
+      "slots": [
+        "seat_rf"
+      ],
+      "otherModelCount": 4
+    },
+    {
+      "part": "fb519375",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 1
+    },
+    {
+      "part": "fc2cc028",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 8
+    },
+    {
+      "part": "fe2c6d59",
+      "category": "paint_finish",
+      "name": null,
+      "slots": [
+        "body_paint_finish",
+        "dd9e4400"
+      ],
+      "otherModelCount": 2
+    },
+    {
+      "part": "fed7ad64",
+      "category": "unresolved",
+      "name": null,
+      "slots": [],
+      "otherModelCount": 0
+    }
+  ],
+  "addedRows": [
+    {
+      "item": "f6d8fc32",
+      "slot": "121f02ec",
+      "slotName": "wear_exhaust",
+      "part": "1dfb7dd6",
+      "otherModelCount": 7
+    },
+    {
+      "item": "5e53c8b7",
+      "slot": "6241b127",
+      "slotName": null,
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "4b36eeb7",
+      "slot": "8ab70741",
+      "slotName": "body_kit",
+      "part": null,
+      "otherModelCount": 1
+    },
+    {
+      "item": "c6b90cbe",
+      "slot": "d193f1bb",
+      "slotName": "exhaust",
+      "part": "148aac1e",
+      "otherModelCount": 0
+    },
+    {
+      "item": "d82793df",
+      "slot": "444bc903",
+      "slotName": "transmission",
+      "part": "20d4dd0a",
+      "otherModelCount": 10
+    },
+    {
+      "item": "d543d54b",
+      "slot": "42738249",
+      "slotName": "induction",
+      "part": "03b0dbd7",
+      "otherModelCount": 10
+    },
+    {
+      "item": "e76c57be",
+      "slot": "d4312740",
+      "slotName": "engine",
+      "part": "05f7b77f",
+      "otherModelCount": 2
+    },
+    {
+      "item": "9a39debc",
+      "slot": "4b251743",
+      "slotName": "spoiler",
+      "part": "5362d6e7",
+      "otherModelCount": 0
+    },
+    {
+      "item": "95793b82",
+      "slot": "95a1e00e",
+      "slotName": null,
+      "part": "f426b4db",
+      "otherModelCount": 2
+    },
+    {
+      "item": "3b27b6db",
+      "slot": "1d475b7f",
+      "slotName": "respray_ext_spoiler_body",
+      "part": "2128be35",
+      "otherModelCount": 6
+    },
+    {
+      "item": "af3903e5",
+      "slot": "2cae4214",
+      "slotName": "rims",
+      "part": "65930fdf",
+      "otherModelCount": 1
+    },
+    {
+      "item": "16faccde",
+      "slot": "6f54fae9",
+      "slotName": "wheel_rim_size",
+      "part": "abf42764",
+      "otherModelCount": 2
+    },
+    {
+      "item": "d86118fa",
+      "slot": "a289ee5c",
+      "slotName": null,
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "fa510650",
+      "slot": "314f5d60",
+      "slotName": "manufacturer_wheel_layouts",
+      "part": null,
+      "otherModelCount": 7
+    },
+    {
+      "item": "f06a7c51",
+      "slot": "b2d73aba",
+      "slotName": null,
+      "part": null,
+      "otherModelCount": 6
+    },
+    {
+      "item": "1eb4f7c4",
+      "slot": "f65f2f60",
+      "slotName": "respray_wheel_brake_caliper",
+      "part": "08c1b8aa",
+      "otherModelCount": 2
+    },
+    {
+      "item": "c6e888b5",
+      "slot": "573b9e92",
+      "slotName": "tyre_presets",
+      "part": null,
+      "otherModelCount": 1
+    },
+    {
+      "item": "36e3599b",
+      "slot": "16da0d7a",
+      "slotName": "tyres_sidewall_sticker",
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "0e238755",
+      "slot": "3af40d76",
+      "slotName": "boost",
+      "part": "587b20f4",
+      "otherModelCount": 9
+    },
+    {
+      "item": "42b7407e",
+      "slot": "48c6e648",
+      "slotName": "lightmod_neonlight_front",
+      "part": "3526364f",
+      "otherModelCount": 0
+    },
+    {
+      "item": "db27eec9",
+      "slot": "bea5b5ba",
+      "slotName": "lightmod_neonlight_side",
+      "part": "924557af",
+      "otherModelCount": 0
+    },
+    {
+      "item": "85845214",
+      "slot": "a10143a9",
+      "slotName": "lightmod_neonlight_back",
+      "part": "2ec0e71f",
+      "otherModelCount": 0
+    },
+    {
+      "item": "cb576846",
+      "slot": "3b6042e3",
+      "slotName": "steering",
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "e5783042",
+      "slot": "bbe7e5e5",
+      "slotName": "seats",
+      "part": null,
+      "otherModelCount": 3
+    },
+    {
+      "item": "a409893b",
+      "slot": "6398eb07",
+      "slotName": "interior_rollcage",
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "a3d9247b",
+      "slot": "f9c9b2e9",
+      "slotName": null,
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "1c471a85",
+      "slot": "cacb5b31",
+      "slotName": "manufacturer_interior_layout_full",
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "1cf4c32e",
+      "slot": "1373dd63",
+      "slotName": "respray_int_stitching",
+      "part": "6cf662bd",
+      "otherModelCount": 0
+    },
+    {
+      "item": "9b26bde6",
+      "slot": "a52f62ae",
+      "slotName": "manufacturer_paint",
+      "part": null,
+      "otherModelCount": 0
+    },
+    {
+      "item": "f7ba48ed",
+      "slot": "349409bc",
+      "slotName": "manufacturer_paint_type",
+      "part": null,
+      "otherModelCount": 3
+    },
+    {
+      "item": "6d4e4e82",
+      "slot": "302c2bcd",
+      "slotName": "livery",
+      "part": "3283b29c",
+      "otherModelCount": 0
+    },
+    {
+      "item": "a1230f02",
+      "slot": "e990404c",
+      "slotName": null,
+      "part": null,
+      "otherModelCount": 0
+    }
+  ],
+  "manifestSha256": "1594edcddcf30d569298857d7c5977c9e744310e5d7a970a376cc018c1a07efa",
+  "factoryPatternExamples": [
+    {
+      "configuration": "12",
+      "patterns": [
+        "d2752ff3"
+      ],
+      "ordinaryLiveryParts": []
+    },
+    {
+      "configuration": "17",
+      "patterns": [
+        "1261c13b"
+      ],
+      "ordinaryLiveryParts": []
+    },
+    {
+      "configuration": "24",
+      "patterns": [
+        "d2752ff3"
+      ],
+      "ordinaryLiveryParts": []
+    },
+    {
+      "configuration": "25",
+      "patterns": [
+        "d5644781"
+      ],
+      "ordinaryLiveryParts": [
+        "25cabb3e"
+      ]
+    }
+  ],
+  "unresolvedUniqueParts": [
+    "04c6f686",
+    "073d47bd",
+    "1883d717",
+    "50929331",
+    "541491ad",
+    "61a70619",
+    "62351e72",
+    "947d0243",
+    "b3d09c29",
+    "b94fe0f6",
+    "d0ec294e",
+    "e70e6ce9",
+    "f22bc299",
+    "fed7ad64"
+  ]
+}
