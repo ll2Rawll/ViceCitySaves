@@ -936,7 +936,7 @@
   const KEEP_KEY = 'save-garage-open';
   const S = {
     state: null, failures: 0, offline: false, manualView: null, consoles: null, searching: false, mainKey: '',
-    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntKeys: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
+    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntKeys: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false, pendingMoreOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
@@ -1155,7 +1155,7 @@
       returnFile = null; returnTarget = null; returnFrom = null;
     }
     if (sig !== S.sig || revsChanged(S.revs, revs)) {   // new download (or a save in it changed): forget per-save data
-      S.copyOpen = false; S.copyTo = {}; S.deleted = false;
+      S.copyOpen = false; S.copyTo = {}; S.deleted = false; S.pendingMoreOpen = false;
       const recovered = st.recoveredFrom && st.recoveredFrom === S.state?.draftSession;   // a recovery made from what was open
       const keepDrafts = recovered ? Object.fromEntries(Object.entries(S.drafts).filter(([file]) => file !== st.recoveredSlot)) : {};
       S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntKeys = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
@@ -18774,28 +18774,39 @@
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
+    const hint = st.localEdit && !isDirty
+      ? (direct ? 'Export the file or send it straight to your PS5.' : xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.')
+      : !n && s.modified && !isDirty
+      ? 'They were saved earlier. Send them to the PS5, or undo them on the Send back step.'
+      : isDirty
+      ? (st.localEdit ? 'Saving keeps an edited copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.')
+      : `${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}`;
+    const more = `<button class="btn quiet" data-act="pending-more" aria-expanded="${S.pendingMoreOpen}" aria-controls="pending-tools">More${ic('chevron-down')}</button>`;
+    const secondary = isDirty || (!st.localEdit && n)
+      ? `${isDirty ? '<button class="btn quiet" data-act="discard">Discard</button>' : ''}${copyButton(st)}${saveAllButton(st, busy)}` : '';
+    const tools = `<div class="pending-tools" id="pending-tools"${S.pendingMoreOpen ? '' : ' hidden'}>${secondary ? `<div class="row">${secondary}</div>` : ''}<p>${hint}</p></div>`;
     const html = st.localEdit && !isDirty && direct
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
-         <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}</div>
+         <div class="row">${more}<button class="btn" data-act="local-export" aria-label="Export the file">${ic('download')}Export</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : st.localEdit && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>`
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}</div><div class="row">${more}</div>`
       : !n && s.modified && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}<small>They were saved earlier. Send them to the PS5, or undo them on the Send back step.</small></div>
-         <div class="row"><button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
+      ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}</div>
+         <div class="row">${more}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : isDirty
-      ? `<div class="sum"><span id="pending-title">${n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`}</span>${slotLine(s)}<small>${st.localEdit ? 'Saving keeps an edited copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.'}</small></div>
+      ? `<div class="sum"><span id="pending-title">${n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`}</span>${slotLine(s)}</div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
-           <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
-           <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
-      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
-         <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${copyButton(st)}${saveAllButton(st, busy)}
+           ${more}<button class="btn primary" data-act="save" aria-label="${saving ? 'Saving…' : 'Save edits to this save'}" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits'}</button></div>`
+      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}</div>
+         <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${more}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
     const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
     const jobLine = gate || S.saving ? ''
-      : job.kind === 'patch' && job.status !== 'idle' && !(job.status === 'done' && !isDirty)
+      // The saved summary already reports completion. A previous job's Done badge must not sit under new unsaved edits.
+      : job.kind === 'patch' && !['idle', 'done'].includes(job.status)
       ? `<div class="job-line${job.status === 'error' ? ' pb-line" data-pb-key="' + esc('job|' + (job.id ?? '') + '|' + (job.error?.code || '')) : ''}">${job.status === 'error' ? patchError(job.error, s, job.slotCount > 1, job.log || []) : `<span class="pill"><span class="dot ${job.status === 'done' ? 'ok' : 'wait'}"></span>${esc(STAGE[job.stage] || job.stage)}</span>${job.slotCount > 1 && job.slotIndex ? ` <small>Save ${job.slotIndex} of ${job.slotCount}</small>` : ''}${job.status === 'running' ? saveProgress(job) : ''}`}</div>` : '';
     const z = isDirty && s.file === AUTOSAVE ? editSize(s.file) : null;
     const big = job.kind === 'patch' && job.status === 'error' && tooBig(job.error?.code) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
@@ -18803,7 +18814,7 @@
     const auto = s.file === AUTOSAVE && !st.localEdit && !big ? autosaveWarn('save') : '';     // 1.52.0: edits to it are easy to lose
     const localLine = localErrLine(gate, s) + (isDirty ? saveAskLine(S.saveAsk, s) + saveWaitLine(st) : '');
     const trunk = oeDraftMask(s.file) ? `<div class="job-line pb-trunk">${ic('car')}<span>${esc(MASK_TIP)}</span></div>` : '';   // 1.55.0: an edited outfit holds a mask
-    const full = html + localLine + jobLine + big + auto + trunk + (S.copyOpen ? copyPanel(st, s) : '') + review;
+    const full = html + localLine + jobLine + big + auto + trunk + tools + (S.copyOpen ? copyPanel(st, s) : '') + review;
     if (pendingEl.dataset.html !== full) {
       const had = pendingEl.querySelector('.sv3-msg')?.outerHTML || '';
       pendingEl.innerHTML = full; pendingEl.dataset.html = full;
@@ -18821,6 +18832,7 @@
 
   // the bar leaves when everything is saved or discarded (animated), or at once when the Edit step is left
   function hideBar(animate) {
+    S.pendingMoreOpen = false;
     if (pendingEl.hidden) return;
     if (!animate || !motionOK()) { pendingEl.hidden = true; pendingEl.classList.remove('is-leaving'); barHeight(); return; }
     if (pendingEl.classList.contains('is-leaving')) return;
@@ -18832,6 +18844,12 @@
   // the page keeps room for the bar, and toasts sit above it
   const barHeight = () => document.documentElement.style.setProperty('--bar-h', pendingEl.hidden ? '0px' : pendingEl.offsetHeight + 'px');
   new ResizeObserver(barHeight).observe(pendingEl);
+  pendingEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.pendingMoreOpen) {
+      e.preventDefault(); e.stopPropagation(); S.pendingMoreOpen = false; renderPending();
+      pendingEl.querySelector('[data-act="pending-more"]')?.focus({preventScroll: true});
+    }
+  });
 
   // ------------------------------------------------------------ input handling
   function onEdit(el) {
@@ -19203,7 +19221,7 @@
       $('#wd-tab-editor')?.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'});
       return;
     }
-    if (a === 'slot') { S.slot = b.dataset.file; if (returnFile) returnTarget = S.slot; S.reviewOpen = false; S.copyOpen = false; S.copyTo = {}; S.mainKey = ''; decryptSlot(S.slot); renderMain(); renderPending(); return; }
+    if (a === 'slot') { S.slot = b.dataset.file; if (returnFile) returnTarget = S.slot; S.reviewOpen = false; S.pendingMoreOpen = false; S.copyOpen = false; S.copyTo = {}; S.mainKey = ''; decryptSlot(S.slot); renderMain(); renderPending(); return; }
     if (a === 'decrypt-slot') { decryptSlot(b.dataset.file); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'sendto') { S.sendTo = b.dataset.user || null; S.mainKey = ''; renderMain(); return; }
     if (a === 'find-open') { findOpen(); return; }
@@ -19990,10 +20008,14 @@
     if (a === 'reload') { const f = S.slot; delete S.detail[f]; delete S.stats[f]; delete S.comp[f]; delete S.world[f]; delete S.sd[f]; delete S.preview[f]; delete S.items[f]; delete S.garage[f]; eqForget(f); oeForget(f);
       if (S.catalog?.failed) S.catalog = null; if (S.garments?.failed) { S.garments = null; GMX = null; } S.outfitArt = null; S.mainKey = ''; renderMain(); return; }
     if (a === 'more') { S.find.limit += 300; $('#allrows').innerHTML = allRows(slotOf(S.slot)); return; }
+    if (a === 'pending-more') {
+      S.pendingMoreOpen = !S.pendingMoreOpen; renderPending();
+      pendingEl.querySelector('[data-act="pending-more"]')?.focus({preventScroll: true}); return;
+    }
     if (a === 'review') { S.reviewOpen = !S.reviewOpen; renderPending(); return; }
     if (a === 'discard') {
       const s = slotOf(S.slot);
-      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null; S.saveAsk = null; S.mainKey = ''; renderMain(); renderPending(); return;
+      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null; S.saveAsk = null; S.pendingMoreOpen = false; S.mainKey = ''; renderMain(); renderPending(); return;
     }
     if (a === 'copy-open' || a === 'copy-cancel') { S.copyOpen = a === 'copy-open' && !S.copyOpen; renderPending(); return; }
     if (a === 'copy-open-manual') {             // from the Autosave's size note: Copy to other saves, a lone manual save picked
