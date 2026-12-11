@@ -351,3 +351,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,text
 .street-photo>small {position:absolute;bottom:0;inset-inline:0;padding:6px 12px;background:#26332ed9;color:#fff;font-size:9px;text-align:center;letter-spacing:.03em}
 
 .street-grid {align-items:start}
+/* Purple underglow uses the same control in the garage, add list and Mod shop. */
+.ga-underglow { min-width: 0; grid-column: 1 / -1; flex-basis: 100%; padding: 12px 14px; border: 1px solid #a77cef40; border-radius: 12px; background: #9a64e80a; }
+.ga-glow-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; font-weight: 600; }
+.ga-glow-toggle input { accent-color: #b78aff; width: 17px; height: 17px; margin: 0; }
+.ga-glow-toggle input:focus-visible { outline: 2px solid #cbaaff; outline-offset: 3px; }
+.ga-glow-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #b78aff; }
+.ga-underglow .ga-mod-note { margin: 7px 0 0; }
+.ga-underglow .ga-flag { margin-top: 6px; }

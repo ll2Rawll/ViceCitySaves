@@ -944,6 +944,7 @@ import garagestock as gs
 import garagevariants as gvar
 import vehiclewheels as vwheels
 import garagearmed as garm
+import vehicleunderglow as vglow
 import money
 import savedit
 import standout
@@ -2248,13 +2249,14 @@ def _forced_slots(st, r, v, want):
     return st
 
 
-def _apply_mods(b, req):
+def _apply_mods(b, req, *, underglow=False):
     """Change the mods of each parked car req['mods'] names (MODS in the module notes; EXPERIMENTAL): the rows of the
     changed slots taken out (spliced out as remove takes rows out), the new rows added under the car (fresh GUIDs, as
     the game writes a new row for a new item), and the record's word list set (record_set_words, the CRC worked out
     again, every other byte as it was). The inventory and the Vehicles section are each checked against what they must
     be, and the result is read back: each slot holds what was asked and the car's other rows and words are as they
-    were. Returns (new bytes, log)."""
+    were. With underglow=True, use the dedicated model/lighting capability and plan
+    from vehicleunderglow; retain the same structural verification. Returns (new bytes, log)."""
     s = fl.Save(b)
     t = s.text(SEC_INV)
     v = _view(t)
@@ -2264,7 +2266,9 @@ def _apply_mods(b, req):
             raise ValueError
     except (KeyError, ValueError, TypeError, money.SaveError):
         raise fl.FeatureError('garage_layout')
-    plan = _plan_mods(req, v, _car_mods(v, recs))
+    state_of = vglow.states if underglow else _car_mods
+    planner = vglow.plan if underglow else _plan_mods
+    plan = planner(req, v, state_of(v, recs))
     if not plan:
         return b, []
     v0 = v
@@ -2315,7 +2319,7 @@ def _apply_mods(b, req):
     s2 = fl.Save(out)
     v2 = _view(s2.text(SEC_INV))
     recs2 = fl.payload(s2.text(SEC_VEH), SEC_VEH)[K_RECORDS]
-    after = _car_mods(v2, recs2)
+    after = state_of(v2, recs2)
     for p in plan:
         r, st = p['row'], p['state']
         force = p.get('force')
@@ -2349,6 +2353,12 @@ def _apply_mods(b, req):
         r = p['row']
         cont = v0['by_guid'][v0['by_guid'][r['parent_guid']]['parent_guid']]
         mh = p['state']['model']
+        if p.get('underglow'):
+            log.append({'what': 'garage', 'step': 'underglow', 'model': fl.hexid(mh), 'key': p['state']['key'],
+                        'label': 'Purple underglow: %s' % model_label(mh), 'from': '',
+                        'to': 'purple' if p['purple'] else 'removed', 'experimental': True, 'tested': False,
+                        'rows': {'added': len(p['add']), 'removed': len(p['remove'])}})
+            continue
         if 'mmswap' in p:                                # MY MODS: PART SWAP (Merge Cars)
             log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
                         'label': 'Parts from other cars (experimental): %s (%s, spot %d)' % (
@@ -3367,7 +3377,7 @@ def _choice(choice):
     if set(choice) & UPGRADE_KEYS_TOP:
         raise fl.FeatureError('not_supported_yet')
     if set(choice) - {'add', 'properties', 'plates', 'upgrades', 'remove', 'replace', 'untag', 'untrack', 'tracker', 'experimental',
-                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs'}:
+                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs', 'underglow'}:
         raise fl.FeatureError('bad_request')
     # untrack: the record ids of parked cars whose tracker to take out (REMOVE TRACKER, _plan_untrack)
     untrack_raw = choice.get('untrack')
@@ -3441,6 +3451,7 @@ def _choice(choice):
     autosave = choice.get('autosave')
     if not isinstance(exp, bool) or not (autosave is None or isinstance(autosave, bool)):
         raise fl.FeatureError('bad_request')
+    underglow = vglow.requests(choice.get('underglow', []), exp)
     # mods: the visible mods of parked cars (MODS in the module notes), EXPERIMENTAL only
     mods_raw = choice.get('mods')
     mods_raw = [] if mods_raw is None else mods_raw
@@ -3582,7 +3593,7 @@ def _choice(choice):
             raise fl.FeatureError('bad_request')
         if set(a) & UPGRADE_KEYS_ADD:
             raise fl.FeatureError('not_supported_yet')
-        if 'model' not in a or set(a) - {'model', 'spot', 'record', 'edition', 'trunk', 'plate', 'police', 'variant', 'standout', 'mods', 'siren', 'owner', 'slotModel', 'policeSpec', 'armed'}:
+        if 'model' not in a or set(a) - {'model', 'spot', 'record', 'edition', 'trunk', 'plate', 'police', 'variant', 'standout', 'mods', 'siren', 'owner', 'slotModel', 'policeSpec', 'armed', 'purpleUnderglow'}:
             raise fl.FeatureError('bad_request')
         mh = _hexid(a['model'], 'bad_request')
         if mh not in MODELS:
@@ -3647,6 +3658,14 @@ def _choice(choice):
             if edition or record == 'none' or 'standout' in a:
                 raise fl.FeatureError('bad_request')
             _check_mods(mh, amods)
+        glow = a.get('purpleUnderglow', False)
+        if type(glow) is not bool:
+            raise fl.FeatureError('bad_request')
+        if glow:
+            if not exp:
+                raise fl.FeatureError('experimental_only')
+            if not vglow.eligible(mh) or edition or record == 'none' or 'standout' in a:
+                raise fl.FeatureError('bad_request')
         asiren = _siren_spec(a['siren']) if a.get('siren') is not None else None
         if asiren:
             # LIGHTS AND SIREN on an added car: EXPERIMENTAL, and only on a police look or variant (its build's words)
@@ -3655,7 +3674,7 @@ def _choice(choice):
             if not police or edition or record == 'none' or 'standout' in a:
                 raise fl.FeatureError('bad_request')
         pick = {'model': mh, 'edition': edition, 'record': record, 'spot': spot, 'plate': plate, 'police': police,
-                'variant': variant, 'mods': amods, 'siren': asiren, 'owner': aowner}
+                'variant': variant, 'mods': amods, 'siren': asiren, 'owner': aowner, 'purpleUnderglow': glow}
         pspec = a.get('policeSpec', False)
         if not isinstance(pspec, bool):
             raise fl.FeatureError('bad_request')
@@ -3836,7 +3855,7 @@ def _choice(choice):
         raise fl.FeatureError('experimental_only')
     return {'add': out, 'give': gives, 'ledger': ledger, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
-            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs}
+            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'underglow': underglow}
 
 
 def _variant_of(a, mh, police, exp):
@@ -4766,6 +4785,9 @@ def _build(v, ctx, gives, adds, upgrades=()):
             if rec_src is None:
                 raise fl.FeatureError('mod_no_record')
             rec_src, mod_rows = _mods_for_build(mh, rec_src, a['mods'])
+        if a.get('purpleUnderglow'):
+            rec_src, glow_rows = vglow.for_build(mh, rec_src, child_specs + mod_rows)
+            mod_rows += glow_rows
         if a.get('siren'):                              # LIGHTS AND SIREN on an added police car (EXPERIMENTAL)
             if rec_src is None:
                 raise fl.FeatureError('mod_no_record')
@@ -5454,7 +5476,8 @@ def apply(b, choice):
     Standout Vehicle or game configuration look in the freed spot, as an add's 'standout', experimental and no police
     look or variant with it)}], 'shared': [{'code': text | 'car': dict,
     'spot' | 'replace' (optional), 'plate' (optional), 'name' (optional)}] (experimental only: SHARED CARS),
-    'experimental': bool,
+    'underglow': [{'key': record id, 'purple': bool}] (experimental, bikes/military; an ordinary add takes
+    'purpleUnderglow': true too), 'experimental': bool,
     'autosave': bool (optional)} -> (new bytes, log).
 
     remove and replace name a car by its record id (SaveKey, 8 hex or an int), by its spot id (the "<property>:<spot>"
@@ -5535,6 +5558,9 @@ def _apply(b, req):
     if req.get('mmSwaps'):                              # MY MODS: Merge Cars, parts of other cars on parked cars
         b, wlog = _apply_mods(b, {'mods': req['mmSwaps']})
         log += wlog
+    if req.get('underglow'):
+        b, glog = _apply_mods(b, req, underglow=True)
+        log += glog
     if req['sirens']:                                   # the roof light bar of parked police cars (EXPERIMENTAL)
         b, slog = _apply_sirens(b, req)
         log += slog
@@ -5789,8 +5815,9 @@ def _apply(b, req):
                         'standout': fl.hexid(so['key']) if so else None,
                         'slotModel': fl.hexid(a['slot_model']) if a.get('slot_model') else None,
                         'armed': bool(a.get('armed')),
+                        'purpleUnderglow': bool(a.get('purpleUnderglow')),
                         'policeSpec': bool(a.get('police_spec')),
-                        'experimental': bool(so) or bool(a.get('slot_model')) or g['ambient'] or PROPERTIES[g['pid']]['kind'] in EXPERIMENTAL_KINDS
+                        'experimental': bool(a.get('purpleUnderglow')) or bool(so) or bool(a.get('slot_model')) or g['ambient'] or PROPERTIES[g['pid']]['kind'] in EXPERIMENTAL_KINDS
                         or (a.get('police_spec') and mh not in POLICE_SPEC_PS5) or _gamebuild_gated(mh, d)
                         or bool(a.get('variant') and gpv.BY_KEY[a['variant']].get('experimental'))})
     txt, slog = st.apply()
@@ -5952,6 +5979,7 @@ def read(b):
         for i, rec in enumerate(recs_list):
             if isinstance(rec, dict) and isinstance(rec.get(K_REC_ID), int):
                 rec_by_id.setdefault(rec[K_REC_ID] & M32, []).append(i)
+        glow_states = vglow.states(v, recs_list)
         tags = _untag_state(v, _record_numbers(s))
         for r in v['vehicles']:
             par = v['by_guid'].get(r['parent_guid'])
@@ -6040,6 +6068,7 @@ def read(b):
                              # (not_parked, no_record, shared, street_record, layout or no_slots) and, when it can, the
                              # record's words (less tracker words) and per slot the part fitted (None: the stock) and the
                              # shop item under the car for it
+                             'underglow': vglow.describe(glow_states.get(r['guid'])) if vglow.eligible(mh) else None,
                              'modEdit': r['guid'] in car_mods and car_mods[r['guid']]['why'] is None,
                              'modWhy': (car_mods.get(r['guid']) or {'why': 'layout'})['why'],
                              'mods': _mods_view(car_mods.get(r['guid'])),
@@ -6136,6 +6165,7 @@ def read(b):
                     # AIRCRAFT CALLED WITH SCOOTERBROTHERS: an aircraft or other CALLABLE model that can take a road car's
                     # slot (it has a record), and a road car that can lend its slot ("slotModel")
                     'callable': mh in CALLABLE and d is not None, 'slotCar': mh in SLOT_CARS,
+                    'underglow': vglow.eligible(mh) and d is not None,
                     # CRASH-PRONE (CRASH_WARN_MODELS / CRASH_WARN_POLICE_SPEC): players report the game can crash when
                     # this is spawned, or when this model is spawned on police spec; the card shows crashWarnText. The
                     # ScooterBrothers call warning rides the "callable" flag above (the whole call category is reported

@@ -183,6 +183,14 @@ Most use a road-car listing in ScooterBrothers while keeping their own model and
 
 Delivery, weapon behavior and stability vary by model/platform. The new page does not make boats, trains, props or known crash cases universally callable. [Full military instructions and player-report evidence](docs/VICECITYSAVES-VEHICLE-RESEARCH.md#military-vehicles).
 
+### Purple underglow for bikes and military vehicles
+
+Enable **Experimental** in Garage. When adding a bike or military vehicle, select **Purple underglow** in its pending vehicle card. For an existing vehicle, open **Your garages → Change this car** or **Mod shop** and use the same checkbox. Save edits, then export/send the edited copy normally. Untick the checkbox to remove the purple lighting parts.
+
+Available for all **30 Bikes** and **eight Military** catalogue models, including BMX, motorcycles, native military builds and Armed builds delivered through a road-car listing. The option preserves the receiving vehicle's wheels, weapons and delivery listing. It uses the verified front/rear/side purple parts from the Tempesta save, with attachment slots derived from the receiving model.
+
+**Experimental:** save-format round trips are tested; visible underglow and persistence in-game on these models are not confirmed. There is no simulated glow in the 3D preview. Other colors are not offered. [Implementation and validation](docs/VEHICLE-UNDERGLOW.md).
+
 ### Custom parts and wheel recovery
 
 The normal **Mod shop** offers parts listed for the receiving car. **Merge Cars / My Mods** retains experimental donor-part transfers.
