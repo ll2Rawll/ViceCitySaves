@@ -4,7 +4,7 @@
 
 ViceCitySaves is an independent GTA VI story-save editor with a dark, responsive interface, a BuckMe reserve planner, a military garage and experimental cross-car customization. The Windows app opens in its own desktop window. Source installations on macOS and Linux use a local browser interface.
 
-[Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download for Windows](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.6.1/ViceCitySaves-0.6.1-windows-x64-setup.exe) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
+[Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download for Windows](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.7.0/ViceCitySaves-0.7.0-windows-x64-setup.exe) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
@@ -16,18 +16,17 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 ## Release status
 
-**v0.6.1 opens in its own Windows desktop window, with Python and dependencies included.** Install it and open ViceCitySaves from the desktop or Start menu. macOS and Linux continue to use the source installation. The Windows installer is not Authenticode-signed; Windows may identify it as an unknown publisher.
+**v0.7.0 opens in its own Windows desktop window, with Python and dependencies included.** Install it and open ViceCitySaves from the desktop or Start menu. macOS and Linux continue to use the source installation. The Windows installer is not Authenticode-signed; Windows may identify it as an unknown publisher.
 
 The preserved engine is Save Garage **1.56.0**, pinned to commit `1ce831edcaaba47e45a57733a44b97c83ffeb064`. ViceCitySaves uses its own version number in [VICECITYSAVES.json](VICECITYSAVES.json). Some inherited screens and protocol names still show Save Garage or engine version 1.56.0 for compatibility.
 
 Automated tests and real browser import/save/export checks have passed with synthetic saves. This fork has **not independently completed physical-console testing**. Individual features retain their upstream experimental restrictions; read the [verification report](docs/VICECITYSAVES-VALIDATION.md) before treating a feature as tested in the game.
 
-## Custom builds on this branch
+## Custom builds
 
 The **Night Collection** adds 20 model-specific designs under **Garage → Custom builds**:
 all nine catalogue supercars and eleven sports cars, with build sheets, geometry studies,
-maximum supported upgrade stages, garage selection and undo. This source-branch feature
-is not included in the linked v0.6.1 installer. See the [project audit and full collection](docs/STREET-BUILDS-AUDIT.md)
+maximum supported upgrade stages, garage selection and undo, included in the v0.7.0 Windows installer. See the [project audit and full collection](docs/STREET-BUILDS-AUDIT.md)
 and [gallery preview](docs/screenshots/street-builds-desktop.png). Permanent invincibility
 and measured top speeds are not verified save features; the complete builds await console testing.
 
@@ -52,13 +51,13 @@ The [ViceCitySaves download website](https://ll2rawll.github.io/ViceCitySaves/) 
 
 ### Windows — recommended installer
 
-1. [Download ViceCitySaves Setup](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.6.1/ViceCitySaves-0.6.1-windows-x64-setup.exe).
+1. [Download ViceCitySaves Setup](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.7.0/ViceCitySaves-0.7.0-windows-x64-setup.exe).
 2. Open the downloaded `.exe` and finish setup. Leave **Open ViceCitySaves** selected.
 3. Next time, use the **ViceCitySaves** desktop or Start menu shortcut.
 
 **No Python, pip or terminal setup is needed.** Requires Windows 10 version 1809+ or Windows 11 (x64), the normal account/transfer requirements for your save platform. The editor opens in its own window with native file dialogs and normal minimize/maximize/close controls. Close the window or use **Quit** when finished.
 
-The app installs for your Windows user without administrator access. Setup automatically installs Microsoft WebView2 if it is missing; that first-time component setup requires internet access. Saves and settings live separately in `%LOCALAPPDATA%\ViceCitySaves`; reinstalling or uninstalling preserves them. The installer does not automatically migrate a source checkout's `data` folder. For updates, close the app and run the latest setup. [Checksums and release notes](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.6.1) · [Build and troubleshooting details](docs/WINDOWS-INSTALLER.md).
+The app installs for your Windows user without administrator access. Setup automatically installs Microsoft WebView2 if it is missing; that first-time component setup requires internet access. Saves and settings live separately in `%LOCALAPPDATA%\ViceCitySaves`; reinstalling or uninstalling preserves them. The installer does not automatically migrate a source checkout's `data` folder. For updates, close the app and run the latest setup. [Checksums and release notes](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.7.0) · [Build and troubleshooting details](docs/WINDOWS-INSTALLER.md).
 
 ### Source installation — macOS, Linux or development
 
@@ -72,7 +71,7 @@ The app installs for your Windows user without administrator access. Setup autom
 
 Choose either the release ZIP or Git:
 
-1. Open [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.6.1) and choose **Source code (zip)** under **Assets**, or [download the v0.6.1 ZIP directly](https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v0.6.1.zip). Extract it and open a terminal in the extracted `ViceCitySaves-0.6.1` folder.
+1. Open [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.7.0) and choose **Source code (zip)** under **Assets**, or [download the v0.7.0 ZIP directly](https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v0.7.0.zip). Extract it and open a terminal in the extracted `ViceCitySaves-0.7.0` folder.
 2. Or clone the repository:
 
    ```sh
@@ -80,7 +79,7 @@ Choose either the release ZIP or Git:
    cd ViceCitySaves
    ```
 
-GitHub generates the source ZIP and tar.gz from the `v0.6.1` tag. Windows users should normally choose the setup executable instead. To use this source version through Git, run `git checkout v0.6.1` after cloning.
+GitHub generates the source ZIP and tar.gz from the `v0.7.0` tag. Windows users should normally choose the setup executable instead. To use this source version through Git, run `git checkout v0.7.0` after cloning.
 
 #### Windows from source
 
@@ -199,7 +198,7 @@ Available for all **30 Bikes** and **eight Military** catalogue models, includin
 
 The normal **Mod shop** offers parts listed for the receiving car. **Merge Cars / My Mods** retains experimental donor-part transfers.
 
-**v0.6.1 responds to a reported Xbox crash when calling a car fitted with monster-truck wheels.** Unsupported Marshall rim and tyre meshes are now blocked in the picker and save writer, including forced edits and restored drafts. Native parts already listed for a model remain available. This is a precautionary restriction, not proof that every held-back part causes a crash.
+**v0.6.1 introduced recovery for a reported Xbox crash when calling a car fitted with monster-truck wheels.** Unsupported Marshall rim and tyre meshes are now blocked in the picker and save writer, including forced edits and restored drafts. Native parts already listed for a model remain available. This is a precautionary restriction, not proof that every held-back part causes a crash.
 
 To repair an affected parked car, open the save, go to **Garage**, and select **Restore this car’s wheels** in the recovery panel. Then **Save edits** and export/send the repaired copy using your normal Xbox workflow. Recovery restores the receiving model’s own wheel recipe and keeps other vehicle parts and unrelated save progress. It works without the online 3D catalogue. If the app cannot establish an unambiguous wheel recipe, it asks you to restore an unedited backup instead of guessing.
 
@@ -217,7 +216,7 @@ The shipped **After Hours** interface uses a dark workspace, layered archive car
 
 [Mobile screenshot](docs/screenshots/after-hours-mobile.png) · [Military page screenshot](docs/screenshots/military-garage.png) · [Screenshot provenance](docs/screenshots/README.md)
 
-The [Night Service design plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) and [interactive study](design/night-service/README.md) explore a separate future layout with fictional data. That prototype is not the production editor in v0.6.1.
+The [Night Service design plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) and [interactive study](design/night-service/README.md) explore a separate future layout with fictional data. That prototype is not the production editor in v0.7.0.
 
 ## Platform and connection support
 
@@ -269,7 +268,7 @@ On Windows, use `.\.venv\Scripts\python.exe` for the last two commands. For ZIP 
 | A military vehicle is listed as a road car | This is the delivery alias; use that name in ScooterBrothers and collect outside |
 | Reserve planner is unavailable | The selected account needs the native Premium/Black $2 million limit and a supported layout |
 | An edit is missing in the game | Confirm you saved/exported, returned the right file and loaded the intended manual save or autosave |
-| The footer shows 1.56.0 | That is the preserved upstream engine version; the fork release is 0.6.1 |
+| The footer shows 1.56.0 | That is the preserved upstream engine version; the fork release is 0.7.0 |
 | Is this fully tested on every console? | No. Consult the feature labels and validation report; this fork's new experiments still need gameplay checks |
 
 For unresolved problems, use the app's **Show details** information and the [issue tracker](https://github.com/ll2Rawll/ViceCitySaves/issues). Remove personal identifiers before sharing details.
@@ -285,7 +284,7 @@ For unresolved problems, use the app's **Show details** information and the [iss
 | [Cheat research](docs/VICECITYSAVES-CHEAT-RESEARCH.md) | Unlock-state writes and the 61/62-entry discrepancy |
 | [God mode and drone-race research](docs/VICECITYSAVES-GODMODE-RESEARCH.md) | Runtime protection, active-cheat limits and a reproducible Xbox cold-load experiment |
 | [Design documentation](docs/VICECITYSAVES-DESIGN.md) | The current interface direction |
-| [v0.6.1 release notes](docs/RELEASE-v0.6.1.md) | What this release ships and its known limitations |
+| [v0.7.0 release notes](docs/releases/v0.7.0.md) | What this release ships and its known limitations |
 
 The focused vehicle/fork/reserve suite passed **96 tests**, with **23 skipped** because external game files or real-save fixtures were unavailable. The actual browser check imported a synthetic save, added an armed APC, fitted real Marshall wheel parts to a Banshee, saved at phone width, reloaded, exported and parsed the resulting records. The original stayed unchanged. Both panels fit six widths from 320 to 1440 px, with no uncaught JavaScript errors. These are scoped checks, not a claim that every feature has been tested in the game.
 
@@ -325,7 +324,7 @@ The vehicle check needs access to the live 3D asset host. The full inherited sui
 | `scripts/` | Preview helper and inherited build tools |
 | `vendor/` | Third-party transfer/runtime code and notices |
 
-The inherited packaging scripts still describe official Save Garage build names and release mechanics. They are not the release pipeline used for ViceCitySaves v0.6.1. The published source ZIP is made from the tagged Git tree and excludes runtime data.
+The inherited packaging scripts still describe official Save Garage build names and release mechanics. They are not the release pipeline used for ViceCitySaves v0.7.0. The published source ZIP is made from the tagged Git tree and excludes runtime data.
 
 ## Contributing and reporting problems
 

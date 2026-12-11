@@ -15,12 +15,69 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_garage_features(request):
+    """Exercise the installed engine through HTTP using only synthetic vehicles."""
+    sys.path[:0] = [str(ROOT / name) for name in ('engine', 'tests', 'tools')]
+    from check_vicecity_vehicles import fixture
+    from test_vehicle_fuel import block, with_raw
+    from test_vicecity_vehicles import free_spot, raw_record, BANSHEE
+    from test_vehicle_underglow import assert_glow
+    import garage as g
+    import garagearmed
+    import vehiclefuel
+
+    state = json.loads(request('/api/state'))
+    request('/api/local-close', json.dumps({'selectionId': state['selectionId']}).encode())
+    sample = fixture()
+    first = g.read(sample)['vehicles'][0]
+    sample = with_raw(sample, block(raw_record(sample, first['key']), .25, 64))
+    prop = next(p['id'] for p in g.read(sample)['properties'] if p['kind'] == 'garage' and not p['owned'])
+    sample, _ = g.apply(sample, {'properties': {'give': [prop]}})
+    sample, _ = g.apply(sample, {'add': [{'model': '2ef89e46', 'spot': free_spot(sample)}]})
+    bike = next(c for c in g.read(sample)['vehicles'] if c['model'] == '2ef89e46')
+    opened = json.loads(request('/api/local-open?name=SARC0001', sample, 'application/octet-stream'))
+    assert request('/api/local-file?selectionId=' + opened['selectionId']) == sample
+    edit = {'experimental': True, 'refuelAll': True,
+            'underglow': [{'key': bike['key'], 'purple': True}],
+            'add': [{'model': '2189d250', 'spot': free_spot(sample), 'slotModel': BANSHEE,
+                     'armed': True, 'purpleUnderglow': True}]}
+    request('/api/patch', json.dumps({'slot': opened['slots'][0]['file'],
+                                    'selectionId': opened['selectionId'], 'garage': edit}).encode())
+    deadline = time.monotonic() + 60
+    while True:
+        state = json.loads(request('/api/state'))
+        if state['job']['status'] != 'running':
+            break
+        if time.monotonic() > deadline:
+            raise TimeoutError('Packaged garage edit did not finish.')
+        time.sleep(.2)
+    assert state['job']['status'] == 'done', state['job']
+    result = request('/api/local-file?selectionId=' + opened['selectionId'])
+    garage = g.read(result)
+    assert garage['fuel'] == {'ready': 0, 'full': 3, 'skipped': 0}
+    old, new = raw_record(sample, first['key']), raw_record(result, first['key'])
+    off = vehiclefuel.inspect(old)[0]
+    assert new == old[:off] + vehiclefuel.FULL + old[off + 4:]
+    for model in ('2ef89e46', '2189d250'):
+        assert_glow(result, next(c for c in garage['vehicles'] if c['model'] == model))
+    apc = next(c for c in garage['vehicles'] if c['model'] == '2189d250')
+    assert apc['slotModel'] == 'Banshee'
+    assert set(garagearmed.ARMED[0x2189d250]['weapons']) <= set(g.record_words(raw_record(result, apc['key'])))
+    app_js = request('/app.js')
+    assert b'Fill all gas tanks' in app_js and b'Purple underglow' in app_js
+    request('/api/local-close', json.dumps({'selectionId': opened['selectionId']}).encode())
+    return ['Installed app refills existing and new vehicle fuel to 100%; other fuel-block bytes preserved',
+            'Installed app applies purple underglow to an existing motorcycle and new Armed APC; alias and weapons preserved',
+            'Bundled UI includes Fill all gas tanks and Purple underglow controls']
+
+
 def check(installer):
     if sys.platform != 'win32':
         raise SystemExit('This check must run on Windows against the real setup executable.')
     version = json.loads((ROOT / 'VICECITYSAVES.json').read_text())['version']
     installer = installer.resolve()
-    report = {'version': version, 'platform': 'Windows', 'checks': [], 'physical_console_tested': False}
+    report = {'version': version, 'commit': os.environ.get('GITHUB_SHA'), 'platform': 'Windows',
+              'checks': [], 'physical_console_tested': False}
     with tempfile.TemporaryDirectory(prefix='ViceCitySaves release ') as temporary:
         base = Path(temporary)
         install = base / 'Installed app é'
@@ -116,6 +173,7 @@ def check(installer):
             edited = request('/api/local-file?selectionId=' + opened['selectionId'])
             assert next(item for item in money.scan(edited)['items'] if item['kind'] == 'cash')['value'] == cash['value'] + 1
             report['checks'].append('Synthetic cash edit is saved and verified in exported bytes')
+            report['checks'].extend(check_garage_features(request))
             request('/api/quit', b'{}')
             assert process.wait(timeout=20) == 0
             process = None
