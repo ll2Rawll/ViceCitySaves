@@ -104,9 +104,10 @@ def check_custom_ammo(request):
 def check(installer):
     if sys.platform != 'win32':
         raise SystemExit('This check must run on Windows against the real setup executable.')
-    version = json.loads((ROOT / 'VICECITYSAVES.json').read_text())['version']
+    metadata = json.loads((ROOT / 'VICECITYSAVES.json').read_text(encoding='utf-8'))
+    version = metadata['version']
     installer = installer.resolve()
-    report = {'version': version, 'commit': os.environ.get('GITHUB_SHA'), 'platform': 'Windows',
+    report = {'version': version, 'upstreamVersion': metadata['upstreamVersion'], 'commit': os.environ.get('GITHUB_SHA'), 'platform': 'Windows',
               'checks': [], 'physical_console_tested': False}
     with tempfile.TemporaryDirectory(prefix='ViceCitySaves release ') as temporary:
         base = Path(temporary)
@@ -170,10 +171,13 @@ def check(installer):
                         raise TimeoutError('Packaged editor did not become ready.')
                     time.sleep(0.5)
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
+            assert state['version'] == metadata['upstreamVersion']
+            assert b'data-st-owned-q' in request('/app.js') and b'.vc-car-finder' in request('/modshop.css')
             assert state['canQuit'] and state['update']['mode'] != 'install'
             assert b'ViceCitySaves' in request('/')
             assert len(request('/app.js')) > 10000
             report['checks'].append('Bundled executable starts without Python on PATH; editor and assets served')
+            report['checks'].append('Updated upstream engine version and compact Mod shop assets verified in the installed app')
             subprocess.run([str(exe), '--no-browser', '--port', str(port)], cwd=base,
                            env=env, check=True, timeout=30)
             assert process.poll() is None

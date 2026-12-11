@@ -67,6 +67,16 @@ ONE FITTED PER SLOT (1.56.0, GitHub #199: louieuser's game crashed after everyth
   fitted in one slot (_verify checks it). The page's Add all for one gun leaves out the 122 any-gun camos, as Add
   everything does; gungear.py lists what a gun holds, with a Remove per item and Reset to the standard kit.
 
+WHAT ONE GUN HOLDS (1.57.0; zymdog on Discord, 10 Dec 2026: the game crashed after Add all in this category for
+  several guns, and the page said "Not as the game writes it")
+  ONE FITTED PER SLOT fixed the fitted flags, but Add all for one gun still wrote more rows than the game ever keeps
+  for a gun (gungear.py WHAT THE GAME WRITES: at most 3 kits on a gun, 34 rows under a kit and 5 in one slot): the
+  Fairview Kalinga .50 got its standard kit and all three of its variants (Gil's, Convict, Black Eagle Import: 4 kits,
+  where no game-written save has more than 2 variants on a gun), and guns with many parts got 6 to 13 rows in one
+  slot. Now a kit past the gun's 3rd, or a part past the kit's 34th row or a slot's 5th, is left out (never written,
+  'gun_full'), and the log names the guns, as NO STANDARD KIT does. The page's Add all for one gun picks within the
+  same bounds, with at most one camo and no character or story variant (wdGearBulk).
+
 SIZE
   Items may go up to money.item_cap: money.ITEM_HEADROOM (300) past money.ITEM_MAX (5,492, the most the game itself
   has written for one character, so the most known to load on a PS5; see money.py), or what the character has now
@@ -94,6 +104,7 @@ import garmentnames
 import guns
 import itemcatalog
 import money
+import weapontypes
 import weaponunlocks
 
 FEATURE = 'items'
@@ -124,6 +135,9 @@ def item_limit(who, n, add):
     """FeatureError('item_limit') saying who has how many, how many the edit adds and the most it may leave."""
     return fl.FeatureError('item_limit', money.item_detail(who, n, add, ITEM_MAX, ITEM_HEADROOM))
 
+# what the game itself writes for one gun (WHAT ONE GUN HOLDS; gungear.py WHAT THE GAME WRITES): adds stop there
+GAME_MAX_KITS, GAME_MAX_PARTS, GAME_MAX_PER_SLOT = 3, 34, 5
+
 ITEMS = {int(e['id'], 16): e for e in itemcatalog.ITEMS}
 GUNS = {int(w, 16): g for w, g in itemcatalog.GUNS.items()}
 PART_KINDS = ('attachment', 'camo', 'finish')
@@ -151,6 +165,21 @@ GEAR_KINDS = ('weapon', 'weapon_kit') + PART_KINDS
 # from its item database (gamenames.py, 1.50.0), for display only; nothing else changes, and itemcatalog stays as it is.
 SHOWN_ITEMS = [dict(e, t=gamenames.text(e['id'])) if e['k'] in GEAR_KINDS and not e.get('t') and gamenames.text(e['id']) else e
                for e in itemcatalog.ITEMS]
+# 1.57.0 (Discord: "Donnie's revolver" wasn't found): a weapon's or weapon variant's type ('wt', weapontypes.TYPES: a
+# variant has its gun's) and the game's own words for it ('ww': "Double Action Revolver", "Donnie's H&L .38 Revolver"),
+# for the page's type tags and search only.
+
+
+def _typed(e):
+    if e['k'] not in ('weapon', 'weapon_kit'):
+        return e
+    h = int(e['id'], 16)
+    t = weapontypes.type_of(h, [int(g, 16) for g in e.get('g') or ()])
+    w = weapontypes.words(h)
+    return dict(e, **({'wt': t} if t else {}), **({'ww': w} if w else {})) if t or w else e
+
+
+SHOWN_ITEMS = [_typed(e) for e in SHOWN_ITEMS]
 # 1.52.0, "Worn by other characters": who else wears a catalogue garment (npcgarments.py, from the game's ped data), for
 # the page only: 'wb' the characters wearing exactly this item, 'wm' those wearing the same garment model in a colour
 # that can't be owned. Nothing that checks or writes reads these.
@@ -207,7 +236,7 @@ def _only_in():
     out = {}
     for k, f in garmentfamilies.FAMILIES.items():
         for h in f[6]:
-            if int(h, 16) in ITEMS or h in TRY_ON:
+            if int(h, 16) in ITEMS or h in TRY_ON or h in tryonpieces.BY_ID:    # 1.57.0: a piece no longer offered too
                 continue
             nd = gamewardrobeitems.NOT_OFFERED.get(h)
             out[h] = {'in': sorted(where.get(h, []))[:4], 'db': nd[3] if nd else None}
@@ -223,10 +252,13 @@ def catalog():
     catalogue has no game text for carries the game's name as its 't' (SHOWN_ITEMS). 'families' (1.53.0) groups the
     garments by model and style, their colours as variants (garmentfamilies.for_page), for display only. 'tryOn' (1.53.1):
     TRY_ON, the other characters' pieces the Outfit editor's picker lists (experimental, display only). 'onlyIn' (1.54.0):
-    ONLY_IN, the families' pieces no wardrobe item exists for, and the game outfits they come with (display only)."""
+    ONLY_IN, the families' pieces no wardrobe item exists for, and the game outfits they come with (display only).
+    'also' (1.57.0): garmentnames.ALSO, other names the game gives an item, which the wardrobe searches find it by
+    (display only: "Tomás Pendant", Lucia's Boxing Glove Pendant)."""
     return {'tags': itemcatalog.TAGS, 'types': itemcatalog.TYPES, 'guns': itemcatalog.GUNS, 'items': SHOWN_ITEMS,
             'labels': garmentnames.LABELS, 'families': FAMILIES_PAGE, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX,
-            'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM, 'tryOn': TRY_ON, 'onlyIn': ONLY_IN}
+            'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM, 'tryOn': TRY_ON, 'also': garmentnames.ALSO,
+            'onlyIn': ONLY_IN}
 
 
 def clothing_ids(who, story=True, watches=True):
@@ -328,7 +360,9 @@ class _State:
                 if base is not None:
                     break
             r, ks, base = best
-            self.guns[w] = {'row': ('old', r['guid']), 'kits': {k['item'] for k in ks},
+            under = self.kids[base['guid']] if base else []
+            self.guns[w] = {'row': ('old', r['guid']), 'kits': {k['item'] for k in ks}, 'kitRows': len(ks),
+                            'baseRows': len(under), 'slotRows': Counter(c['slot'] for c in under),
                             'base': ('old', base['guid']) if base else None,
                             'parts': {c['item'] for c in self.kids[base['guid']]} if base else set(),
                             'fitted': {c['slot'] for c in self.kids[base['guid']] if self.eq.get(c['guid']) is True} if base else set(),
@@ -392,6 +426,7 @@ class _Plan:
         self.done = Counter()                                    # kind -> entries added
         self.skipped = Counter()                                 # why -> entries skipped
         self.left_out = []                                       # (part, gun): no standard kit to fit it on, not written
+        self.full = []                                           # (item, gun): past what the game keeps for a gun (WHAT ONE GUN HOLDS)
 
     def add(self, li, item, slot, parent, qty=1, eq=False, extra=None):
         self.rows.append({'list': li, 'item': item, 'slot': slot, 'parent': parent, 'qty': qty, 'eq': eq, 'extra': extra or {}})
@@ -413,16 +448,20 @@ class _Plan:
         row = self.add(3, w, UNOWNED if thrown else OWNED, ('old', st.view['container']), extra={
             guns.DAMAGE: 0, guns.ATTACH: M32, guns.X73: 0, guns.LOCATIONS: inv_id if thrown else 0,
             guns.SOURCES: 0 if thrown else inv_id, guns.FAVOURITE: True, guns.X08: True, guns.X59: False})
-        info = {'row': row, 'kits': set(), 'base': None, 'parts': set(), 'fitted': set(), 'kitInUse': False}
+        info = {'row': row, 'kits': set(), 'base': None, 'parts': set(), 'fitted': set(), 'kitInUse': False,
+                'kitRows': 0, 'baseRows': 0, 'slotRows': Counter()}
         if g.get('kit'):
             kit = _h(g['kit'])
             info['base'] = self.add(1, kit, _h(g['ks']), row, eq=bool(g['keq']))
             info['kits'].add(kit)
+            info['kitRows'] += 1
             info['kitInUse'] = bool(g['keq'])
             for part, slot in g['p']:
                 self.add(1, _h(part), _h(slot), info['base'], eq=True)
                 info['parts'].add(_h(part))
                 info['fitted'].add(_h(slot))
+                info['baseRows'] += 1
+                info['slotRows'][_h(slot)] += 1
         if thrown and g.get('ammo'):
             self.add(1, _h(g['ammo'][0]), AMMO_SLOT, ('old', st.view['root']), qty=int(g['ammo'][1]))
         self.new_guns[w] = info
@@ -437,15 +476,22 @@ class _Plan:
             raise fl.FeatureError('gun_not_owned')
         if k in info['kits'] or (c.get('b') and info['base'] is not None):
             return 'has'
+        if info['kitRows'] >= GAME_MAX_KITS:                     # WHAT ONE GUN HOLDS: left out, not refused
+            self.full.append((k, w))
+            return 'gun_full'
         slot = _h((c.get('gs') or {}).get('%08x' % w) or c['s'])
+        info['kitRows'] += 1
         if c.get('b'):                                           # the gun's base kit, with its factory parts
             eq = not info['kitInUse']
             info['base'] = self.add(1, k, slot, info['row'], eq=eq)
             info['kitInUse'] = info['kitInUse'] or eq
+            info['baseRows'], info['slotRows'] = 0, Counter()
             for part, pslot in (GUNS.get(w) or {}).get('p', []):
                 self.add(1, _h(part), _h(pslot), info['base'], eq=True)
                 info['parts'].add(_h(part))
                 info['fitted'].add(_h(pslot))
+                info['baseRows'] += 1
+                info['slotRows'][_h(pslot)] += 1
         else:                                                    # an edition: owned, not in use
             self.add(1, k, slot, info['row'])
             self.compendium.append(k)
@@ -462,6 +508,11 @@ class _Plan:
         if x in info['parts']:
             return 'has'
         slot = _h((c.get('gs') or {}).get('%08x' % w) or c['s'])
+        if info['baseRows'] >= GAME_MAX_PARTS or info['slotRows'][slot] >= GAME_MAX_PER_SLOT:
+            self.full.append((x, w))                             # WHAT ONE GUN HOLDS: left out, not refused
+            return 'gun_full'
+        info['baseRows'] += 1
+        info['slotRows'][slot] += 1
         fit = slot not in info['fitted']                         # ONE FITTED PER SLOT: the first part in a slot with
         self.add(1, x, slot, info['base'], eq=fit)               # nothing fitted is fitted, as the game fits a part you buy
         info['parts'].add(x)
@@ -929,6 +980,16 @@ def _left_out_log(plans):
                     'from': '', 'to': len(lo), 'character': who, 'step': 'no_base_kit', 'leftOut': len(lo),
                     'guns': ['%08x' % w for w in sorted(per_gun)],
                     'parts': [{'item': '%08x' % x, 'gun': '%08x' % w} for x, w in lo]})
+    for who in sorted(plans, key=NTH.get):                       # WHAT ONE GUN HOLDS
+        full = plans[who].full
+        if not full:
+            continue
+        per_gun = Counter(w for _, w in full)
+        names = sorted({_gun_name(w) for w in per_gun}, key=str.lower)
+        out.append({'what': 'items', 'label': 'Gun items left out (%s), past what the game keeps for one gun: %s' % (NAME[who], ', '.join(names)),
+                    'from': '', 'to': len(full), 'character': who, 'step': 'gun_full', 'leftOut': len(full),
+                    'guns': ['%08x' % w for w in sorted(per_gun)],
+                    'parts': [{'item': '%08x' % x, 'gun': '%08x' % w} for x, w in full]})
     return out
 
 
@@ -943,7 +1004,12 @@ def _left_out_log(plans):
 # again), WWRRRYYYYY (4 Dec, the salon no longer stuck on one style) and Spiker (4 Dec, "i can finally change my tattoos
 # and hair"). One report (Patch, 5 Dec, 1.50.0) of Lucia's tattoos still stuck after Add everything, unclear whether
 # this remove was used.
-REMOVABLE_KINDS = frozenset({'hair', 'makeup', 'nail_polish', 'toenail_polish', 'grillz', 'tattoo'})
+# 1.57.0 (vitherenegade, Discord, 9 Dec 2026: Lucia's piercings back after the look fix and Remove both): piercings too,
+# the catalogue's piercings in the main list only (the face piercings the shop sells, lookrepair.py SHOP PIERCINGS: an
+# older "Add everything" put all 28 of Lucia's there, a form the game writes only for the ones bought). The game's own
+# ear piercings are wardrobe-list rows and never one of these. A piercing's kits in the character's records go with its
+# row (lookrepair.take_out), so none stays on with no row left; taking them out together isn't tested on a PS5 yet.
+REMOVABLE_KINDS = frozenset({'hair', 'makeup', 'nail_polish', 'toenail_polish', 'grillz', 'tattoo', 'piercing'})
 
 
 def _array_tokens(t, vs):
@@ -1269,15 +1335,17 @@ def remove_choice(b, who=None):
 
 def remove(b, choice):
     """choice: {'remove': [{'owner': 'lucia' | 'jason', 'item': '<8 hex>'}]} -> (new bytes, log). Only hair, make-up, nail
-    polish, grillz and tattoos can be removed (REMOVABLE_KINDS); anything else is refused. The other character's cosmetics
-    too: a "give everything" save can hold Jason's tattoos and hairstyles in Lucia's inventory (and the other way round),
-    and removable_status lists every one a character has, so the Remove button stages them (Discord, 4 Dec 2026: Remove
-    then save failed with save_not_offered while the catalogue's character check was here). A row the character doesn't
-    have is skipped. Every change is checked against the row it removes before it is written.
+    polish, grillz, tattoos and (1.57.0) main-list piercings can be removed (REMOVABLE_KINDS); anything else is refused.
+    The other character's cosmetics too: a "give everything" save can hold Jason's tattoos and hairstyles in Lucia's
+    inventory (and the other way round), and removable_status lists every one a character has, so the Remove button
+    stages them (Discord, 4 Dec 2026: Remove then save failed with save_not_offered while the catalogue's character
+    check was here). A row the character doesn't have is skipped. Every change is checked against the row it removes before it is written.
     Tattoos (after 1.54.0, tatfix-155): a catalogue tattoo goes through tattoos.py, its rows and its kit in every look
     record together, as the game never holds one without the other. 1.54.0 took out the row only, and when the game had
     written the kit the tattoo stayed on (ririlicious.png, Discord, 7 Dec 2026). A save whose looks tattoos.py can't read
-    (tattoo_layout: early in the Prologue, or laid out another way) still has the rows taken out, as before."""
+    (tattoo_layout: early in the Prologue, or laid out another way) still has the rows taken out, as before.
+    Piercings (1.57.0): a catalogue piercing's main-list rows, and its kits in every record of the character
+    (lookrepair.take_out), together; where the kits can't be taken out safely the piercings stay (_piercing_targets)."""
     if not isinstance(choice, dict) or set(choice) - {'remove'} or not isinstance(choice.get('remove', []), list):
         raise fl.FeatureError('bad_request')
     targets = defaultdict(set)
@@ -1287,12 +1355,13 @@ def remove(b, choice):
         item = _hex(e.get('item'))
         c = ITEMS.get(item)
         if c is not None and c['k'] not in REMOVABLE_KINDS:     # whichever character the catalogue has it for; an item the
-            raise fl.FeatureError('not_offered', "Item %s isn't a hairstyle, make-up, nail, grillz or tattoo item, so it isn't removed"
+            raise fl.FeatureError('not_offered', "Item %s isn't a hairstyle, make-up, nail, grillz, piercing or tattoo item, so it isn't removed"
                                   % _what(item))                # catalogue doesn't list: only its rows at SHOP_SLOTS go (_shop_kind)
         targets[e['owner']].add(item)
     if not any(targets.values()):
         return b, []
     b0, tlog = b, []
+    pier, plog = _piercing_targets(b, targets)
     tat = [{'owner': w, 'item': '%08x' % h} for w in sorted(targets) for h in sorted(targets[w])
            if (ITEMS.get(h) or {}).get('k') == 'tattoo']
     if tat:
@@ -1308,13 +1377,14 @@ def remove(b, choice):
     t = s.text(SEC)
     top, invs = guns._inventories(t)
     plans = {}                                                   # who -> (sorted del positions, kind counts)
+    v_rows = {}                                                  # who -> the rows taken out
     for who, want in targets.items():
         inv = invs[NTH[who]]
         v = guns._view(inv, who)
         parents = {r['parent_guid'] for r in v['rows'] if r['parent_guid'] != r['guid']}
         del_pos, removed, del_rows = [], Counter(), []
         for r in v['rows']:
-            if r['list'] == 1 and r['item'] in want and (kind := _shop_kind(r, v)):
+            if r['list'] == 1 and r['item'] in want and (kind := _shop_kind(r, v)) and (kind != 'piercing' or r['item'] in pier[who]):
                 if r['guid'] in parents:                         # a cosmetic is a leaf; never pull one out from under a child
                     raise fl.FeatureError('items_layout')
                 del_pos.append(r['pos'])
@@ -1328,7 +1398,9 @@ def remove(b, choice):
             if len(still) != len(_column(inv[money.K_PARENTS])):
                 raise fl.FeatureError('items_layout')
             plans[who] = (sorted(set(del_pos)), removed)
+            v_rows[who] = del_rows
     if not plans:
+        tlog = tlog + plog
         if tlog:
             tlog[0]['bytes'] = len(b) - len(b0)
         return b, tlog
@@ -1352,9 +1424,40 @@ def remove(b, choice):
                     'character': who, 'removed': dict(removed), 'rows': len(del_pos), 'items': [n_old, n_old - len(del_pos)]})
     s.set_text(SEC, t2)
     out = s.build()
-    log = tlog + log
+    for who in sorted(plans):                                    # 1.57.0: a piercing's kits go with its row (_piercing_targets)
+        gone_rows = {r['item'] for r in v_rows[who] if (ITEMS.get(r['item']) or {}).get('k') == 'piercing'}
+        if gone_rows:
+            import lookrepair
+            out, gone = lookrepair.take_out(out, who, gone_rows)
+            if gone:
+                plog.append({'what': 'items', 'step': 'piercings', 'label': 'Piercings taken off (%s)' % NAME[who],
+                             'from': len(gone), 'to': 0, 'character': who, 'kits': sorted({'%08x' % h for _, h in gone}),
+                             'records': sorted({'%08x' % sl for sl, _ in gone}), 'way': 'experimental', 'experimental': True})
+    log = tlog + log + plog
     if log:
         log[0]['bytes'] = len(out) - len(b0)
+    return out, log
+
+
+def _piercing_targets(b, targets):
+    """1.57.0 (vitherenegade): ({who: the catalogue piercings of targets[who] whose rows remove() may take out}, log).
+    A piercing the shop sells is a main-list row at slotid_wardrobe_piercing plus its kit in each of the character's
+    looks (lookrepair.py, SHOP PIERCINGS), so the row only goes when the kits can go too (lookrepair.take_out, tried on
+    this save first): where a record holding one isn't written the game's way, that character's piercings stay, rows and
+    kits, with a log line saying so, and the rest is removed as before."""
+    import lookrepair
+    out, log = {}, []
+    for who in NTH:
+        want = {h for h in targets.get(who, ()) if (ITEMS.get(h) or {}).get('k') == 'piercing'}
+        if want:
+            try:
+                lookrepair.take_out(b, who, want)
+            except fl.FeatureError as e:
+                log.append({'what': 'items', 'step': 'piercings', 'label': 'Piercings left as they are (%s)' % NAME[who],
+                            'from': len(want), 'to': len(want), 'character': who, 'reason': str(e),
+                            'detail': getattr(e, 'detail', None)})
+                want = set()
+        out[who] = want
     return out, log
 
 
@@ -1389,6 +1492,12 @@ def remove(b, choice):
 # the edited inventories are unchanged. It refuses (armour_layout, nothing written) when a vest is anywhere unexpected.
 VEST_GARMENTS = frozenset({J('garment_s01_armortorsomilitary_%s_000_%03d' % (g, v)) for g in ('fr1', 'mr1') for v in (1, 2, 3, 4)}
                           | {0xc07229a3, 0x6ef3077f})        # the two unnamed vests at slotid_wardrobe_armor_torso (edited saves)
+# 1.57.0 (findings wearables.md #1): the shop's Body Armor in its other colours and the motocross chest guards, offered in
+# the Wardrobe one at a time (tag itemdb, tools/gen_itemdbwardrobe.py ARMOUR) at the vest's own wardrobe row,
+# slotid_wardrobe_armor_torso, as the game keeps a bought vest. They stay pieces only an owner wears in an outfit
+# (outfits.owned_only): an outfit never adds one to the wardrobe (outfits.py, outfiteditor.py), as a vest Lucia hadn't
+# bought hid her Cartel Heist (1.57.0). Remove body armour takes them out with the rest (VEST_GARMENTS).
+OWNER_ONLY = VEST_GARMENTS
 VEST_SLOTS = frozenset(J(n) for n in ('slotid_wardrobe_armor_torso', 'slotid_locker_armor_01', 'slotid_locker_armor_02',
                                       'slotid_locker_armor_03'))
 VEST_WORN_SLOT = J('slotid_wardrobe_armor_torso')
@@ -1633,3 +1742,38 @@ def read(b):
     return {'feature': FEATURE, 'characters': chars, 'guidDigits': guid_digits, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX,
             'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM,
             'size': len(b), 'risk': 'experimental'}
+
+
+# ---------------------------------------------------------------- weapon variants on the Guns tab (1.57.0)
+# A player on Discord asked how to add "Donnie's revolver": Save Garage offered it, as Donnie's H&L .38, only under
+# Wardrobe and gear, Weapon parts, after picking the H&L .38. The Guns tab now lists every weapon variant (an edition,
+# character, reward or shop finish: a catalogue kit that isn't a gun's base kit) for each character, with its type, and
+# a pick there is the same pick Weapon parts makes ({'owner', 'item', 'gun'} in this module's apply, which raises its
+# unlock state as weaponunlocks does: PS5-confirmed by Necrul for Donnie's H&L .38 and DWNPLY's K17).
+VARIANTS = [e for e in SHOWN_ITEMS if e['k'] == 'weapon_kit' and not e.get('b') and e.get('t') and e.get('g')]
+
+
+def variant_offers(inv, who):
+    """The weapon variants this character doesn't have, for the Guns tab: ([{'id', 'label', 'gun', 'gunLabel', 'name'
+    (the gun's weaponspec, or None), 'type', 'words', 'kit' (the kit's own name), 'hasGun', 'story', 'edition',
+    'gameWritten', 'ps5Tested'}], how many it has). The gun is the first of the variant's guns the character has, else
+    its first gun (hasGun false: the gun has to be there first, as Weapon parts asks). FeatureError as _State."""
+    st = _State(inv, who)
+    code = WHO_CODE[who]
+    out, have = [], 0
+    for e in VARIANTS:
+        if code not in e['c']:
+            continue
+        k = int(e['id'], 16)
+        if k in st.have:
+            have += 1
+            continue
+        gs = [int(g, 16) for g in e['g']]
+        gun = next((g for g in gs if g in st.guns), gs[0])
+        tg = e.get('tg') or []
+        out.append({'id': e['id'], 'label': e['t'], 'gun': '%08x' % gun, 'gunLabel': _gun_name(gun),
+                    'name': guns._ITEMS_BY_HASH.get(gun), 'type': e.get('wt'), 'words': e.get('ww', ''), 'kit': e.get('n') or '',
+                    'hasGun': gun in st.guns, 'story': 'story' in tg, 'edition': 'edition' in tg, 'gameWritten': 'game' in tg,
+                    'ps5Tested': k in weaponunlocks.PS5_CONFIRMED})
+    out.sort(key=lambda x: (x['gunLabel'].lower(), x['label'].lower(), x['id']))
+    return out, have

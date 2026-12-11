@@ -23,7 +23,7 @@ To identify that mapping reliably, the next useful evidence is a controlled pair
 
 Every recipe passes the existing garment/body/slot/state checks and writes through `outfiteditor.apply`. The only allowance is `allowUnwritten` for costume/NPC pieces; no recipe enables `acknowledgeUnverified` or `allowUntested`. Known refused pieces and incompatible-body pieces remain refused.
 
-The 40 recipes were also checked individually against all four uploaded story saves (160 write/read, existing-outfit preservation and idempotency checks, in memory). Synthetic tests cover simultaneous batches of ten for both characters, unchanged unrelated sections, duplicates, occupied/hidden/active slots, pending story picks, selections and batch undo.
+Before the 1.57.0 integration, the original 40 recipes were also checked individually against all four uploaded story saves (160 write/read, existing-outfit preservation and idempotency checks, in memory). The revised Orange Protocol recipe has synthetic write/read validation and a regenerated actual-model preview; it has not been retested on those private snapshots. Synthetic tests cover simultaneous batches of ten for both characters, unchanged unrelated sections, duplicates, occupied/hidden/active slots, pending story picks, selections and batch undo.
 
 **None of these new combinations has been tested in-game.** Saved Outfits can remove masks; changing from a trunk has preserved some masks/tanks in prior project tests. Mascot heads can disappear even from a trunk. Costume pieces can clip or be dropped by the game. No invisible-body recipe is advertised; a missing model region or an outfit disappearing from the wardrobe is not proof of player invisibility.
 
@@ -54,7 +54,7 @@ The card images were rendered with `ui/viewer3d.js` and the existing public mode
 | Containment Breach | Surreal | Monster face above a lab coat and blue scrubs: the experiment escaped. |
 | Eagle Response | Surreal | Oversized eagle head on rescue turnout gear. Mascot heads may disappear even at a trunk. |
 | Afterparty Ghost | Surreal | Navy pyjamas, pale ski mask, red top hat and oversized costume shoes. |
-| Orange Protocol | Surreal | Orange mascot suit under a gas mask and black air tank, grounded by tactical boots. |
+| Orange Protocol | Surreal | Orange mascot head over green flight gear, with a black air tank, tactical boots and gloves. Rebuilt for 1.57 because the old orange body does not appear in-game. |
 
 ### Lucia
 

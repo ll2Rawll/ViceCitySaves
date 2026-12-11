@@ -64,7 +64,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.56.0",
+  "version": "1.57.0",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -77,7 +77,9 @@ The whole app state, polled about once a second by the UI.
   "backupService": {"available": true, "on": true},
   "ownPs5": {"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first", "crypto": true,
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
-  "pool": {"available": true, "keys": false, "crypt": false}
+  "pool": {"available": true, "keys": false, "crypt": false},
+  "queueWait": {"on": true, "minutes": 30, "default": 30},
+  "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false}
 }
 ```
 
@@ -404,7 +406,7 @@ item by hash refuse it for them (`hides_outfit`).
 
 The wardrobe's garment names in one of the page's languages (engine/garmentnames_i18n.py, read only, the same for every
 save), for display and search only: nothing that checks or writes a save reads them. From 1.52.0. `lang` is one of the
-page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`); English, or a
+page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `tr`); English, or a
 code it doesn't know, answers empty maps.
 
 ```jsonc
@@ -415,8 +417,8 @@ code it doesn't know, answers empty maps.
 
 `names` is per item hash the game's own name in that language (its text tables, "Name (Variant)" as in English), or,
 for a piece the game has no text for, Save Garage's own descriptive name translated. `types` translates
-`itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch and Arabic, which the game
-doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
+`itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic and Turkish, which
+the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
 
 ## GET /api/outfit-art
 
@@ -507,6 +509,14 @@ proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
   `hd` (or `tiers.hd`) as another `body` and `pieces` with the same keys; a piece it lacks comes from the web tier. These
   files are meshopt-compressed (`EXT_meshopt_compression`): the page decodes them with meshoptimizer's decoder
   (`ui/vendor/meshoptimizer`, the plain-JavaScript reference decoder: no WebAssembly), and only these.
+
+  Since 1.57.0 the page also reads a `weapons` section, when the manifest has one (`ui/guns3d.js` readWeapons, Weapon
+  parts' View in 3D): `{"format": "save-garage-weapons/1", "models": {key: {model, model_hash, pieces, slots}}, "guns":
+  {weapon id: {model, kit, factory: [mod]}}}`. A model's `pieces` (`{piece: {file, bytes, hd: {file, bytes}}}`, files
+  under `weapons/` and `hd/weapons/` only) are its parts and attachments, each in the weapon's own space; `slots`
+  (`{slot: {default: [piece], mods: {mod: [piece]}}}`) say which pieces each weapon mod (the item id of the save and the
+  catalogue) puts on the gun, one mod per slot, and what a slot shows with none. Earlier pages read named keys only, so
+  they never see the section.
 
   Since 1.51.0 the Teleport tab's 3D map also reads `<base>map/manifest.json`, when there is one: the game's distant
   city models, in 1024 m tiles, which it loads near the camera in place of its own building boxes (without them, or
@@ -682,7 +692,7 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep` and, on a PS5 save,
+`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros` and, on a PS5 save,
 `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
@@ -698,7 +708,10 @@ game-written save; the optional tasks counter may lag behind its records (the ga
 but not lead them. `/api/preview` leaves them out.
 
 `stunts.groups[]` also has `doneExtra`: how many of the type are at `completionstate` 3. For stunt jumps that means
-done with their challenge, for base jumps under par time. Bridge and knife flights have none.
+done with their challenge, for base jumps under par time. Bridge and knife flights have none. That 3 is the tick box
+on the map's card for the jump (GitHub #231): `extraOption` is the `POST /api/stunt-edits` option that writes it
+(`challenges`, `basePar`, `null` for the flights), and `markedUnticked` counts the type's done stunts with no best run
+in the stats and no tick, which only an editor writes (Save Garage 1.56.0's Mark all done, for example).
 
 In `activities2`, the shooting-range and race-challenge lines read the game's medal scale, `highestmedal` 0 none,
 1 passed, 2 bronze, 3 silver, 4 gold: each item has `medal` (the stored value), `medalName` and `gold`, and the line
@@ -780,6 +793,30 @@ go back to (0, 0, 0, 0) and their card items out of the pocket; `numcollected.co
 refused with `card_set_not_offered`; asking for it together with the `cards` category is a `bad_request`. The log line
 is `card_sets_back` (`sets`, `reset`, `counterLowered`, `itemsTakenOut`).
 
+1.57.0 (magazine styles in the stores; engine/magstyleunlocks.py): a real WAiNK scan of a style magazine also unlocks
+the style's item in the unlock lists (state 0 to 15), and 1.56.0's `magazinestyles` pick wrote only the collectible
+entry, so the salon never sold the styles. The `magazinestyles` category reads `storeUnlocks`: per written group
+(`hairstylemale`: Jason's 7 hairstyles, `hairstylefemale`: Lucia's 7, `makeup`: her 8 make-up looks) its `character`,
+`items`, `unlocked`, `locked` (ids) and `complete` (every magazine of the group found), plus `unlockable`, `toUnlock`,
+`notWritten` (`["tattoo"]`: which tattoos a magazine unlocks isn't known), `swept` (per group, the magazines found
+with a bulk edit's shared timestamp) and `problem`. `repairs.magazineStyles` repeats `unlockable`, `toUnlock`, `swept`
+and `problem`. The `magazinestyles` pick now unlocks each group whose magazines are all found after it (log
+`magazine_styles_unlocked`; `magazine_styles_unlock_waiting` names a group still incomplete;
+`tattoo_unlocks_not_written` when tattoo magazines were marked). Two experimental repairs:
+
+```json
+"completion": {"collectibles": {"categories": [], "repair": ["magazine_styles_unlock"], "experimental": ["magstyleunlock"]}}
+"completion": {"collectibles": {"categories": [], "repair": ["magazine_styles_back"], "magstyle_groups": ["tattoo"],
+                                "experimental": ["magstylesback"]}}
+```
+
+The first unlocks the items of every complete group (only unlock-list states change; applying it again changes
+nothing). The second puts the magazines of the named groups (`"all"` or a list; default `["tattoo"]`;
+`bad_request` otherwise) that carry a bulk edit's timestamp back to not scanned, and lowers
+`numcollected.collectibles` and `totalprogressmade.styles` by as many (log `magazine_styles_back` with `reset` and
+`kept`), so they can be scanned again in the game. It is a `bad_request` together with the `magazinestyles` category or
+the unlock repair. Neither is tested on a PS5.
+
 The `flamingos` category also exposes read-only `items`, one for each of the 125 known keys: `suffix`, `name`,
 `hash` (eight lowercase hexadecimal digits), `state`, and `records` (every matching table row, with zero-based
 `index`, `timestamp` and `flags`). `state` is `recorded_found` for flags 5 or 7, `zero` only for timestamp 0 and flag 0,
@@ -846,6 +883,10 @@ the stunt county counters (#101): `{"lines": {"hoops": {"part": "hoops", "choice
 line is listed only when that changes bytes (`engine/reapply.py`); `changes` is the number of log entries it wrote.
 The 100% figure isn't part of the check. `stunts` is the stat edits of `POST /api/stunt-edits` for `groups` plus their
 `stuntDiscovery`. The page shows these lines as "Done, can be updated" with an Apply again button.
+Two keys are no checklist line: `rangeRewards` (the shooting range rewards) and `stuntTicks` (1.57.0, #231): a stunt
+type all done where some stunts were marked done without the map's tick, `{"part": "stunts", "choice": {"groups":
+["jumps", "base"], "options": {"challenges": true, "basePar": true}}, "changes": 182}`, the stat edits of
+`POST /api/stunt-edits` with those options. Both are experiments, which the page offers with Experimental on.
 
 ## GET /api/world?file=…
 
@@ -880,9 +921,12 @@ and `errors` says why:
   `raw` (what the record holds), `stat`, `max`, `inShape` (the weight part of `$0x98a91935`), `consistent`, `bodyShape`
   and `outOfRange` (the record, its stat or `inShape` past `weightMax`); and, from 1.53.0, `body` (null where the save
   doesn't hold the weight): `value` (`$0x98a91935`, 4 x strength + weight), `level` (the record's strength), `weight`
-  (the record's weight brought into range), `pick` (the strength the repair keeps: the record's, at most the top),
-  `expected` (4 x `pick` + `weight`), `problems` (`above_top`, `body_value`, `weight_range`, `weight_copies`,
-  `points`: each way the copies differ from a game-written save) and `needsRepair`.
+  (the record's weight brought into range), `pick` (the strength the repair keeps: the record's, at most the top, and
+  from 1.57.0 one below the top where that keeps a weight above 0), `expected` (4 x `pick` + the weight written with
+  it: `weight`, or 0 at the top strength), `problems` (`above_top`, `body_value`, `weight_range`, `weight_copies`,
+  `points`, and from 1.57.0 `top_weight`, the top strength with a weight above 0 or a body value past 4 x the top, a
+  body no game-written save holds: each way the copies differ from a game-written save) and `needsRepair`. From
+  1.57.0 a `weight` choice, or the weight kept with a strength, is written as 0 beside the top strength.
 - `growth`: `characters`, one per character (`key`, `name` and `capacities`: `healthmax`, `staminamax`,
   `meleestaminamax` and `specialabilitymax`, each `{"value", "label", "max", "consistent"}`); `max` (100) and
   `problem` (a refusal code). `consistent` says whether the save's four copies of that capacity agree.
@@ -894,7 +938,10 @@ and `errors` says why:
   region offered to leave for the game: of those that can be left, the one keeping the fewest cells covered) and
   `problem` (a refusal code).
 - `radio` (experimental, engine/radio.py): `stations` (each `id`, `name` or null, `rows`, `locked`, `talk`: VCRR's talk
-  episodes), `rows`, `lockedMusic`, `lockedTalk` and `problem` (a refusal code).
+  episodes), `rows`, `lockedMusic`, `lockedTalk`, `vault` (1.57.0, The Vault Radio: `id`, `name`, `unlocked`,
+  `canUnlock`, `problem`) and `problem` (a refusal code).
+- `news` (experimental, 1.57.0, engine/newsapp.py): `articles` (the articles the story has published in this save),
+  `unread`, `canMarkRead` and `problem`.
 - `contacts` (experimental, engine/phonecontacts.py): `contacts` (rows in the phone's contact list), `onPhones`,
   `restore` (contacts the story took off the phones: `id`, `name`, `phones`), `add` (contacts this save has no row for)
   and `problem`.
@@ -948,6 +995,9 @@ World tab sets the levels in it).
 | `/api/console/last` | none | Selects the PS5 used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
 | `/api/pair` | none | Starts pairing (once per console and firmware) |
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
+| `/api/line/settings` | `{"on": true \| false}` | The Save Garage line (see "The Save Garage line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
+| `/api/line/skip` | `{}` | Leave the Save Garage line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
+| `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait (`30`, the default, is kept by leaving `"queueWait"` out of `config.json`), `0` for off (the waits before 1.57.0), `null` for no limit; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
 | `/api/pool/settings` | `{"keys"?: bool, "crypt"?: bool}` | The two volunteer-pool consents, both off by default and separate from the backup switch (see `pool` above): `keys` routes transfer keys through a community console (no save sent), `crypt` routes the save crypto through one (the save and its PSN account ID). Saved under `"pool"` in `config.json` (only the `true` ones are kept); returns `pool` |
 | `/api/pair/forget` | none | Removes the saved pairing for the selected console and firmware and returns the updated state |
@@ -955,11 +1005,11 @@ World tab sets the levels in it).
 | `/api/retry-decrypt` | none | Retries GarlicSaves decryption on the latest restorable download for the selected PS5 that has no story save decrypted yet (matching the account recorded in `download-entry.txt`), without reconnecting to the PS5. Refused with `no_pending_download` when none is waiting |
 | `/api/decrypt-slot` | `{"file": "sdimg_…", "selectionId": "…"}` | 1.56.0: decrypts a save of the open download that isn't decrypted yet, in the background (not a job); answers the state. See decrypt on demand under the state above. `bad_slot` for a save not in the download, `selection_changed` for another download |
 | `/api/choose-account` | `{"owner": "<account id>", "title": "<title id>"}` | Answers the download's question when the PS5 has more than one GTA VI save folder (several accounts, or one account with GTA VI from two store regions, issue #159): while the job's stage is `choose_account`, `job.accounts` lists one `{id, name, title, region, savedAt}` per account and title ID (`region` as in `state.titleCopy`, `savedAt` when the PS5 last wrote that folder or `null`) and only those pairs are accepted. `title` may be left out when that account has one. Only that one save folder is downloaded, edited and sent back |
-| `/api/stunt-edits` | `{"file": "…", "groups": ["jumps", "base", "bridges"], "options": {"challenges": true, "basePar": true}}` | The stat edits that mark those stunt types found and completed, for the page to add to `stats`. When every stunt of a kind is done, the county counters of Progress > Stunts too (stunt jumps 55 / 17 / 13 / 16 / 29 and under-the-bridge flights 67 / 35 / 32 / 17 / 51 for Vice-Dale, Mariana, Leonard, Lummox and Kelly). `options`, each off unless `true` and not on the page yet: `challenges` (stunt jumps done with their challenge: `completionstate` 3, `stuntjumpchallengescompleted.stuntjumps` and, once all 130 are, its county rows; as the game writes them, not tested on a PS5 through this code) and `basePar` (experimental: base jumps under par time, `completionstate` 3, `partimecompleted` and `partimescompleted.basejumps`; no base jump played in the owner's saves). No best-run times or distances are written. Another key or a value that isn't a boolean is dropped |
+| `/api/stunt-edits` | `{"file": "…", "groups": ["jumps", "base", "bridges"], "options": {"challenges": true, "basePar": true}}` | The stat edits that mark those stunt types found and completed, for the page to add to `stats`. When every stunt of a kind is done, the county counters of Progress > Stunts too (stunt jumps 55 / 17 / 13 / 16 / 29 and under-the-bridge flights 67 / 35 / 32 / 17 / 51 for Vice-Dale, Mariana, Leonard, Lummox and Kelly). `options`, each off unless `true`, sent by the page's experiment Stunt challenges on the map (1.57.0, #231): `challenges` (stunt jumps done with their challenge: `completionstate` 3, `stuntjumpchallengescompleted.stuntjumps` and, once all 130 are, its county rows; as the game writes them, not tested on a PS5 through this code) and `basePar` (base jumps under par time, `completionstate` 3, `partimecompleted` and `partimescompleted.basejumps`, as a player's game-written save holds 2 base jumps played under par). No best-run times or distances are written. Another key or a value that isn't a boolean is dropped |
 | `/api/preview` | `{"file": "…", "stats": [...], "completion": {...}, "guns": {...}, "items": {...}, "garage": {...}}` | Works out the 100% checklist as it would be after these edits, without writing anything: `{"ok": true, "overall": {...}, "lines": [{key, value, of, percent, done}]}`, or `{"ok": false, "failed": [part names]}` naming the parts that fail on this save (`guns`, `items` and `garage` among them). Garage cars a compendium doesn't list yet are added to it, which can move the figure |
 | `/api/cloud-fix` | `{"files": ["sdimg_…", …], "selectionId": "…"}` | Check my saves for cloud problems (1.51.0): re-packs the named saves of the open download, each one the check (`GET /api/cloud-check`) flags and can fix, for PS Plus cloud (CE-100028-1). Each is encrypted again from its decrypted folder with its save file unchanged, through the send-back's own steps (room to stay packed, 1.49.0; param.sfo declaring the image, 1.50.0), and is then ready to send back like an edit (`readyToUpload`, its `changes` one line, "Re-packed for PS Plus cloud"). A job: `{"job": id}`, stages `repacking`, `ready_to_upload` (1.56.0: the encrypt itself runs at the send-back). Refused with `cloud_not_fixable`, before anything is encrypted, when a save isn't flagged, is already edited or re-packed, or has a problem a re-pack can't fix; `selection_changed` for another download |
 | `/api/patch` | `{"slot": "…", "money": [...], "ammo": [...], "stats": [...], "guns": {...}, "items": {...}, "consumables": {...}, "missingAmmo": {...}, "outfits": {...}, "garage": {...}, "fixVariants": true, "completion": {...}, "world": {...}, "raw": [...]}` | Applies every edit for one save to its original, keeps it ready to send (1.56.0: it is encrypted when it is sent back). `guns` the Ammo tab's guns to add (below), `items` the Wardrobe and gear section's items (below), `consumables` the Ammo tab's consumables to fill (below), `missingAmmo` ordinary ammo types to add at a full load (below), `outfits` the Wardrobe and gear section's saved outfits (below), `garage` the Garage section's cars and properties (below), `fixVariants: true` makes the weapon variants the characters own equippable (their unlock state to 15, as above; for saves an older version added variants to; refused with `save_unlock_layout` when the lists aren't as expected), `completion` holds one choice per part (see the Completion tab, and the cheats below), `world` the World tab's edits (below), `raw` single Save data values. An Autosave edit that would make the save bigger than its `sizeLimit` is refused with `save_autosave_too_big`, whatever it changes. A `slot` that isn't open is refused with `bad_slot` before any job starts (1.53.0) |
-| `/api/patch-many` | `{"items": [{"slot": "…", "money": [...], …}, …]}` | Saves several saves' edits in one job, one save after the other (at most 32, each save once). Each item is what `/api/patch` takes. While it runs, `job.slotFile`, `job.slotIndex` and `job.slotCount` say which save it is on. A save whose edits change nothing is passed over; any other refusal stops the job there (its `detail` ends with `(save n of N: file)`), and the saves before it stay saved |
+| `/api/patch-many` | `{"items": [{"slot": "…", "money": [...], …}, …]}` | Saves several saves' edits in one job, one save after the other (at most 32, each save once). Each item is what `/api/patch` takes. While it runs, `job.slotFile`, `job.slotIndex` and `job.slotCount` say which save it is on. `job.slotFiles` lists every save of the job from the start (1.57.0; for `/api/patch` its one save, for `/api/restore` with `slot` that save, else `null`), so the page says a job's progress and outcome for those saves only. A save whose edits change nothing is passed over. An Autosave that would get too big is passed over too (1.57.0): when another save was saved, the job ends `done` with `job.skipped` `[{"file", "code": "save_autosave_too_big", "detail", "size", "limit"}]` and `job.saved` (the files saved); nothing is written for the Autosave, which is sent as it was. With no other save saved it ends with `save_autosave_too_big` (its `error.size` and `error.limit` in bytes). Any other refusal stops the job there (its `detail` ends with `(save n of N: file)`), and the saves before it stay saved |
 | `/api/copy-edits` | `{"from": "…", "to": ["…", …], "edits": {"money": [...], …}}` | Matches one save's edits to other saves, without writing anything: `{"results": {"<file>": {"edits": {...}, "count": 3, "skipped": [{part, label, why}]}}}`, or `{"error": "<code>"}` for a save it can't do. Each edit goes to the same thing in the other save: a money edit to the same account or wallet (bank, Family Savings, bed stash or a character's cash), at most that save's `max` (its extra stacks and the BuckMe limit fix only where it has them); an ammo edit to the same ammo type of the same character, at most its full load unless `custom: true` explicitly requests up to `customMax`; a stat edit to the same stat (its base, qualifier and owner hashes). World and Completion choices are copied as they are, guns only the ones that save offers, and items only the entries that save can still take (one it refuses is named in `skipped` with its code and a `count`). A `consumables` edit keeps, per character, the consumables that save's character has fewer of than the most (`"all"` becomes those ids); a character whose inventory that save can't change is named in `skipped` with the reason. A `missingAmmo` edit keeps, per character, the ordinary ammo types that save's character doesn't carry yet (`"all"` becomes those ids). An `outfits` edit keeps, per character, the outfits whose slot is empty in that save (`"all"` becomes those ids); one it has already is dropped, one whose slot holds another outfit there is named in `skipped` (`slot_in_use`, with a `count`), and a save whose saved outfits are laid out otherwise is named with `outfits_layout`. A `garage` edit is copied without any `spot`, since a spot belongs to one save's garages: each car goes to the first free spot of that save's garages, and the properties, edition cars and models that save has already are left out (garage.py would skip them); `experimental` goes along only when a property needs it. A Standout add needs a new explicitly chosen garage spot, so it is left out with `standout_needs_spot`. Its `plates` aren't copied (they name one save's own cars); a car added with a `plate` keeps it. Save data (`raw`) edits are never copied. Each save's edits are tried on a copy of it, the Autosave's within its `sizeLimit` (`autosave_too_big` otherwise), and a part it refuses is left out, named in `skipped` with the reason |
 | `/api/restore` | none, or `{"slot": "…", "selectionId": "…"}` | Puts the original saves back, ready to send. With `slot`, only that save's original goes back and only its edits are forgotten (its `applied` and `changes`); the other saves keep theirs, and `job.slotFile` names it. A `slot` that isn't in the open download is refused with `bad_slot`, and a `selectionId` that isn't the open one's with `selection_changed` |
 | `/api/local-open?name=…` | The decrypted file (`application/octet-stream`, up to 32 MiB) | Opens a decrypted save file (`SARC0001`, `memory.dat`) on its own; see [Saves on this computer](#saves-on-this-computer) |
@@ -969,6 +1019,7 @@ World tab sets the levels in it).
 | `/api/open-history` | `{"session": "…"}` | Opens an earlier download of the PS5 chosen, or a recovery copy of one |
 | `/api/open-backup-slot` | `{"backup": "…", "name": "…"}` | Opens a save of a download on its own, before a PS5 is chosen |
 | `/api/recover-slot?file=…&source=…&selectionId=…` | The decrypted file | Starts a `recover` job: the file into that save of the open download |
+| `/api/send-prep` | none, or `{"to": "<8-hex user ID>"}` | 1.57.0: gets the save ready to send before the Send back step shows its delete step: a `send-prep` job that encrypts and imports every save edited since it was last encrypted (stages `encrypting`, `preparing`, then `send_ready`; `job.encrypts` as for `/api/upload`) and, with `to`, signs the copy for that account. Checked as `/api/upload` is (`nothing_to_upload`, `bad_request`, `not_signed_in`). GarlicSaves busy or down ends it with that service's code, and the PS5 save stays where it is |
 | `/api/upload` | none | Starts sending the save back to the PS5 (1.56.0: refused at once with `key_service_busy` while `state.keyService` isn't ready) |
 | `/api/cancel` | none | Stops the current task |
 | `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |
@@ -1001,7 +1052,7 @@ by as much. The stats are found by these names in the save's stats; a save that 
 `idx` is always the row as the save was downloaded: the ammo edits and the cash edits go in before the bank and Family
 Savings edits, since the BuckMe limit fix takes rows out of the inventory and the rows after them move. Errors
 come back as HTTP 409 `{"error": "<code>", "detail": "…"}`. `/api/pair`, `/api/download`, `/api/retry-decrypt`, `/api/patch`,
-`/api/patch-many`, `/api/upload` and `/api/decrypt-slot` go through GarlicSaves and are refused with `not_signed_in`
+`/api/patch-many`, `/api/upload`, `/api/send-prep` and `/api/decrypt-slot` go through GarlicSaves and are refused with `not_signed_in`
 until Save Garage is signed in.
 
 **ViceCitySaves 0.8.0 — custom ammo.** Each ammo change accepts an optional boolean `custom`:
@@ -1037,12 +1088,20 @@ This encodes pending payments, not a runtime trigger or permanent bank cap. See
 
 Encrypt once, at send time (1.56.0). `/api/patch`, `/api/patch-many`, `/api/cloud-fix` and a recovery keep the edited
 save on this computer (stages `patching` or `repacking`, then `ready_to_upload`), with the checks the encrypt needs run
-then (`enc_bad_layout`, `enc_cow_layout`); nothing goes to GarlicSaves. `/api/upload` encrypts every save edited since
+then (`enc_bad_layout`, `enc_cow_layout`, `enc_cow_size`); nothing goes to GarlicSaves. `/api/upload` encrypts every save edited since
 it was last encrypted, once, as it starts: its first stages are `encrypting` and `importing` (with `job.slotFile`, and
 `job.slotIndex` and `job.slotCount` for several saves), and `job.encrypts` says how many saves it encrypts (0: it
 starts at `preparing`). An encrypt that fails ends the send-back there, naming the save, before anything goes to the
 PS5; a save encrypted and imported isn't encrypted again when the send-back is tried again. `slots[].cloudRisk` is
 known once the save is encrypted.
+
+The save ready before the delete step (1.57.0). The encrypt needs nothing from the PS5, so the Send back step runs
+`/api/send-prep` first, by itself, and shows its notice, the delete step and Send only once `state.sendPrep` says nothing
+is left: `{"pending": <saves still to encrypt>, "copies": [<user IDs of this PS5 whose copy is ready>]}` (`null` while a
+job runs or without a PS5 download open). A copy is ready when its `copy.json` was made from the library entry as it is
+now (the manifest's hashes) for that user's account. A prep that failed keeps the delete step hidden and says not to
+delete the PS5 save yet, with Try again. `/api/upload` after it finds nothing to encrypt (it starts at `preparing`) and
+uses the copy made; it still encrypts any save edited since, as before.
 
 ### GarlicSaves' rate limit across a restart (1.56.0)
 
@@ -1142,6 +1201,75 @@ save job has a 20-minute polling budget. A timeout that reaches the application 
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
 
+### Waiting in GarlicSaves' queue
+
+GitHub #253 (1.57.0). When GarlicSaves is overloaded, Save Garage holds its place in GarlicSaves' queue instead of failing
+after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minutes` is the most it waits (`config.json`
+`"queueWait"`, 30 unless set; `null` no limit; `0` off, which is exactly the behaviour before 1.57.0), set with
+`/api/queue/settings` and on the Sign in step's Advanced options. While it is on (`garlic.Garlic.queue_wait`):
+
+* A request keeps its place: the same GarlicSaves job is checked until it is done, never sent again. GarlicSaves' job
+  API (`GET /api/v1/jobs/<id>`) answers `status` `queued`, `running`, `done` or `failed`, with no queue position or ETA as
+  of 1.57.0; when a later one gives them (`queue_position`/`position`, `eta_seconds`/`eta`), the page shows them.
+* A decrypt, encrypt or re-sign job waits up to the limit (`garlic_queue_cap` once it runs out, instead of the 20-minute
+  `garlic_unavailable`), checked every 1.5 s, then 3 s, then 5 s as before. A 429 to a status check is waited out (its
+  `Retry-After`, 60 s when it gives none) and the same job checked again; a 503 to a status check is GarlicSaves busy, not
+  down (checked again 5, 10, 20, then every 30 s). A 429 to sending the save makes no job: its `Retry-After` is waited
+  out and the save sent once more, unless the limit lasts past the queue-wait limit (then `garlic_rate_limited` at once,
+  with `until`). With the backup service or the pool on, the race above is unchanged: the backup still starts after 15 s
+  queued, at the first 5xx, and now also when GarlicSaves asks to slow down.
+* A set of transfer keys (`ppr_derive`) waits for as long as its asker does, on the one job it has (no second job while
+  it is queued, as before); a queued one is checked every second for 30 s, then as a save job is. A 429 to a check is
+  waited out; a 429 to the request itself is waited out and the request made once more; while a rate limit is on, the
+  key relay holds a new request unsent (as during its own pause) until it is over. With a key fallback (the user's PS5,
+  the pool, the backup key service) the fallback still starts after 4 s beside it, and the first keys are used; only
+  GarlicSaves' own 12 s limit there is gone.
+* A download's and a pairing's transfer code waits up to 120 s for each set of keys (`DT_ORACLE_WAIT`, 30 s before), and
+  a download stops waiting at once when the PS5 closes its connection meanwhile (`KeysAbandoned`). The send-back's
+  transfer code, which the PS5 drives with its own retries, waits 30 s as before.
+* A download whose try ends before the power prompt with `key_timeout` or `key_rate_limited` tries again by itself (stage
+  `key_queue_wait`), 5, 15, 30, then every 60 s, or once GarlicSaves' rate limit is over, until the limit, counted from
+  the first try that met the queue; then `key_queue_cap`. Each try is one new key job (a new handshake has new values).
+* A pairing whose PS5 gives up while its keys are slow keeps listening (stage `pair_key_retry`, `dt_pair.py` `keyRetry`):
+  the player selects Save Garage Pairing on the PS5 again.
+* Refusals (400, 401/403), no answer at all (a status check with no answer 4 times in a row, a key request's checks
+  for 45 s), an invalid save and every PS5-side error still end the job at once, as before.
+
+`state.job.queue` (`null` otherwise) is the page's "Waiting in the GarlicSaves queue" for a pairing, download or send-back:
+`{"waited", "status", "position", "eta", "retryIn", "tries", "limit"}`. `waited`: seconds since the job first waited
+there (a key request waiting 5 s or more, or a download between tries); `status`: `queued`, `running`, `limited`
+(GarlicSaves' rate limit), `held` (the relay's own pause) or `retry` (between tries); `retryIn`: seconds to the next try;
+`limit`: the setting in minutes (`null`: no limit). `/api/cancel` stops it at once: the wait between tries, the transfer
+code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows in `job.crypto` as before, with status
+`limited` while a rate limit is waited out.
+
+### The Save Garage line (experimental, off by default)
+
+Save Garage's own waiting line for GarlicSaves (`engine/saveline.py`; the service is `sgqueue/` in the site repo, at
+`savegarage.dev/queue/v1`; design: `dev_scratch/research/queue/01-design.md`). With it on (`state.saveLine.on`, and
+waiting in GarlicSaves' queue on too) an official build takes a ticket before a GarlicSaves job, beats while it waits,
+and goes to GarlicSaves itself once it is its turn, then says how the job went. Only an install id, a lane, an operation
+name and times go to the line: never a save, a key request, an account or the sign-in. Anything wrong with the line (off,
+old, full, refusing, no answer) and the app goes to GarlicSaves directly, as before, for 5 minutes.
+
+* A decrypt, encrypt or re-sign waits in the normal lane (`job.crypto` status `sending` meanwhile, so the backup hedge is
+  unchanged). One that a 5xx or no answer ends goes back into the line at its place and waits again, within the
+  queue-wait limit, instead of failing.
+* A download and a send-back take a transfer turn before the PS5 step (stage `line_wait`): "Get your PS5 ready" when it
+  is next, then "It's your turn" with a start window (`startIn`). The keys are then asked for as without the line.
+* `state.job.line` (`null` otherwise): `{"lane", "state", "position", "eta", "startIn", "garlic", "waited", "canSkip"}`.
+  `state` is `waiting`, `next` or `admitted` (a transfer turn not yet started); `eta` is `null` while GarlicSaves isn't
+  answering; `garlic` is its health as the line sees it (`ok`, `slow`, `busy`, `down`, `unknown`).
+
+`tls_revocation_check` (1.57.0): on Windows, curl (System32, Schannel) checks the certificate's revocation and fails the
+connection when the revocation server (CRL or OCSP) can't be reached: curl exit 35 with `CRYPT_E_NO_REVOCATION_CHECK`
+(0x80092012) or `CRYPT_E_REVOCATION_OFFLINE` (0x80092013), usually a firewall, antivirus, proxy or school or work network
+blocking that server. Every curl Save Garage runs on Windows gets `--ssl-revoke-best-effort` when it knows it (curl 7.70
+or later, read once from `curl --version`): the certificate is still checked and a revoked one still refused, only an
+unreachable revocation server no longer ends the connection. An older curl that fails that way gives this code instead
+of `garlic_unreachable` (a job, the sign-in) or `xbox_keys_download` (the key file), and an update download ends with
+it. Never `--ssl-no-revoke` or `-k`. macOS and Linux curl are unchanged.
+
 `backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
 refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
 this computer's date and time are wrong. Once that happened, the job ends with `backup_clock` whatever failed after it
@@ -1208,6 +1336,20 @@ once a file is under way; its `detail` says after what (`the speed check (echo d
 any file (the hints above, which wait for the player). The page's card suggests Send over IPv4 (its button sends
 again with it on) and the phone hotspot test.
 
+Since 1.57.0 the send-back also falls back to IPv4 by itself: when the PS5 was told to fetch the save from an IPv6
+address (link-local or global) and no data connection came within 20 seconds of that answer, that try ends (the
+command connection is closed) and every later answer of the send gives this computer's IPv4 address, provided the PS5
+reached this computer over IPv4. `job.log` says so, and `job.hint` is `{"code": "ipv4_fallback"}` until the PS5 connects
+again (or `ipv6_data_unreached` when there was no IPv4 path to switch to). The PS5 is remembered in `config.json`
+(`sendIpv4`, by its host ID), so its next send-back gives the IPv4 answer from the start; `state.console.sendIpv4` is
+`{"worked": bool}` then (`worked`: a data connection came over IPv4 since), else `null`. `POST /api/upload/ipv4`
+`{"on": false}` forgets it (the page's Send over IPv4 switch turned off), and a remembered send that never worked and
+got no data connection forgets it too. A send-back that hears nothing from the PS5 for 20 minutes while it waits for it
+(`waiting_console`, or `console_connected` before the data connection starts) ends with `upload_no_ps5`, whose `detail`
+says how far the PS5 got (`job.ps5`: `null`, `search`, `control` or `data`). Cancel ends a send-back with `cancelled`.
+A job that reads as running while its worker thread is gone (or a send-back waiting for the PS5 that did nothing for 30
+minutes) is ended by the next `/api/state` with `job_lost` (or `upload_no_ps5`), so the page never waits on it for ever.
+
 `/api/upload` takes `{"to": "<user ID>"}` (one of `state.users`) to send the session's saves to another account on the same
 PS5. Every file of the save is re-signed for that account's PSN account ID (from the PS5's transfer data) with
 GarlicSaves' `resign` job, one job a file (stage `resigning`, with `progress`), and one copy is decrypted again to
@@ -1244,7 +1386,8 @@ counts and reasons only: never the worker key, key material, the client or serve
   "levels": {"lucia": {"muscle": 4, "cardio": 3, "focus": 3}, "jason": {"cardio": 1}},   // counted from 0
   "growth": {"lucia": {"specialabilitymax": 100}, "jason": {"healthmax": 100, "staminamax": 100,
              "meleestaminamax": 100, "specialabilitymax": 100}},
-  "radio": {"unlock": "music"},             // or "all": VCRR's talk episodes too (experimental)
+  "radio": {"unlock": "music", "vault": true},   // or "all": VCRR's talk episodes too; vault: The Vault Radio (experimental)
+  "news": {"read": "all"},                  // every news article the save has marked read (experimental, 1.57.0)
   "contacts": {"restore": ["d3d89735"], "add": ["0f450ed3"]}   // ids from GET /api/world's contacts (experimental)
 }
 ```
@@ -1252,7 +1395,11 @@ counts and reasons only: never the worker key, key material, the client or serve
 Every key may be left out, and every edit is checked against the save before anything is written:
 
 - `radio` turns the locked rows of ScriptRadioFlow's track list to true where they stand (`music`: every station but
-  VCRR; `all`: VCRR's talk episodes too), and nothing else.
+  VCRR; `all`: VCRR's talk episodes too), and nothing else. `vault` (1.57.0) turns the station list's empty row
+  `[{"$0x3a1b32bb":{"$data":"0x00000000"}}]` into The Vault Radio's `[{"$0x3a1b32bb":{"$data":"0x914c61b6"}}]`, the two
+  shapes game-written saves have; any other shape is refused with `layout_changed`.
+- `news` (1.57.0) sets every postFlags 0 in ScriptNewsApp's NewsArticleSaveData to 1 in place, the one-way change the
+  game makes when an article is opened. No article is added, removed or moved.
 - `contacts` gives a contact the story took off the phones the phones game-written saves show it on (`restore`), or
   appends a contact row the save lacks with those phones and, when game-written saves give it one, its sorted row in
   section e576e2f2 (`add`). Refused: `unknown_contact`, `contact_not_offered` (detail: the id).
@@ -1575,6 +1722,18 @@ active one, before its finale, with The Missing Link recorded: otherwise `intel_
 `not_active`, `no_missing_link`, `out_of_step`). A save that has it already is left as it is. Both keys can be sent
 together. Experimental, not tested on a PS5.
 
+### Mod shop intros (Completion tab, experimental, 1.57.0)
+
+```jsonc
+"completion": {"shopIntros": {"experimental": true, "mark": "all"}}
+```
+
+`shopIntros` in GET /api/completion reads ScriptShops' ShopIntroTutorialSaveData: `shops` (each of the 13 mod shops
+with `id`, `name` and `seen`), `seen`, `missing` and `problem`. The edit adds a `{ShopId, TutorialSeenCount 1}` row, as
+the game writes one, for each shop the list lacks, after the rows already there or in place of the game's empty row.
+No row is removed or changed. Without `"experimental": true` it is refused with `experimental_off`; a list in a shape
+the game doesn't write with `layout_changed`. Experimental, not tested on a PS5.
+
 ### Robberies (Completion tab)
 
 ```jsonc
@@ -1692,7 +1851,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "untag": "all",                                       // experimental: clear the red tag flag on cars an editor added (or a list of record ids)
   "untrack": ["958e300a"],                              // experimental: take the tracker out of parked cars, by record id
   "tracker": true,                                      // experimental: unlock tracker removal before Randy's Mamba mission
-  "shared": [{"code": "SGV1-...", "spot": "3ce76600:1"},  // experimental: a car someone shared, into a free spot
+  "shared": [{"code": "SGV2-...", "spot": "3ce76600:1"},  // experimental: a car someone shared, into a free spot
              {"car": {...}, "replace": "958e300a", "plate": "NEW 123", "name": ["18da80ad", "f476ce8c"]}],  // or in a car's place
   "experimental": false,                                // true to give safehouses, impound lots and the like, or park in a safehouse's parking
   "autosave": true                                      // optional: this file is the Autosave, so keep it within the size limit
@@ -2140,7 +2299,7 @@ save), `xbox_bad_header`, `xbox_bad_checksum`, `xbox_truncated`, `xbox_bad_tag` 
 damaged, or not written by the game), `xbox_bad_padding`, `xbox_bad_lz4`, `xbox_size_mismatch`, `xbox_not_jsav`,
 `xbox_bad_jsav`, `xbox_too_big`, `xbox_container_mismatch` (a slot's `chives.dat` doesn't hold the save decrypted next to
 it), `xbox_no_container` (GarlicSaves sent no `chives.dat` with the slot), `xbox_no_import`, `xbox_keys_missing`,
-`xbox_keys_unknown`, `xbox_keys_download`, `xbox_verify_failed`, and `no_slot`, `busy` and `bad_request` as elsewhere.
+`xbox_keys_unknown`, `xbox_keys_download`, `tls_revocation_check` (see above), `xbox_verify_failed`, and `no_slot`, `busy` and `bad_request` as elsewhere.
 
 ### With the local files of pull request #34
 
@@ -2193,6 +2352,11 @@ UTF-8 names), with only the files a save is made of: a slot's blobs and manifest
 | `backup` | a title-folder backup: the game's `7952987A/` folder with `saves/` and `storage/`, as a PC port of the Xbox build keeps it | `whiplash` |
 | `ps5-zip` | a PS5 save folder zipped (`sdimg_SAVEDATASARCnnnn/SARCnnnn`, `sdimg_sce_sdmemory/memory.dat`, with `chives.dat` and `param.sfo`) | `ps5` |
 | `files` | a zip of loose save files of the kinds above | from their versions |
+| `enc-zip` | (1.57.0) no save of the kinds above, but encrypted PS5 images (`sdimg_SAVEDATASARCnnnn`, `sdimg_sce_sdmemory`, in any case): `why` is `platform_encrypted`, `images` their names; the page hands the zip to `POST /api/local-enc/inspect` | `ps5` |
+
+In a zip (1.57.0) a backslash is a folder separator, as zips made on Windows write them, a Mac's `__MACOSX/`, `._` files
+and `.DS_Store` are left out, and PS5 names are matched in any case (`SDIMG_SAVEDATASARC0001/sarc0001`). A zip with no
+story save says what it holds: `"found": {"files": 3, "names": ["a.txt", "b.png", "c.json"]}` (at most 12 names).
 
 The answer is kept (the newest 12 uploads, in the data folder's `platform/uploads/`) for open and export:
 
@@ -2376,6 +2540,15 @@ What a PS5 needs from the image (seen on a jailbroken PS5, 2 December 2026):
   `Cannot finalize the populated CoW image` (its last step failed on its console) is `enc_cow_failed`, not `internal`;
   from GarlicSaves it is tried once on the fallback (the backup service or the PS5 helper, when allowed), and when that
   fails too GarlicSaves' error is the one shown.
+- The data region (1.57.0). The worker takes a data region (`block_count - fs_ext`) that isn't a whole number of 16
+  blocks, fills its PFS at the 16 below, and its last step then fails on every console, every try (`enc_cow_failed`):
+  each one reported was an image an older GarlicSaves packed at about 10.2 MiB and the repair above made declare it
+  (162, 163 and 173 blocks: 98, 99 and 109 + 64). Every image the game writes has a whole number. So
+  `encsave.check_allocation` gives such an image, on the PS5 geometry it knows, status `align` (or a `repair` that
+  needs it too) and `normalize_allocation` makes it the image the worker fills: data region rounded down to 16 blocks,
+  `pfs.block_count`, `original_image_size_bytes` and SAVEDATA_BLOCKS with it (163 to 160 blocks, 96 + 64), all written
+  or none. Any other such folder is refused as the edits are saved, before the Send back step says to delete the PS5
+  save (`enc_cow_size`; `encsave.check_cow`). The export checks the image back against the new size.
 
 Endpoints:
 
@@ -2402,11 +2575,12 @@ saved again after the export; otherwise null. `GET /api/local-library` gives eac
 opened this way.
 
 Errors, HTTP 409 or a job's `error.code`: `enc_not_image`, `enc_bad_name` (renamed, so the save can't be told),
-`enc_decrypted` (a decrypted save: Open a save file takes it), `enc_none`, `enc_too_big`, `enc_two_copies`,
+`enc_decrypted` (a decrypted save: Open a save file takes it), `enc_none` (1.57.0: with `"found": {"files", "names"}`
+for a zip, what it holds), `enc_too_big`, `enc_two_copies`,
 `enc_no_upload`, `enc_decrypt_bad`, `enc_decrypt_bad_backup` (1.52.0: the backup service's copy was damaged too),
 `save_layout_changed`, `enc_no_keystone`, `enc_no_sfo`, `enc_no_template`,
 `enc_no_layout`, `enc_bad_template`, `enc_bad_sfo`, `enc_no_account`, `enc_bad_account`, `enc_bad_checksum`,
-`enc_size_changed`, `enc_bad_layout`, `enc_cow_layout`, `enc_cow_failed`, `enc_bad_result`, `save_autosave_too_big`, `enc_not_open`, `enc_no_export`, `not_signed_in`, `selection_changed`,
+`enc_size_changed`, `enc_bad_layout`, `enc_cow_layout`, `enc_cow_size`, `enc_cow_failed`, `enc_bad_result`, `save_autosave_too_big`, `enc_not_open`, `enc_no_export`, `not_signed_in`, `selection_changed`,
 `bad_slot`, `busy`, and the GarlicSaves codes of a download's decrypt.
 
 ## Signing in to GarlicSaves
@@ -2429,8 +2603,9 @@ built-in key. `state.garlic` says where things are:
   request), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
   after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
   `bad_link` (a sign-in link that isn't an http or https address), `bad_answer` (an answer Save Garage doesn't
-  understand), `not_saved` (`config.json` couldn't be written) or `internal`.
-  `detail` (1.56.0, GitHub #190), with `unreachable` only: what curl did, for **Show details** and the terminal. Lines
+  understand), `not_saved` (`config.json` couldn't be written), `tls_revocation_check` (1.57.0: Windows' curl couldn't
+  check the certificate's revocation, see below) or `internal`.
+  `detail` (1.56.0, GitHub #190), with `unreachable` and `tls_revocation_check` only: what curl did, for **Show details** and the terminal. Lines
   of plain English: curl's exit code, its own words, which curl and its `--version` line, and whether a proxy was used
   and where it was set (`config.json`, or the variable's name). IP addresses, host names other than GarlicSaves', user
   names in addresses, the device code and the proxy's address are taken out.
@@ -2493,6 +2668,19 @@ while a file is open on its own every other client is refused.
   download or recovery id), its decrypted story saves, `{"slots": {"SARC0001": "<mission title>", "memory.dat": "…"},
   "savedAt": {"SARC0001": "2026-11-20T16:27:05Z", "memory.dat": null}}` (each save's `savedAt`, see the state's `slots`).
   `POST /api/open-backup-slot` with `{"backup", "name"}` opens one of them on its own, with its `savedAt`.
+- From 1.57.0 a download is listed whenever its original (`orig/`) is on this computer, decrypted or not (a download
+  GarlicSaves couldn't decrypt used to be left out of both lists), and from every PS5: the folders of every
+  `consoles/<hostId>` are read, whichever pairing made them. Both lists add `notDecrypted` (the ids of downloads with no
+  decrypted save yet), `consoles` (`{"<HOSTID>": "<PS5 name>"}`, kept in `consoles/<hostId>/console.json` when a PS5
+  is chosen) and `folder` (where the downloads are kept). `/api/local-history` adds the other PS5s' downloads as
+  `elsewhere` (`<console>/<date>`, opened as with `/api/offline-backups`), with `elsewhereRecoveries`, `elsewhereSent`
+  and `elsewhereNotDecrypted`, and `console` (the chosen PS5's hostId); `/api/offline-backups` adds `sentIds`. The
+  state says how many downloads there are (`savesHere`) and where (`savesFolder`), to this computer only (null to
+  others).
+- `POST /api/local-open-folder` with `{"id": "…"}` (this computer only, 1.57.0) shows a folder in the file manager:
+  a download or recovered copy the lists offer, `"open"` for the download open now, or none for where every download
+  is kept. Answers `{"opened": true, "path": "…"}`; `bad_slot` for any other id, `no_session` for `"open"` with none,
+  `open_folder_failed` (its detail the folder's path) when no window could be opened.
 - `POST /api/local-delete` with `{"kind": "edited" | "download" | "recovery", "id": "…"}` (this computer only) deletes
   a file edited on its own (its `id` from `/api/local-library`), a download with its backups and recovered copies
   (`<date>` with a PS5 chosen, `<console>/<date>` before), or one recovered copy (`<date>/<copy>` or
@@ -2607,6 +2795,21 @@ saved outfit, even acknowledged; Jason's sports gloves `0xD63D6549` are one). In
 an unequip through `kept_elsewhere` only for the item that is itself worn there (its wardrobe row flagged worn, its kit not in the outfit), and
 then writes only that row's flag. An equip is refused with `kept_elsewhere` as before.
 
+## Add by item code
+
+`GET /api/item-code?code=<code>` (1.57.0, engine/itemcode.py) says what an item code is, without a save: the code is 8
+hexadecimal digits with or without `0x`, an internal name (hashed with joaat, lower case, such as
+`garment_costumeanimal_mr1_004_003_006`) or a model name Save Garage lists pieces under (such as
+`hairlob_fr1_040_straight_l09`). It returns `{input, hash, via: hash|name|model, internal, known, name, kind, cat, slot,
+slotName, who, route, proven, seen, tags, worn, outfits, trunk, why, reason, source, barberKind, noLucia, others}`.
+`route` is the existing way that adds it: `barber` (the Barber's `barber` edit), `wardrobe` or `weapons` (the `items`
+edit), `outfit` (the Outfit editor, with the outfit's `allowUnwritten`), `saved_outfit` (Saved outfits, the game outfits
+in `outfits`), or `none` with `why`: `unknown`, `not_offered` (with the item database's `reason`) or
+`hair_not_offered`. `proven` is true only for a way tested on a PS5 for that item (a catalogue item seen in a
+game-written save, or a game outfit). `seen` says whether the game has ever written it (`game`, `edited`, `itemdb`,
+`gamedata`, `barber`, `story`, `npc`, `outfit`, `never`). A code that is neither is refused with `400 bad_code`.
+Nothing is written; the page stages the change through the route's own edit and checks.
+
 ## Outfit editor (experimental)
 
 - `GET /api/outfit-editor?file=` returns `outfiteditor.read`: per character the outfit worn (with `wornElsewhere`, the wardrobe rows worn outside its kits, and `takeOff`, those Take off can clear), the 11 outfit slots, the labels it may use, the StateNames (`states`: hash and word, where known), `shown` (each garment's StateNames in the evidence), `owned` (the garments in the character's wardrobe, `null` when it can't be read), `wholeOutfits` (the garment lists of the game's own outfits: a piece the character can't own is written only inside its whole outfit, `unowned_garment` otherwise), `untested` (catalogue garments no state is known for, `unknown_state` whatever the page picks) and `modelStates` (the state of a never-worn colour, from its model's other colours) and `problem`/`problemDetail`.
@@ -2617,8 +2820,9 @@ then writes only that row's flag. An equip is refused with `kept_elsewhere` as b
   .sgvehicle.json holding them all>", "fileExt", "experimental": true, "tested": true}` or `{refused, detail}` (`stale_item`,
   `share_not_parked`, `read_only`, `vehicle_active`, `share_no_record`, `record_shared`, `model_held_back`,
   `share_edition_car`, `share_unsupported`, `bad_request`). `dropped` counts what was left out (`trackerWords`,
-  `trackerRows`, `marker`, `plateWords`, `cargoRows`). Nothing is written.
-- `POST /api/garage/import {"file", "code": "SGV1-..."}`, `{"file", "text": "<the text of a .sgvehicle.json>"}` or
+  `trackerRows`, `marker`, `plateWords`, `cargoRows`). `code` is SGV2 (1.57.0); `length` is its length, `tablesLength`
+  the SGV2 code without a build to start from, `plainLength` every hash whole. Nothing is written.
+- `POST /api/garage/import {"file", "code": "SGV2-..."}` (or an older `"SGV1-..."`), `{"file", "text": "<the text of a .sgvehicle.json>"}` or
   `{"file", "car": {...}}` reads a shared car or file and holds each car against that save (`file` names the save, as
   everywhere). It returns `{"cars": [{car, code, summary, check, refused, detail, trial, sent, experimental, tested}]}`
   or `{refused, detail}` for what can't be read (`share_empty`, `share_too_long`, `share_not_code`,
@@ -2631,13 +2835,14 @@ then writes only that row's flag. An equip is refused with `kept_elsewhere` as b
   `model_held_back`, `share_edition_car`, ...). With `"target": {"spot": "<spot id>"}` or `{"replace": "<car>"}` (and
   optionally `"plate"` and `"name"`) and one car, `trial` is the whole Garage edit tried on the save, `{log}` or
   `{refused, detail}`; nothing is kept. The page then sends the car as a `shared` Garage edit (below).
-- `POST /api/outfit-editor/import {"code": "SG1-L-..."}` or `{"file": "<the text of a .sgoutfit.json>"}` reads a share code or an outfit file (engine/outfitshare.py; the format is in [outfit-share.md](outfit-share.md)) and returns `{"outfits": [{character, label, flag, kits, name?, pieces?}]}` or `{refused, detail}` (`share_empty`, `share_too_long`, `share_not_code`, `share_version`, `share_checksum`, `share_bad_code`, `share_bad_file`, `share_too_big`). Nothing is checked against a save there: the page puts the outfit into a slot of the Outfit editor's draft, and `check` and the save job check it as any outfit. The older `{"data": <export>}` returns `{character, slot, target}` or `{refused}`. `POST /api/outfit-editor/check {"file", "edit"}` returns `{problems, preview, pieces}` or `{refused, detail, pieces}` (`detail`: the garment, for a garment's refusal; `pieces`: each garment's own codes, `{who: {slot: {garment: [codes]}}}`, for the page's status of each piece). Neither writes anything.
+- `POST /api/outfit-editor/import {"code": "SG2-L-..."}` (or an older `"SG1-L-..."`) or `{"file": "<the text of a .sgoutfit.json>"}` reads a share code or an outfit file (engine/outfitshare.py; the format is in [outfit-share.md](outfit-share.md)) and returns `{"outfits": [{character, label, flag, kits, name?, pieces?}]}` or `{refused, detail}` (`share_empty`, `share_too_long`, `share_not_code`, `share_version`, `share_checksum`, `share_bad_code`, `share_bad_file`, `share_too_big`). Nothing is checked against a save there: the page puts the outfit into a slot of the Outfit editor's draft, and `check` and the save job check it as any outfit. The older `{"data": <export>}` returns `{character, slot, target}` or `{refused}`. `POST /api/outfit-editor/check {"file", "edit"}` returns `{problems, preview, pieces}` or `{refused, detail, pieces}` (`detail`: the garment, for a garment's refusal; `pieces`: each garment's own codes, `{who: {slot: {garment: [codes]}}}`, for the page's status of each piece). Neither writes anything.
 - The change is the `outfitEditor` edit of the save job: `{"outfitEditor": {"lucia": {"slots": {"563e915a": {"kits": [["51a1206f", "44e21c90"]], "label": "cbe62f7c", "flag": 0}}, "acknowledgeUnverified": false}}}` (a slot set to `null` is emptied).
   `flag` is 0-999 in shape, and must be 0 on a record without garments. `acknowledgeUnverified` lets through only `unknown_state` (a known
   StateName word on a garment it wasn't seen on) and `unknown_label` (a game mission title no outfit uses). Never written, acknowledged or
   not: `unverified_garment` (a garment no catalogue entry or game-written record shows for the character), `unverified_flag` (a flag
-  other than 0, the slot's own, or an exact copy's), `bad_state`, `bad_label`, `hides_outfit` (`equip.HIDES`) and `slot_clash` (two
-  garments at one wardrobe slot). Refusals add `slot_worn` (the character's ActiveOutfitSlot). In a save job the Outfit editor runs before Saved outfits, so a copy skips a slot the editor set; a slot
+  other than 0, the slot's own, or an exact copy's), `bad_state`, `bad_label`, `hides_outfit` (`equip.HIDES`), `not_shown` (1.57.0, GitHub #297: a try-on piece a player's Xbox
+  never showed on the character, `tryonpieces.NO_SHOW`, listed per character as `noShow` by `GET /api/outfit-editor`, even
+  with the slot's `allowUnwritten`) and `slot_clash` (two garments at one wardrobe slot). Refusals add `slot_worn` (the character's ActiveOutfitSlot). In a save job the Outfit editor runs before Saved outfits, so a copy skips a slot the editor set; a slot
   both set here and cleared under Saved outfits is refused with `outfit_slot_twice`.
 - A record holds at most `maxKits` (60) garments; more is `too_many_kits`. Tested on a PS5 (pull request #115): records of 42 (Lucia) and 60
   (Jason) garments, copied from a game-written 100% save, were listed and could be worn. The game listed them under its own name for them, not as

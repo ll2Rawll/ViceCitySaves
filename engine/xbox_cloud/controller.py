@@ -17,8 +17,9 @@ from . import backup, discovery, errors, uploads, workspaces
 from .common import GTA6_TITLE_ID, ToolError, read_json, require_gta6, safe_file, sha
 
 
-def gta_vi(name):
-    return re.sub(r'[^a-z0-9]', '', name.casefold()) in {'grandtheftautovi', 'grandtheftauto6', 'gtavi', 'gta6'}
+gta_vi = discovery.gta_vi_name
+# The Xbox app (Microsoft.GamingApp) as Windows' Start menu names it: Open Xbox app opens it (dispatch 'app')
+XBOX_APP = r'shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App'
 
 
 # In an editor's session folder (1.53.0): the save each slot opened with, as the download held it (<slot>), and the sha256 of
@@ -63,6 +64,8 @@ class Controller:
         self.broker = self.storage = None
         self.identity = None
         self.games = []
+        self.found = {}                         # what the sign-in's discovery found (discovery.discover's report)
+        self.others = 0                         # downloads of other Xbox accounts kept in the data folder (restore_last)
         self.target = None
         self.batch = None
         self.saves = []
@@ -89,7 +92,8 @@ class Controller:
     def public(self):
         with self.app.LOCK:
             return {'supported': os.name == 'nt', 'experimental': True, 'tested': False, 'identity': self.identity,
-                    'games': [{'id': g['id'], 'name': g['name']} for g in self.games],
+                    'games': [{'id': g['id'], 'name': g['name'], 'inHistory': bool(g.get('inHistory'))} for g in self.games],
+                    'otherDownloads': self.others if self.batch is None else 0,
                     'connected': self.storage is not None, 'batch': self.batch.name if self.batch else None,
                     'folder': str(self.batch) if self.batch else None, 'backupFolder': str(self.exported) if self.exported else None,
                     # newest save first, so a player's latest game save is at the top; a stable sort keeps the
@@ -113,17 +117,20 @@ class Controller:
         self.close()
         self.identity = self.target = None
         self.games = []
+        self.found = {}
         self.batch = self.editor = self.exported = self.restore_point = self.transfer = None
         self.saves = []
         self.restored = self.sent = False
         self.app.stage('xbox_signing_in')
         broker = self.broker_for()
         try:
-            games = [g for g in discovery.discover(broker) if g['ready'] and g['id'] == GTA6_TITLE_ID]
+            found = {}
+            games = [g for g in discovery.discover(broker, found) if g['ready'] and g['id'] == GTA6_TITLE_ID]
             self.identity = {'gamertag': broker.state.get('gamertag', ''), 'xuid': broker.state['xuid']}
-            self.games = games
+            self.games, self.found = games, found
         finally:
             broker.close()
+        self.app.log('Xbox sign-in: ' + discovery.summary(self.found, self.identity['gamertag']))
         self.restore_last(self.identity['xuid'])     # this account's last download, if it has one here
         self.app.stage('xbox_account_ready')
 
@@ -131,22 +138,49 @@ class Controller:
         from .native_bridge import NativeIdentity
         from .storage import Storage
         from .transport import Transport
+        from .transport import ServiceError
         game = next((g for g in self.games if g['id'] == title_id), None)
         if not game or not self.identity:
-            raise ToolError('xbox_game_missing')
+            raise errors.CodedError('xbox_game_missing', 'reason not_checked: no Xbox account was checked for GTA VI in '
+                                    'this session' if not self.identity else 'reason not_offered: title %s' % title_id[:12])
         require_gta6(game['target'])
         self.close()
         self.app.stage('xbox_connecting')
+        # what the sign-in found, so the details of anything that fails here say it too
+        self.app.log('Xbox sign-in: ' + discovery.summary(self.found, self.identity.get('gamertag', '')))
         broker = self.broker_for(game['target'])
         try:
             identity = NativeIdentity(broker)
-            storage = Storage(Transport(broker), identity, game['target'])
-            storage.list_containers()           # require actual cloud read permission, not a cached token
+            # the lock id of a send that may not have given the cloud's lock back is kept here (1.57.0, Storage.acquire_lock)
+            # a failed request goes to the job log with what it ran into, and a broker whose link failed is started
+            # again by the next request (Transport, 1.57.0, #264)
+            storage = Storage(Transport(broker, log=self.app.log), identity, game['target'], lock_file=self.root / 'locks.json')
+            try:
+                containers, _ = storage.list_containers()   # require actual cloud read permission, not a cached token
+            except ServiceError as e:
+                if e.status != 404:
+                    raise
+                containers = None
+            if not containers:
+                raise self.no_saves(game, 'HTTP 404' if containers is None else 'no saves (HTTP 200)')
         except Exception:
             broker.close()
             raise
         self.broker, self.storage, self.target = broker, storage, game['target']
         self.app.stage('xbox_connected')
+
+    def no_saves(self, game, cloud):
+        """Xbox cloud storage has no GTA VI saves for this account (1.57.0, fxtment, 1gorixxx): why, as far as Save
+        Garage can tell. GTA VI in this account's game history: the saves haven't reached the cloud
+        (xbox_cloud_not_found). Not in it either (xbox_game_not_played): the Xbox app is signed in to another account
+        than the one that plays GTA VI, or Xbox privacy settings hide the account's game history (confirmed for fxtment,
+        10 Dec 2026), so Title Hub left GTA VI out. The details name the account checked and what Title Hub gave, with
+        'history looks hidden' when it came back empty or refused (discovery.history_hidden)."""
+        listed = bool(game.get('inHistory'))
+        code, reason = ('xbox_cloud_not_found', 'cloud_empty') if listed else ('xbox_game_not_played', 'not_in_history')
+        tag = (self.identity or {}).get('gamertag', '')
+        detail = 'reason %s; cloud: %s; %s' % (reason, cloud, discovery.summary(self.found, tag))
+        return errors.CodedError(code, detail)
 
     def require_connection(self):
         if not self.storage:
@@ -232,6 +266,7 @@ class Controller:
         The raw backup is checked again (backup.verify) before it counts; a damaged or unfinished one is passed over."""
         if self.batch is not None:
             return
+        self.others = 0
         root = self.root / 'downloads'
         try:
             folders = sorted((p for p in root.iterdir() if STAMP_RE.fullmatch(p.name) and p.is_dir()), reverse=True)
@@ -241,6 +276,7 @@ class Controller:
             try:
                 w, b = workspaces.load(folder)
                 if xuid is not None and str(b['target'].get('xuid')) != str(xuid):
+                    self.others += 1            # another account's: kept, and the page says so (fxtment, 1.57.0)
                     continue
                 saves = self.story_saves(folder, b, w)
             except (OSError, ValueError, KeyError, TypeError, ToolError, self.app.xboxsave.XboxSaveError):
@@ -278,7 +314,15 @@ class Controller:
             raise ToolError('xbox_keys_missing')
         decoded = []
         for save in self.saves:
-            raw = safe_file(self.batch, save['dataPath']).read_bytes()
+            try:
+                raw = safe_file(self.batch, save['dataPath']).read_bytes()
+            except OSError:
+                # 1.56.0 (iDrankiz, #220): the editable save file this download listed is gone from disk (removed by
+                # the player, antivirus, or a cleanup tool between the download and opening the editor). Fail with a
+                # handled, named message instead of an unhandled FileNotFoundError that left the Edit step doing
+                # nothing. Nothing was sent or changed: this is only the read.
+                raise errors.CodedError('xbox_save_file_missing',
+                                        '%s (%s): %s' % (save['slot'], save.get('title') or '', save['dataPath'])) from None
             try:
                 jsav, _ = self.app.xboxsave.decode(raw, keys)
             except self.app.xboxsave.XboxSaveError as e:
@@ -453,7 +497,7 @@ class Controller:
             directory = self.root / 'transfers' / operation
             uploads.prepare(root, selected, 'restore' if restore else 'edited', directory)
             journal = uploads.execute(self.storage, directory, directory / 'after-upload',
-                                      progress=lambda s: self.app.stage('xbox_uploading'))
+                                      progress=lambda s: self.app.stage('xbox_uploading'), wait=self.lock_wait)
             if not journal['cloud_verified']:
                 raise ToolError('xbox_readback_failed')
             if not restore:
@@ -475,6 +519,20 @@ class Controller:
                     backup.verify(before)
                     self.restore_point = (before, selected)
             raise
+
+    def lock_wait(self, seconds, attempt, tries):
+        """Another device holds the cloud's lock (uploads.take_lock, 1.57.0): wait before asking again, with the seconds
+        left in job.wait and the try in transfer.lockWait for the page's countdown. True when Cancel stopped it."""
+        with self.app.LOCK:
+            if self.transfer is not None:
+                self.transfer['lockWait'] = {'try': attempt, 'tries': tries}
+        self.app.stage('xbox_lock_wait')
+        try:
+            return self.app.pause(seconds)
+        finally:
+            with self.app.LOCK:
+                if self.transfer is not None:
+                    self.transfer.pop('lockWait', None)
 
     def adopt(self, journal, restore=False):
         """After a verified send or restore: the cloud as Save Garage read it back then (the journal's 'after' backup)
@@ -577,7 +635,15 @@ class Controller:
         if os.name != 'nt':
             raise self.app.Fail('xbox_windows_required')
         if action == 'app':
-            os.startfile(r'shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App')
+            # 1.57.0 (jaycippedits, Discord, 1.56.0: Open Xbox app gave "Problem: internal ... FileNotFoundError(2, 'The
+            # system cannot find the file specified')"): Windows has no Xbox app for this Windows user (not installed, or
+            # its install is broken), so it can't open it. Its own card, with what Windows couldn't open in the details.
+            from .native_bridge import link_kind
+            try:
+                os.startfile(XBOX_APP)
+            except OSError as e:
+                raise self.app.Fail('xbox_app_not_found', 'Windows could not open the Xbox app (%s): %s'
+                                    % (link_kind(e), XBOX_APP)) from None
             return {'opened': True}
         if action == 'folder':
             if body.get('which') not in ('download', 'backup'):
@@ -602,6 +668,13 @@ class Controller:
             except ToolError as e:
                 # The broker's and the service's common failures get their own codes and messages (errors.py);
                 # anything else is still xbox_cloud_failed, with the reason in the job log's details.
+                # 1.57.0 (#264): whether Save Garage runs elevated goes in the details too (two players got past a link
+                # to the Xbox app that kept stopping by running it as administrator; the card reads this line)
+                from .native_bridge import admin_line
+                try:
+                    self.app.log(admin_line(self.storage.http.broker if self.storage else self.broker))
+                except Exception:
+                    pass
                 raise self.app.Fail(*errors.classify(e)) from None
             except self.app.xboxsave.XboxSaveError as e:
                 raise self.app.Fail(e.code, e.detail) from None

@@ -22,6 +22,7 @@ import itemnames
 import meanings
 import money
 import statnames
+import weapontypes
 
 M32 = 0xffffffff
 joaat = money.joaat
@@ -264,13 +265,17 @@ AMMO_TYPES = ('pistol', 'revolver', 'smg', 'rifle', 'shotgun', 'sniper', 'marksm
               'thrown_grenade', 'thrown_bomb', 'launched_rpg',
               # 1.55.0: the grenade launcher, flare gun and Coil Shocker, and the Molotov and Flash Grenade (their ids are
               # ammo_<type>, the item database's names; game-written saves hold each at slotid_ammo under the character)
-              'launched_grenade', 'special_flare', 'special_stun', 'molotov', 'thrown_flashbang')
+              'launched_grenade', 'special_flare', 'special_stun', 'molotov', 'thrown_flashbang',
+              # 1.57.0: the non-lethal ammo chapter 5 missions hand out (AMMO_NONLETHAL below)
+              'pistol_rubber', 'rifle_rubber', 'sniper_non_lethal')
 AMMO_ITEMS = {joaat('ammo_' + t): t for t in AMMO_TYPES}
 AMMO_ITEMS[0x785b097b] = 'speargun'          # ammo_launched_spear (the item database's name); 'speargun' since 1.4x
 AMMO_HASH = {t: h for h, t in AMMO_ITEMS.items()}
 # the game's text for the ammo types itemnames.py has no label for (the item database's name labels)
 _AMMO_TEXT = {'launched_grenade': 'Grenade launcher ammo', 'special_flare': 'Flare gun ammo', 'special_stun': 'Coil Shocker charge',
-              'molotov': 'Molotov', 'thrown_flashbang': 'Flash grenade'}
+              'molotov': 'Molotov', 'thrown_flashbang': 'Flash grenade',
+              'pistol_rubber': 'Rubber pistol ammo', 'rifle_rubber': 'Rubber assault rifle ammo',
+              'sniper_non_lethal': 'Sniper rifle non-lethal ammo'}
 
 
 def _sentence(text):
@@ -287,6 +292,14 @@ SLOT_AMMO = joaat('slotid_ammo')
 # standard type leaves in a real save. The full amount of grenades, sticky bombs, RPG and speargun ammo isn't known.
 AMMO_FULL = {'pistol': 100, 'shotgun': 100, 'marksman': 120, 'rifle': 300, 'sniper': 80,
              'revolver': 100, 'smg': 300, 'mg': 200, 'minigun': 300, 'sporting': 200}
+# 1.57.0: non-lethal ammo (ammo_pistol_rubber, ammo_rifle_rubber, ammo_sniper_non_lethal; the game's text names them
+# Rubber Pistol Ammo, Rubber Assault Rifle Ammo and Sniper Rifle Non-Lethal Ammo). Chapter 5 missions hand it out. Its
+# full load is the most the item catalogue lets slotid_ammo hold of it (catalog_sp 0622eda3, 9ea8b8f4), which for the
+# pistol, assault rifle and sniper ammo is AMMO_FULL's figure too (100, 300, 80); the one save on this machine that
+# holds these rows (another console's, read only) holds exactly these amounts. Left out: ammo_shotgun_bag (3df292d0),
+# which that save also holds (100) but the game's text never names. Kept apart from AMMO_FULL, so ammo.py's standard
+# types stay as they are.
+AMMO_NONLETHAL = {'pistol_rubber': 100, 'rifle_rubber': 300, 'sniper_non_lethal': 80}
 # Editor limit for unknown full loads and explicitly requested custom counts. This is not the int64 storage limit
 # or an in-game cap bypass: the upstream PS5 test cut 9,999 rounds back to a full load on loading.
 AMMO_MAX = 9999
@@ -301,8 +314,9 @@ def ammo(sec_txt):
         for r, item in enumerate(v['item']):
             if item & M32 in AMMO_ITEMS and v['slot'][r] & M32 == SLOT_AMMO:
                 t = AMMO_ITEMS[item & M32]
+                full = AMMO_FULL.get(t) or AMMO_NONLETHAL.get(t)
                 out.append({'inv': n, 'idx': r, 'type': t, 'label': AMMO_LABELS[t], 'value': v['qty'][r],
-                            'full': AMMO_FULL.get(t), 'max': AMMO_FULL.get(t) or AMMO_MAX, 'customMax': AMMO_MAX})
+                            'full': full, 'max': full or AMMO_MAX, 'customMax': AMMO_MAX})
     return out
 
 
@@ -401,14 +415,17 @@ def apply(b, edits):
     tattoos.py's ({'add': [{'owner': 'lucia' | 'jason', 'item': hex}], 'remove': [...]}, the Wardrobe's Tattoos); 'barber' is barber.py's
     ({'lucia': {'style': hex, 'colour': hex, ...}, 'jason': {...}}, the Wardrobe's Barber); 'nails' is nails.py's
     ({'lucia': {'manicure': hex | 'none', 'pedicure': hex | 'none'}, 'jason': {...}}, the Wardrobe's nail salon: keep one
-    nail polish the character owns, or take them off); 'fixInventory'
+    nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
+    {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
+    looks, experimental); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
+    [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, My Mods); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'gunGear' is gungear.py's
     ({'remove': [{'owner', 'gun', 'item', 'kit'}], 'reset': [{'owner', 'gun'}]}, the Wardrobe's Weapon parts: items
     taken out from under a gun, run after the repair and before the rest); 'completion' holds
     one choice per Completion part, 'cheats' (challenges.apply_cheats: {'cheats': 'all' | [ids], 'story_flag': bool}, or
     the older {'trackers': ...}) among them; 'world' holds world.py's time, health
     and armour, player.py's 'lucia', 'jason' and 'relationship', levels.py's 'levels', growth.py's 'growth', fog.py's
-    'fog', radio.py's 'radio', phonecontacts.py's 'contacts' and, while TELEPORT is on, teleport.py's 'teleport' (refused
+    'fog', radio.py's 'radio', phonecontacts.py's 'contacts', newsapp.py's 'news' and, while TELEPORT is on, teleport.py's 'teleport' (refused
     as bad_request otherwise). A bad_request names
     the part and the field it was about (named)."""
     fix_log = []
@@ -504,20 +521,29 @@ def apply(b, edits):
         import tattoos                               # the kit in the look records together, after the hair
         b, tlog = _step('tattoos', tattoos.apply, b, edits['tattoos'])
         log += tlog
+    if edits.get('charLooks'):                       # Character looks (charlooks.py, 1.57.0, experimental): another character's
+        import charlooks                             # face, hair and body in the look records, or the character's own put
+        b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
+        log += clog                                  # is what the records hold
+    if edits.get('mmChar'):                          # Character glitches (mmchar.py, My Mods by expcodes, experimental):
+        import mmchar                                # any look kit in the look records, the player model; after the
+        b, clog = _step('mmChar', mmchar.apply, b, edits['mmChar'])   # tattoos, so its picks are the last word
+        log += clog
     comp = edits.get('completion') or {}
     if comp:
-        import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep
+        import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards
         import collectibles2 as collectibles
         steps = [('compendium', compendium.apply), ('discovery', discovery.apply), ('challenges', challenges.apply),
                  ('cheats', challenges.apply_cheats), ('awards', challenges.apply_awards), ('gyms', gyms.apply),
                  ('activities', activities.apply), ('robberies', robberies.apply), ('fencing', fencing.apply),
-                 ('activities2', activities2.apply), ('hoops', hoops.apply), ('vehicles', vehicles_compendium.apply),
+                 # rangeRewards right after activities2: courses it wins gold on in the same edit count
+                 ('activities2', activities2.apply), ('rangeRewards', rangerewards.apply), ('hoops', hoops.apply), ('vehicles', vehicles_compendium.apply),
                  # gangs before collectibles: a hideout the gang clear takes the watch of (issue #116) then reads
                  # taken there, so the hideout watch key repair leaves its key found, as the game pairs them
                  ('gangs', gangs.apply), ('collectibles', collectibles.apply), ('tasks', tasks.apply),
                  ('sidemissions', sidemissions.apply),
                  ('missedEvents', socialposts.apply), ('storyFixes', storyfixes.apply),
-                 ('hideoutWatches', hideoutwatches.apply), ('heistPrep', heistprep.apply)]
+                 ('hideoutWatches', hideoutwatches.apply), ('heistPrep', heistprep.apply), ('shopIntros', shopintros.apply)]
         steps = [(k, fn, comp.get(k)) for k, fn in steps]
         if comp.get('stuntDiscovery'):         # the stunt categories in the map's Discovery section follow the stunts
             try:
@@ -533,7 +559,7 @@ def apply(b, edits):
             b, clog = checklist.apply(b, {'overall': 'recompute'})     # the 100% figure, as the game works it out
             log += [dict(x, what='completion', step=x.get('what'), label='100% completion') for x in clog]
     if edits.get('world'):
-        import world, player, levels, growth, fog, teleport, radio, phonecontacts
+        import world, player, levels, growth, fog, teleport, radio, phonecontacts, newsapp
         w = edits['world']
         if w.get('teleport') is not None and not TELEPORT:     # see TELEPORT
             raise named(SaveError(BAD), 'world.teleport')
@@ -550,6 +576,7 @@ def apply(b, edits):
         for part, mod, choice in (('world.' + '/'.join(pk), player, {k: w[k] for k in pk}), ('world.levels', levels, w.get('levels')),
                                   ('world.growth', growth, w.get('growth')), ('world.fog', fog, w.get('fog')),
                                   ('world.radio', radio, w.get('radio')), ('world.contacts', phonecontacts, w.get('contacts')),
+                                  ('world.news', newsapp, w.get('news')),
                                   ('world.teleport', teleport, TELEPORT and w.get('teleport'))):
             if choice:
                 b, plog = _step(part, mod.apply, b, choice)
@@ -719,7 +746,8 @@ def weapon_label(name):
 
 def weapons(sec_txt):
     """Weapons in each protagonist's weapon list: [{inv, id, name, label, kind}]. inv 0 = Lucia, inv 1 = Jason.
-    label is what the game calls the weapon; kind is the type of weapon when the label doesn't say it."""
+    label is what the game calls the weapon; kind is the type of weapon when the label doesn't say it; type the
+    weapon's weapontypes key (1.57.0, for the page's type tag), or None."""
     root = json.loads(sec_txt)['$0x7a47cb05']['$0xd3f59a5e']['$0x789bdd41']
     out = []
     for n in range(min(2, len(root))):
@@ -738,7 +766,8 @@ def weapons(sec_txt):
                 label, kind = kind, ''
             elif kind.split(' ')[0].lower() in label.lower().replace(' ', ''):
                 kind = ''
-            out.append({'inv': n, 'id': '%08x' % h, 'name': name, 'label': label, 'kind': kind})
+            out.append({'inv': n, 'id': '%08x' % h, 'name': name, 'label': label, 'kind': kind,
+                        'type': weapontypes.type_of(h)})      # 1.57.0: the type tag (display only)
     return out
 
 
@@ -891,7 +920,11 @@ COMPLETION_PARTS = ('compendium', 'discovery', 'challenges', 'gyms', 'activities
 # garments out of the wardrobe and changes no 100% line either.
 # 'heistPrep' (heistprep.py, 1.55.0, experimental) adds cell towers rigged in Hidden Charges (issue #123) before The
 # Cartel Heist's finale, and (1.56.0) the Story fix Monty's intel (issue #13); it changes no 100% line either.
-COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats', 'missedEvents', 'awards', 'storyFixes', 'hideoutWatches', 'heistPrep')
+# 'shopIntros' (shopintros.py, 1.57.0, experimental) records mod shop intros as seen; it changes no 100% line either.
+# 'rangeRewards' (rangerewards.py, 1.57.0, experimental) gives the shooting range rewards to a save whose 42 courses read
+# gold; it changes no 100% line either.
+COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats', 'missedEvents', 'awards', 'storyFixes', 'hideoutWatches', 'heistPrep',
+                                      'shopIntros', 'rangeRewards')
 # Discovery section categories for each stunt type (their found bits mirror numfound.<type> in every game save)
 STUNT_DISCOVERY = {'jumps': 0x07b59c95, 'base': 0xec841e35, 'bridges': 0x0f25b442, 'knife': 0xc8c1866f}
 STUNT_DISCOVERY_IDS = {'jumps': ('jumps',), 'base': ('base',), 'bridges': ('bridges', 'knife')}
@@ -912,25 +945,51 @@ STUNT_COUNTIES = {
     'stuntjumps': ('stuntjump', {'vicedale': 55, 'mariana': 17, 'leonard': 13, 'lummox': 16, 'kelly': 29}),
     'underthebridge': ('underthebridge', {'vicedale': 67, 'mariana': 35, 'leonard': 32, 'lummox': 17, 'kelly': 51}),
 }
-# stunt_edits options, each off unless asked for (True). Neither is on the page yet; /api/stunt-edits passes them.
+# stunt_edits options, each off unless asked for (True). Since 1.57.0 the page sends them from the experiment "Stunt
+# challenges on the map" (GitHub #231); /api/stunt-edits passes them.
 #   challenges     the stunt jumps done with their challenge, completionstate 3 (every jump has one: the menu shows
-#                  "challenges x / 130", and the map list puts the jumps at 3 under Completed). Sets
-#                  stuntjumpchallengescompleted.stuntjumps to the jumps at 3, and the county ones once all 130 are.
-#                  Game-written: in the owner's saves every jump the game records with its challenge is at 3, and
-#                  stuntjumpchallengescompleted (and its county rows) counts exactly those (6 at 3, counter 6).
+#                  "challenges x / 130"). Sets stuntjumpchallengescompleted.stuntjumps to the jumps at 3, and the
+#                  county ones once all 130 are.
+#                  Game-written: in every game-written save here every jump the game records with its challenge is at
+#                  3, and stuntjumpchallengescompleted (and its county rows) counts exactly those (A1..A6 6 at 3,
+#                  counter 6; B7b 2 / 2; saves/SARC0001 26 / 26, SARC0002 5 / 5, SARC0005 4 / 4).
 #                  The game records the jump's best run with it; those rows stay as they are (0 for a jump never
 #                  played), as for the jumps the plain edit marks completed (1).
 #                  Not tested on a PS5 through this code; the contributor's PS5 kept the same rows (pull request #101).
 #   basePar        the base jumps done under their par time: completionstate 3 and partimecompleted true, and
-#                  partimescompleted.basejumps = the base jumps with the tick. Contributor's evidence only: a player's
-#                  4 played base jumps (3, true, counter 4; partimescompleted.totalstunts stayed 0). None of the owner's
-#                  saves has a base jump played, so this is experimental. No time is written.
+#                  partimescompleted.basejumps = the base jumps with the tick. Game-written: saves/SARC0001 (a
+#                  player's, 2 base jumps played under par: 3, true, counter 2; partimescompleted.totalstunts stayed
+#                  0), as in the contributor's save (4 played: 3, true, counter 4). A base jump played over par is 1
+#                  with partimecompleted false (test vicos). No time is written.
+# THE MAP (GitHub #231, obossip-pixel, PS5, 1.56.0): after "Mark all done" the game's Progress > Stunts read every jump
+# done, but hovering a jump on the map still read it as not completed. The map's card for a stunt jump is the jump's
+# challenge with a tick box (on the reporter's photo "Land the jump going over 64kph using a yellow taxi", the game's
+# text C6E32EF9), then Top Speed and the distance record; a base jump's card is "Par Time Beaten" with a tick box, the
+# par time and the best time. Each jump's rows in the stats are its only per-jump record: across the 31 decrypted saves
+# here no jump hash (130 jumps, hex or decimal) appears in any section but the stats; the StuntJumps section
+# (00894282) holds a single bool, the same in every save; the Discovery category 07b59c95 is 'found' (its popcount is
+# numfound.stuntjumps in every save, found and not completed included), and no ScriptContentPersistent int follows
+# the jumps as the race medals' do (#117): B7a -> B7b, two jumps done, adds five ints, three timestamps and two flags
+# (0 and 1), not a pair per jump. So the plain edit's 1 is what the game writes for a jump landed without its
+# challenge, and the tick is the 2 bit of the same completionstate (3), which only the options write. The best-run rows
+# stay at 0: the game never writes a run that wasn't played.
+# What isn't proven is that the map's tick box reads that bit: so the options are an experiment on the page. The PS5
+# test that settles it: in a save 1.56.0 marked (every jump at 1), tick the stunt jumps under Experiments, send it,
+# load it and hover any jump never played on the map (and one base jump). A ticked box there (and Progress > Stunts
+# reading 130 / 130 challenges) makes the options safe to put on Mark all done; an empty box means the map reads
+# something else, and the options go back off the page.
+#   Under-the-bridge and knife flights have challenges in the game's text too ("Stunt challenge complete" with their
+#   blips), but no game-written save holds one at 3 and the stats have no challenge counter for them, so they stay at 1.
 # Left out on merge: derivedValues (pull request #101), best-run rows (distance, speed, airtime, height) made up from the
 # save's measured jumps for stunts never played. The game never writes a best run that wasn't played, so Save Garage
 # doesn't either.
 # Bridge and knife flights never have a 3 in any save seen, so they stay at 1.
 STUNT_OPTIONS = ('challenges', 'basePar')
 STUNT_EXTRA_OPTION = {'jumps': 'challenges', 'base': 'basePar'}     # the option that gives a stunt type its 3
+# A stunt done in play always has its best run: in every game-written save each jump, base jump and flight at 1 or 3
+# has these rows above 0 (276 of them), and each one an editor marked has them all at 0. So a done stunt with none of
+# them was marked by Save Garage (or another editor), the save Apply again offers the challenges to (#231).
+STUNT_RUN_BASES = ('farthestdist', 'fastestspeed', 'maxairtime', 'activity_distance_in')
 
 
 def _stunt_index(sec_txt):
@@ -945,17 +1004,30 @@ def _stunt_index(sec_txt):
     return lambda base, qual: where.get((_h(base), _h(qual), o0))
 
 
+def _stunt_played(ref, h):
+    """Whether stunt h has a best run in the stats (STUNT_RUN_BASES): played in the game, not marked by an editor."""
+    return any((r := ref(b, h)) is not None and r['value'] for b in STUNT_RUN_BASES)
+
+
 def stunts(sec_txt):
     """How many stunts of each type are done, out of the stunts in this save and the game's total. doneExtra: how many
-    are done with their extra (completionstate 3: a stunt jump's challenge, a base jump's par time)."""
+    are done with their extra (completionstate 3: a stunt jump's challenge, a base jump's par time; the map's tick box,
+    #231). extraOption: the stunt_edits option that writes it (None for the flights); markedUnticked: done stunts of
+    the type with no best run and no tick."""
     ref = _stunt_index(sec_txt)
     out = []
     for gid, label, hashes, _, game_total in STUNT_GROUPS:
         rows = [(h, ref('completionstate', h)) for h in hashes]
         states = [s for _, s in rows if s]
+        extra = STUNT_EXTRA_OPTION.get(gid)
         out.append({'id': gid, 'label': label, 'count': len(states), 'gameTotal': game_total,
                     'done': sum(1 for s in states if s['value']),
                     'doneExtra': sum(1 for s in states if s['value'] & 2),
+                    # the option that ticks this type's box on the map (#231), and its done stunts with no best run
+                    # and no tick: marked by an editor without it (what Apply again offers the challenges for)
+                    'extraOption': extra,
+                    'markedUnticked': sum(1 for h, s in rows if extra and s and s['value'] and not s['value'] & 2
+                                          and not _stunt_played(ref, h)),
                     'doneKeys': ['%08x' % h for h, s in rows if s and s['value']]})   # each stunt done (the Teleport map)
     pct = ref('totalprogressmade', 'totalstunts')
     unique = ref('uniquestuntscompleted', 'totalstunts')

@@ -63,7 +63,8 @@ def test_two_bmx_designs_remain_distinct_and_replacement_stays_explicit():
     with pytest.raises(fl.FeatureError):
         g.apply(b,{'experimental':True,'shared':[{'code':BUILDS[1]['code'],'spot':spot}]})
     b,_=g.apply(b,{'experimental':True,'shared':[{'code':BUILDS[1]['code'],'spot':free_spot(b)}]})
-    assert {vs.encode(vs.export(b,c['key'])['car']) for c in g.read(b)['vehicles']} == {x['code'] for x in BUILDS[:2]}
+    # 1.57 exports SGV2; older SGV1 collection codes remain importable. Compare the decoded build, not its encoding.
+    assert {vs.encode(vs.export(b,c['key'])['car']) for c in g.read(b)['vehicles']} == {vs.encode(vs.decode(x['code'])) for x in BUILDS[:2]}
 
 
 @pytest.mark.parametrize('part', ['d651eac4','08eee0a0'])

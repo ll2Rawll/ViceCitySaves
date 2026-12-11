@@ -1,0 +1,96 @@
+/* ViceCitySaves: compact Mod shop, preserving every Car Editor Studio control. */
+[data-product="vicecitysaves"] .st {
+  --st-gap: 10px;
+  --st-row-h: 38px;
+  grid-template-columns: minmax(19rem, .88fr) minmax(24rem, 1.12fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  padding: 12px !important;
+  gap: 10px;
+  background: var(--sg-bg);
+}
+[data-product] .st-top {
+  grid-column: 1 / -1; grid-row: 1;
+  min-height: 46px; padding: 4px 8px; gap: 10px;
+  border: 0; box-shadow: none; background: transparent;
+}
+[data-product] .st-brand { font-size: 19px; letter-spacing: -.5px; }
+.st-brand small { margin-left: 6px; font-size: 9px; letter-spacing: 2px; color: var(--sg-text-3); font-weight: 500; }
+[data-product] .st-title { display: flex; gap: 9px; align-items: baseline; min-width: 0; }
+[data-product] .st-title b { font-size: 14px; }
+[data-product] .st-top .pm-badge { display: none; } /* attribution remains under Car and More */
+[data-product] .st-top .risk { font-size: 10px; }
+[data-product] .st-done { background: var(--sg-text-accent); color: var(--sg-bg) !important; box-shadow: none; border-radius: 8px; min-height: 36px; }
+[data-product] .st-done::before { display: none; }
+[data-product] .st-strip {
+  grid-column: 1 / -1; grid-row: 2;
+  display: grid; grid-template-columns: 180px minmax(0, 1fr) 125px;
+  align-items: center; gap: 12px; padding: 8px 10px;
+  border: 1px solid var(--sg-line-1); border-radius: 12px;
+  background: var(--sg-surface-1); min-width: 0;
+}
+.vc-car-finder { min-width: 0; display: grid; gap: 5px; }
+.vc-car-finder label { display: flex; justify-content: space-between; color: var(--sg-text-2); font-size: 11px; font-weight: 650; }
+.vc-car-finder label span { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
+[data-product] .vc-car-finder input { width: 100%; min-width: 0; min-height: 30px; height: 30px; margin: 0; padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+[data-product] .st-cars { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; align-items: center; padding: 2px 0 5px; }
+[data-product] .st-car { flex: 0 0 178px; width: 178px; min-height: 46px; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; padding: 5px 8px; border-radius: 8px; }
+[data-product] .st-car[hidden], [data-product] [data-st-empty][hidden] { display: none; }
+[data-product] .st-car-pic { width: 46px; height: 32px; }
+[data-product] .st-car-t { display: grid; min-width: 0; }
+[data-product] .st-car-n { font-size: 12px; }
+[data-product] .st-car-s { font-size: 10px; }
+[data-product] .st-car.is-on { border-color: var(--sg-text-accent); box-shadow: none; }
+[data-product] .st-allb { display: flex; width: 100%; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 38px; padding: 6px; font-size: 11px; border-radius: 8px; }
+[data-product] .st-allb span { display: inline; margin: 0; font-size: 10px; }
+[data-product] .st-view { grid-column: 1; grid-row: 3; border-radius: 12px; border-color: var(--sg-line-1); }
+[data-product] .st-panel { grid-column: 2; grid-row: 3; border-radius: 12px; border: 1px solid var(--sg-line-1); background: var(--sg-surface-1); min-width: 0; }
+[data-product] .st-rail { margin: 8px; padding: 4px; gap: 3px; border-radius: 9px; }
+[data-product] .st-rail-b { min-height: 34px; border-radius: 6px; padding: 4px 6px; }
+[data-product] .st-rail-t { font-size: 11px; }
+[data-product] .st-rail-b.is-on { background: var(--sg-surface-2); border-color: var(--sg-text-accent); box-shadow: none; }
+[data-product] .st-list { padding: 6px 12px 14px; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+[data-product] .st-list.st-down { grid-template-columns: 1fr 1fr; }
+[data-product] .st-gh { margin: 10px 0 2px; font-size: 12px; }
+[data-product] .st-row, [data-product] .st-opt { border-radius: 7px; padding: 7px 9px; min-height: 38px; }
+[data-product] .st-row-n, [data-product] .st-row-v, [data-product] .st-opt { font-size: 12px; }
+[data-product] .st-row-v { max-width: 55%; }
+[data-product] .st-row-tags { font-size: 10px; }
+[data-product] .st-card { padding: 10px 12px; border-radius: 9px; }
+[data-product] .st-card-v { font-size: 18px; }
+[data-product] .st-note, [data-product] .st-card-s { font-size: 11px; line-height: 1.5; }
+[data-product] .st-cams { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; bottom: 14px; }
+[data-product] .st-cams button { min-width: 36px; min-height: 36px; border-radius: 8px; background: #17201ee6; font-size: 13px; }
+[data-product] .st-cams .st-solo { font-size: 11px; }
+[data-product] .vc-view-settings { display: block; }
+.vc-view-settings summary { cursor: pointer; font-weight: 650; font-size: 12px; }
+.vc-view-settings > div { display: grid; gap: 10px; padding-top: 12px; }
+.vc-view-settings select { max-width: 100%; }
+[data-st-empty] { white-space: nowrap; margin: 0; font-size: 12px; color: var(--sg-text-3); }
+@media (max-width: 1100px) {
+  [data-product] .st { grid-template-columns: minmax(16rem, .8fr) minmax(22rem, 1.2fr); }
+  [data-product] .st-kicker, [data-product] .st-top .risk { display: none; }
+  [data-product] .st-count { display: inline; font-size: 11px; }
+  [data-product] .st-strip { grid-template-columns: 150px minmax(0, 1fr) 100px; }
+  [data-product] .st-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  [data-product] .st { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(150px, 24vh) minmax(0, 1fr); padding: 6px !important; gap: 6px; }
+  [data-product] .st-top { gap: 5px; min-height: 40px; padding: 0 2px; }
+  [data-product] .st-brand { font-size: 16px; }
+  [data-product] .st-title, .st-brand small, [data-product] .st-count { display: none; }
+  [data-product] .st-strip { grid-template-columns: 115px minmax(0, 1fr) 70px; gap: 6px; padding: 5px; }
+  [data-product] .vc-car-finder input { font-size: 10px; }
+  [data-product] .st-car { flex-basis: 150px; width: 150px; min-height: 44px; }
+  [data-product] .st-allb { min-height: 44px; }
+  [data-product] .st-view { grid-column: 1; grid-row: 3; }
+  [data-product] .st-panel { grid-column: 1; grid-row: 4; }
+  [data-product] .st-rail { margin: 5px; gap: 1px; padding: 2px; }
+  [data-product] .st-rail-b { min-height: 38px; padding: 4px 2px; }
+  [data-product] .st-cams { bottom: 8px; gap: 3px; }
+  [data-product] .st-cams button { min-width: 32px; min-height: 32px; }
+  [data-product] .st-row, [data-product] .st-opt { min-height: 44px; }
+  [data-product] .st-cams .st-solo { padding: 0 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-product] .st * { scroll-behavior: auto !important; transition: none !important; }
+}

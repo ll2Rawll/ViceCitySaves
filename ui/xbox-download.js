@@ -15,6 +15,10 @@
   let failure = null;   // 1.53.0: what failed, as {code, detail, log}, for the page's problem card (window.SGProblem)
   let lastAction = null;   // 1.56.0: the action behind failure, so a card's Try again does it again (RETRYABLE)
   const RETRYABLE = ['signin', 'download', 'upload', 'restore'];
+  // the codes a key file download ends with (engine/app.py xbox_fetch_keys): GitHub's answer or the network, the
+  // revocation check Windows couldn't make, a file that isn't the one expected
+  const KEY_FETCH_CODE = c => /^xbox_keys_/.test(c||'') || c==='tls_revocation_check';
+  const ACCOUNT_CODES = ['xbox_game_not_played', 'xbox_cloud_not_found', 'xbox_cloud_denied', 'xbox_game_missing'];
   let requestPending = false, leaving = false;
   // Open a save from this computer (1.52.0, Pilliwinx): what /api/platform/inspect said of the file, folder or zip
   // (info), the save of it to use (save), the slot of this account to replace (container), and the read in progress
@@ -24,6 +28,10 @@
   function button(action, text, disabled=false) {
     return `<button type="button" class="btn${['next','signin','confirm','download','editor','upload'].includes(action)?' primary':''}" data-xbox-action="${action}" ${disabled?'disabled':''}>${text}</button>`;
   }
+  // 1.57.0 (GitHub #209, #285, abxenq): where the steps ask for the key file, Load the file myself sits next to its
+  // download, for networks where the download fails (a blocked revocation check, a broken proxy). The picker, its way
+  // round and its route are the page's own (ui/app.js keysPicker, keysManual, keysSend, through the bridge)
+  const keysPicker = off => cloud().keys ? '' : bridge?.keysPicker?.(off) || '';
   function navMarkup() {
     const i=steps.findIndex(s=>s[0]===step);
     return `<nav class="sgxb-nav" aria-label="Xbox steps"><button class="btn quiet" data-xbox-go="${i?steps[i-1][0]:'platform'}">Previous</button><button class="btn quiet" data-xbox-go="platform">Choose your console</button><button class="btn quiet" data-xbox-go="${steps[Math.min(i+1,5)][0]}" ${i===0&&!understood?'disabled':''}>Next</button></nav>`;
@@ -88,7 +96,7 @@
       ${target?`<div class="callout sgxb-replace"><p>${fact('This slot will be replaced:',`${target.title||target.slot} · ${target.slot}`)}${c.identity?fact('Xbox account:',c.identity.gamertag):''}</p><p>The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.</p></div>`:''}
       <p>Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.</p>
       <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental and not tested on an Xbox yet.</p>
-      <div class="row">${!c.keys?button('keys','Download the key file',busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
+      <div class="row">${!c.keys?button('keys','Download the key file',busy())+keysPicker(busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
     </div>`;
   }
   // Step 1: what this is, before anything happens. Nothing is contacted until "Check Xbox account" on step 2.
@@ -121,7 +129,10 @@
   function sendPage() {
     const c=cloud(), t=c.transfer, job=state.job||{};
     const sending = busy() && (requestPending || /^xbox-(upload|restore)$/.test(job.kind||''));
-    const status = sending ? `<p class="sgxb-status">${ic('spinner')}Sending to Xbox…</p>`
+    // 1.57.0: another device holds the cloud's lock, and the send waits to ask again (job.wait: the seconds left)
+    const lockWait = sending && job.stage==='xbox_lock_wait' && t?.lockWait;
+    const status = lockWait ? `<div class="sgxb-status" role="status">${ic('spinner')}<p>Another device is using this save. Save Garage asks again in ${esc(job.wait ?? 0)} s (try ${esc(t.lockWait.try)} of ${esc(t.lockWait.tries)}).</p><p>Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.</p>${button('stop-wait','Stop waiting')}</div>`
+      : sending ? `<p class="sgxb-status">${ic('spinner')}Sending to Xbox…</p>`
       : t?.status==='verified' ? `<p class="sgxb-status sgxb-status--done">${ic('check-circle')}${t.restore?'Restored and checked: the cloud has your saves from before the send.':'Sent and checked: the cloud has your edited saves. Start GTA VI on the Xbox to load them.'}</p>`
       : t?.status==='error' || message ? `${problemHtml()||problemHtml({code:'xbox_cloud_failed'})}${c.canRestore?'<p>If anything was written, Restore backup puts back the saves from before this send.</p>':''}`
       : `<p class="sgxb-status">Nothing sent yet.</p>`;
@@ -138,16 +149,16 @@
   function pageBody() {
     const c=cloud(), disabled=busy();
     if(step==='connect')return intro();
-    if(step==='signin')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 2 of 6</span></span><h1>Sign in to Xbox</h1><p>Open the Xbox app to choose or change your account, then check the account here.</p><div class="row">${button('app','Open Xbox app')}${button('signin','Check Xbox account',disabled)}</div>${c.identity?`<div class="panel"><h2>Confirm your Xbox account</h2><p data-no-i18n>${esc(c.identity.gamertag)} · ${esc(c.identity.xuid)}</p><label for="xbox-title">Game</label><select id="xbox-title">${(c.games||[]).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><div class="row">${button('confirm','Use this account',disabled||!c.games?.length)}</div>${!c.games?.length?'<p>No GTA VI cloud storage metadata was found for this account.</p>':''}</div>`:''}</section>`;
-    if(step==='download')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 3 of 6</span></span><h1>Download Xbox saves</h1><p>Download a complete backup of this account’s GTA VI cloud saves.</p><div class="row">${button('download','Download saves',disabled||!c.connected)}</div></section><div class="sgxb-download-content"><button type="button" class="btn" data-xbox-action="folder" ${c.batch?'':'disabled'}>${ic('data')}Open download directory</button><div class="sgxb-timestamp" data-no-i18n>${esc(c.batch||'')}</div><p>${!c.batch?'No download yet':c.restored?'Last download, kept on this computer. Download saves again before you send if you played since.':'Download complete'}</p></div>${saveList()}`;
-    if(step==='operations')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 4 of 6</span></span><h1>Operations</h1><p>The original download is kept intact. Prepared files belong in its editable folder.</p><div class="row">${button('backup','Save timestamped backup',disabled||!c.batch)}${button('folder','Open download directory',!c.batch)}${button('backup-folder','Open backup directory',!c.backupFolder)}</div><p class="sgxb-path" data-no-i18n>${esc(c.backupFolder||c.folder||'')}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}</div></section>${saveList()}`;
-    if(step==='edit')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 5 of 6</span></span><h1>Edit</h1><p>${c.batch?'Open the downloaded story saves in the editor.':'Download Xbox saves first.'}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}</div></section>`;
+    if(step==='signin')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 2 of 6</span></span><h1>Sign in to Xbox</h1><p>Open the Xbox app to choose or change your account, then check the account here.</p><div class="row">${button('app','Open Xbox app')}${button('signin','Check Xbox account',disabled)}</div>${c.identity?`<div class="panel"><h2>Confirm your Xbox account</h2><p data-no-i18n>${esc(c.identity.gamertag)} · ${esc(c.identity.xuid)}</p><label for="xbox-title">Game</label><select id="xbox-title">${(c.games||[]).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><div class="row">${button('confirm','Use this account',disabled||!c.games?.length)}</div>${!c.games?.length?`<p>${errors.xbox_game_missing}</p>`:c.games[0].inHistory===false?'<p class="note">Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.</p>':''}</div>`:''}</section>`;
+    if(step==='download')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 3 of 6</span></span><h1>Download Xbox saves</h1><p>Download a complete backup of this account’s GTA VI cloud saves.</p><div class="row">${button('download','Download saves',disabled||!c.connected)}</div></section><div class="sgxb-download-content"><button type="button" class="btn" data-xbox-action="folder" ${c.batch?'':'disabled'}>${ic('data')}Open download directory</button><div class="sgxb-timestamp" data-no-i18n>${esc(c.batch||'')}</div><p>${!c.batch?(c.otherDownloads?'No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.':'No download yet'):c.restored?'Last download, kept on this computer. Download saves again before you send if you played since.':'Download complete'}</p></div>${saveList()}`;
+    if(step==='operations')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 4 of 6</span></span><h1>Operations</h1><p>The original download is kept intact. Prepared files belong in its editable folder.</p><div class="row">${button('backup','Save timestamped backup',disabled||!c.batch)}${button('folder','Open download directory',!c.batch)}${button('backup-folder','Open backup directory',!c.backupFolder)}</div><p class="sgxb-path" data-no-i18n>${esc(c.backupFolder||c.folder||'')}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>${saveList()}`;
+    if(step==='edit')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 5 of 6</span></span><h1>Edit</h1><p>${c.batch?'Open the downloaded story saves in the editor.':'Download Xbox saves first.'}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>`;
     return sendPage();
   }
   function update(st) {
     state=st;
     const c=cloud();
-    revision=JSON.stringify([c,st.job?.id,st.job?.status,st.job?.stage,requestPending,message,understood]);
+    revision=JSON.stringify([c,st.job?.id,st.job?.status,st.job?.stage,st.job?.stage==='xbox_lock_wait'?st.job?.wait:null,requestPending,message,understood]);
     if(!active()&&st.xboxCloudSession&&st.job?.status!=='running'&&!leaving){
       leaving=true;
       bridge?.request('/api/xbox-cloud/leave',{}).finally(()=>{leaving=false;});
@@ -166,14 +177,30 @@
   const fail = e => ({code: e?.code || 'xbox_cloud_failed', detail: e?.detail || (e?.code ? '' : e?.message || ''), log: e?.log || []});
   function problemHtml(err, level=2) {
     const j=state.job, P=window.SGProblem;
-    const jobErr = j?.kind?.startsWith('xbox-')&&j.status==='error' ? {code:j.error?.code||'xbox_cloud_failed',detail:j.error?.detail,log:j.log||[]} : null;
-    const e = err || failure || jobErr || (message && step==='send' ? {code:'xbox_cloud_failed',detail:message} : null);
+    let jobErr = j?.kind?.startsWith('xbox-')&&j.status==='error' ? {code:j.error?.code||'xbox_cloud_failed',detail:j.error?.detail,log:j.log||[]} : null;
+    // an editor job that stopped at the key file is over once the key file is set up (Load the file myself, 1.57.0)
+    if(jobErr&&cloud().keys&&j.kind==='xbox-editor'&&KEY_FETCH_CODE(jobErr.code))jobErr=null;
+    let e = err || failure || jobErr || (message && step==='send' ? {code:'xbox_cloud_failed',detail:message} : null);
     if(!e)return '';
+    // a key file that didn't come (any error: GitHub's answer, a blocked revocation check, a proxy, a wrong file): the
+    // card says so, then the way round it, Load the file myself (GitHub #209, #285)
+    const keys = !err&&keysFailed(e) ? bridge?.keysManual?.(busy()) || '' : '';
+    // the account these are about, by its gamertag, on the card (1.57.0, fxtment, 1gorixxx)
+    if(ACCOUNT_CODES.includes(e.code)&&cloud().identity?.gamertag)e={...e,account:cloud().identity.gamertag};
     // Try again: what failed, again (the action that set failure, else the failed job's kind); never for a place error
     const act = err ? null : failure ? lastAction : jobErr ? j.kind.slice(5) : null;
     const retry = RETRYABLE.includes(act) ? [act, 'Try again'] : null;
-    if(!P)return `<p class="sgxb-status sgxb-status--error" role="alert">${ic('danger')}${esc(errors[e.code]||message||errors.xbox_cloud_failed)}</p>${errorDetails()}`;
-    return P.card(e,{level,ctx:{kind:'xbox',retry,errText:c=>errors[c]||bridge?.errText?.(c)||(c==='xbox_cloud_failed'&&message)||errors.xbox_cloud_failed}});
+    if(!P)return `<p class="sgxb-status sgxb-status--error" role="alert">${ic('danger')}${esc(errors[e.code]||message||errors.xbox_cloud_failed)}</p>${errorDetails()}${keys}`;
+    // os: the engine's (the Xbox flow runs only on Windows: cloud().supported), for the steps only Windows has (#264)
+    return P.card(e,{level,ctx:{kind:'xbox',retry,os:cloud().supported?'win':'',errText:c=>errors[c]||bridge?.errText?.(c)||(c==='xbox_cloud_failed'&&message)||errors.xbox_cloud_failed}})+keys;
+  }
+  // whether what failed was the key file: an action that downloaded it (failure.keys, set in perform and loadKeys), a
+  // key file code, or an editor job whose key download Windows stopped, while the key file still isn't set up
+  function keysFailed(e) {
+    if(cloud().keys)return false;
+    if(/^xbox_keys_/.test(e.code||''))return true;
+    if(failure)return failure.keys===true;
+    return state.job?.kind==='xbox-editor'&&KEY_FETCH_CODE(e.code);
   }
   function errorText() {
     if(message)return message;
@@ -191,11 +218,15 @@
     }
   }
   async function perform(action) {
+    // Stop waiting for the cloud's lock (1.57.0): the send's job is running, so this is the one action taken then
+    if(action==='stop-wait'){await bridge.request('/api/cancel',{}).catch(()=>{});return;}
     if(requestPending)return;
     if(action==='place'){await placeSave();return;}
     if(action==='next'){if(understood)go('signin');return;}
     if(['upload','send-edits'].includes(action)){await send(false);return;}
     if(action==='restore'){await send(true);return;}
+    // the key file is downloaded by Download the key file, and by Download format keys and open editor when it is missing
+    const fetchesKeys = action==='keys' || (action==='editor'&&!cloud().keys);
     requestPending=true;message='';failure=null;lastAction=action;bridge.refresh();
     try {
       if(action==='keys'){await bridge.request('/api/xbox/keys',{fetch:true});return;}
@@ -211,8 +242,23 @@
         if(action==='confirm'&&step===origin)go('download');
         if(action==='editor'&&step===origin)go('edit');
       }
-    } catch(e){message=errors[e.code]||e.message||errors.xbox_cloud_failed;failure=fail(e);}
+    } catch(e){message=errors[e.code]||e.message||errors.xbox_cloud_failed;failure={...fail(e),keys:fetchesKeys};}
     finally{requestPending=false;bridge.refresh();}
+  }
+  // Load the file myself (1.57.0, GitHub #209, #285): the key file the player saved from the browser, sent as the
+  // fold-out below the file picker sends it (bridge.loadKeys, ui/app.js keysSend). On the Edit step the editor opens
+  // next, as it does when the step is reached with the key file set up
+  async function loadKeys(file) {
+    if(busy()||!bridge?.loadKeys)return;
+    requestPending=true;message='';failure=null;lastAction='keys';bridge.refresh();
+    let ok=false;
+    try {
+      await bridge.loadKeys(file);
+      message=step==='send'?'':'Key file ready';ok=true;   // on Send back a message is that step's error
+      update(await bridge.request('/api/state').catch(()=>state));   // cloud.keys now, not at the next poll
+    } catch(e){message=errText(e);failure={...fail(e),keys:true};}
+    finally{requestPending=false;bridge.refresh();}
+    if(ok&&step==='edit'&&cloud().batch&&cloud().keys&&!cloud().editorActive&&!busy())perform('editor');
   }
   // a file, or a folder made into one zip as the PS5 flow does (bridge.zipFolder): kept and read by /api/platform/inspect
   async function placeOpen(blob, name) {
@@ -274,10 +320,12 @@
   }
   const errors={
     xbox_windows_required:'Xbox cloud saves need Windows and the Xbox app.',
-    xbox_game_missing:'No GTA VI cloud storage metadata was found for this account.',
+    xbox_game_missing:'Save Garage hasn’t checked an Xbox account for GTA VI yet. Choose Check Xbox account, then Use this account.',
+    xbox_game_not_played:'GTA VI isn’t in this Xbox account’s game history, and its cloud has no GTA VI saves. Check that the Xbox app is signed in to the account you play GTA VI on, then choose Check Xbox account again. Downloads you already made stay on this PC.',
     xbox_not_connected:'Confirm your Xbox account first.',
     xbox_no_download:'Download Xbox saves first.',
     xbox_no_story_saves:'No editable GTA VI story saves were found in this download.',
+    xbox_save_file_missing:'One of this download’s save files is missing from your computer, so that save couldn’t be opened. Nothing was sent, and no save was changed. Download your Xbox saves again, then try again. If it keeps happening, check whether your antivirus is removing files from the download.',
     xbox_keys_missing:'Download the format keys before opening or sending a story save.',
     xbox_only_story_saves:'Only recognised GTA VI story saves can be sent from this editor.',
     xbox_slot_mismatch:'A save in the editable folder belongs to another slot. Use Open a save from this computer instead: it makes the save fit the slot you choose.',
@@ -291,6 +339,7 @@
     xbox_cloud_failed:'The Xbox cloud step failed. Check that the Xbox app is signed in, close and reopen Save Garage, then try again. If it fails again, restart the PC. Show details says what went wrong.',
     xbox_folder_failed:'The backup directory could not be selected.',
     xbox_open_folder_failed:'Save Garage couldn’t open the download folder. Download your Xbox saves again, then try again.',
+    xbox_app_not_found:'Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.',
     xbox_app_missing:'Save Garage couldn’t start inside the Xbox app. Install or update the Xbox app from the Microsoft Store, open it once, then try again.',
     xbox_gaming_services:'The Xbox app’s sign-in parts are missing or out of date. Update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again.',
     xbox_signed_out:'No account is signed in to the Xbox app. Open the Xbox app, sign in with the account that plays GTA VI, then try again.',
@@ -298,14 +347,15 @@
     xbox_broker_timeout:'The Xbox app didn’t answer in time. Open the Xbox app, check that you’re signed in, then try again.',
     xbox_broker_failed:'The Xbox app couldn’t sign you in for Save Garage. Open the Xbox app, sign out and back in, then try again.',
     xbox_profile_check_failed:'The Xbox app is signed in, but Xbox Live didn’t accept its sign-in for Save Garage. Open the Xbox app, sign out, sign back in with the account that plays GTA VI, check that Windows sets the time automatically, restart the PC, then try again. If it still fails, Xbox Live may be having problems: wait an hour, then try again.',
-    xbox_broker_closed:'The connection to the Xbox app closed. Go back to Sign in, then try again.',
-    xbox_signin_expired:'The Xbox app couldn’t sign the request. Open the Xbox app, sign out and back in, then try again.',
+    xbox_broker_closed:'The link to the Xbox app on this PC kept stopping, even when Save Garage started it again. Open the Xbox app, check that you’re signed in, then try again.',
+    xbox_signin_expired:'The Xbox app’s sign-in ran out, and it didn’t give a new one when Save Garage asked. Open the Xbox app, sign out and back in, then try again.',
     xbox_cloud_denied:'Xbox cloud storage refused this account. Check that it’s the account that owns and plays GTA VI, then sign in again.',
-    xbox_cloud_not_found:'Xbox cloud storage has no GTA VI saves for this account. Play GTA VI on the Xbox while online, save once, wait a minute for it to sync, then try again.',
+    xbox_cloud_not_found:'Xbox cloud storage has no GTA VI saves for this account yet. On your Xbox, start GTA VI while online and save once, go to Home and wait a minute, then choose Check Xbox account again. Downloads you already made stay on this PC.',
     xbox_cloud_changed:'The cloud save changed after you downloaded it. Download it again, redo your edits, then send.',
     xbox_service_busy:'Xbox cloud storage is busy or down right now. Wait a few minutes, then try again.',
-    xbox_network:'Save Garage couldn’t reach Xbox cloud storage. Check your internet connection, VPN or firewall, then try again.',
-    xbox_cloud_locked:'Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it), wait a minute, then send again.',
+    xbox_network:'Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. Check that this computer is online, turn off a VPN or proxy, allow Save Garage in your firewall or antivirus, then try again.',
+    xbox_connection_dropped:'The connection to Xbox cloud storage kept breaking off part way, even on a new connection each time. Wait a minute, then try again.',
+    xbox_cloud_locked:'Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.',
     xbox_cloud_timeout:'Xbox cloud storage didn’t answer in time. Wait a minute, use a cable or a stronger Wi-Fi signal if you can, then try again.',
     xbox_windows_arm:'The Xbox app’s sign-in didn’t start for Save Garage on this Windows on ARM PC. Install the latest Windows updates, update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again. If it still fails, use a PC with an Intel or AMD processor.'
   };
@@ -323,7 +373,8 @@
     if(e.target.id==='xbox-place-folder')placeFolder(e.target.files);
     if(e.target.id==='xbox-place-save'){place.save=Number(e.target.value);bridge?.refresh();}
     if(e.target.id==='xbox-place-slot'){place.container=e.target.value;bridge?.refresh();}
-    if(e.target.matches?.('[data-xbox-ack]')){understood=e.target.checked;bridge?.refresh();}
+    if(e.target.matches?.('[data-xbox-ack]')){understood=e.target.checked;bridge?.refresh();return;}
+    if(e.target.matches?.('[data-xbox-keys-file]')){const f=e.target.files?.[0];e.target.value='';if(f)loadKeys(f);}
   });
   window.SGXboxFlow=Object.freeze({steps,errors,bind:b=>{bridge=b;},update,go,getStep:()=>step,renderInto,
     renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,editorSend,localPanel});

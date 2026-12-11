@@ -111,6 +111,16 @@ def test_unknown_full_load_keeps_existing_limit_without_custom_flag():
     assert_only_counts(b, out, [ch])
 
 
+@pytest.mark.parametrize('kind,full', [('pistol_rubber', 100), ('rifle_rubber', 300), ('sniper_non_lethal', 80)])
+def test_custom_counts_also_work_with_157_nonlethal_ammo(kind, full):
+    b = ammo_save({savedit.AMMO_HASH[kind]: full}, {})
+    a, = rows(b)
+    assert (a['full'], a['max'], a['customMax']) == (full, full, 9999)
+    ch = change(b, kind=kind, count=5678, custom=True)
+    out, _ = savedit.apply(b, {'ammo': [ch]})
+    assert_only_counts(b, out, [ch])
+
+
 def test_copy_custom_by_character_and_type_not_row_number():
     src = fixture()
     dst = ammo_save({savedit.AMMO_HASH['rifle']: 20, savedit.AMMO_HASH['pistol']: 5},

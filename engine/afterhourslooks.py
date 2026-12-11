@@ -78,8 +78,8 @@ LOOKS = [
           'Navy pyjamas, pale ski mask, red top hat and oversized costume shoes.',
           ['499964a2', '9e0cbabd', 'b80ec4f0', 'ce622271', ('07e75ff4', LACED)]),
     _look('jason', 'orange-protocol', 'Orange Protocol', 'Surreal',
-          'Orange mascot suit under a gas mask and black air tank, grounded by tactical boots.',
-          ['408405aa', 'c961c1de', '4dae84cd', '31e1a092', 'c906e1c8']),
+          'Orange mascot head over green flight gear, with a black air tank, tactical boots and gloves.',
+          ['c69879c5', 'f2b22559', '4dae84cd', 'c906e1c8', '7b3dc03d']),
 
     _look('lucia', 'dead-channel', 'Dead Channel', 'Tactical',
           'Cyborg face with a black unitard, police belt and high-heeled combat boots.',

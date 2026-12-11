@@ -177,7 +177,7 @@ def _guns(dst, choice, skipped):
     copied = filter_bucket(choice.get('copy'), 'copyable', 'Copied guns (%s)', 'not_in_save')
     verified = filter_bucket(choice, 'offered', 'Guns (%s)', 'not_offered')
     exp = filter_bucket(choice.get('experimental'), 'experimental', 'Experimental guns (%s)', 'not_offered')
-    legend = filter_bucket(choice.get('legendary'), 'legendary', 'Legendary weapons (%s)', 'not_offered')
+    legend = filter_bucket(choice.get('legendary'), 'legendary', 'Standout weapons (%s)', 'not_offered')   # 1.57.0: one list (#271)
     out.update(verified)
     if legend:
         out['legendary'] = legend
@@ -240,7 +240,8 @@ def _consumables(dst, choice, skipped):
 
 def _missing_ammo(dst, choice, skipped):
     """A missingAmmo choice as that save can take it: per character, the ordinary ammo types it doesn't carry yet
-    ('all' as those ids); types already carried there are dropped, as ammo.py would leave them."""
+    ('all' as those ids, less the non-lethal ones, which ammo.py's 'all' leaves out too); types already carried there
+    are dropped, as ammo.py would leave them."""
     if not choice:
         return {}
     import ammo as ammo_add
@@ -256,7 +257,7 @@ def _missing_ammo(dst, choice, skipped):
             skipped.append({'part': 'missingAmmo', 'label': 'Missing ammo (%s)' % c['name'], 'why': c['problem']})
             continue
         ids = None if want == 'all' else {str(x).lower().replace('0x', '') for x in want} if isinstance(want, list) else set()
-        keep = [x['id'] for x in c['missing'] if ids is None or x['id'] in ids]
+        keep = [x['id'] for x in c['missing'] if (ids is None and not x.get('nonLethal')) or (ids is not None and x['id'] in ids)]
         if keep:
             out[c['key']] = keep
     return out

@@ -18,13 +18,14 @@ Now (ui/app.js m3dGetJson, m3dFetchJson, m3dErrInfo, m3dFailNote, run here in No
   answer was changed on the way), not answered -> 'network';
 - an answer that isn't JSON is 'json' (a block page or a Wi-Fi sign-in page);
 - the note names what failed (the address, the HTTP status or kind, the tries), says why in words, adds the
-  msedgewebview2.exe hint in the Windows app only, and has Try again (data-act m3d-retry), in 12 languages."""
+  msedgewebview2.exe hint in the Windows app only, and has Try again (data-act m3d-retry), in 13 languages."""
 import json
 import re
 import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
@@ -82,7 +83,7 @@ const run = async (plan, o = {}) => {
 
 
 def node(body):
-    r = subprocess.run([NODE, '-e', HARNESS % CODE + '\n(async () => {\n' + body + '\n})().catch(e => { console.error(e); process.exit(1); });'],
+    r = nodescript.run([NODE, '-e', HARNESS % CODE + '\n(async () => {\n' + body + '\n})().catch(e => { console.error(e); process.exit(1); });'],
                        capture_output=True, text=True, timeout=90)
     if r.returncode:
         raise AssertionError(r.stderr or r.stdout)
@@ -188,7 +189,7 @@ class Wiring(unittest.TestCase):
         self.assertEqual(set(why), {'network', 'cors', 'stalled', 'slow', 'http', 'json', 'format', 'other', 'offline'})
         new = sorted(set(why.values())) + ['Try again', 'If savegarage.dev opens in your browser, allow Save Garage and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.']
         files = sorted((UI / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         for s in new:
             self.assertNotIn('—', s)
         for f in files:
