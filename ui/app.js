@@ -1902,7 +1902,6 @@
     if (vcLabel) vcLabel.textContent = ({connect:'Overview', signin:'Sign in', pair:'Pair console', download:'Download', edit:'Save editor', send:'Send back', help:'Help', credits:'Credits', usage:'Usage'})[view] || view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage})[view]();
-    if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
     const recent = main.querySelector('[data-local-recent]');
     if (recent && !recent.closest('details:not([open])')) showRecent(recent);
@@ -23159,7 +23158,7 @@
          <div class="row">${more}<button class="btn" data-act="local-export" aria-label="Export the file">${ic('download')}Export</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : st.localEdit && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}</div><div class="row">${more}</div>`
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}</div><div class="row">${more}${xboxUI() ? window.SGXboxFlow.saveBarAction(busy || !!S.localError || st.job?.kind === 'patch' && st.job?.status === 'error') : ''}</div>`
       : !n && s.modified && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}</div>
          <div class="row">${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}${more}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`

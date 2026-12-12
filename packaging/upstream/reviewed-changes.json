@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "c7a6c38c677ac02d874b2509a280625ac3c905783fd819551375a2ff3f566a2c",
-    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations."
+    "sha256": "f1df8ed0e3fa40871ad5e28a5d48daff2c231541ac3f1cadfce40e3152a13a71",
+    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations; Xbox send action moves into the saved-edits bubble."
   },
   "ui/garage3d.js": {
     "sha256": "2a684b5d375cebd220ca57b5745ac891a2c6e4c29ad5ab0787453d13085820a0",
@@ -120,7 +120,7 @@
     "reason": "Fork appearance and compact layout; upstream styles retained."
   },
   "ui/xbox-download.js": {
-    "sha256": "26e6cd88cd7b6912f2eadd3c1b11ba28f2d31f66a0c3aa133b05dd44172a6e5f",
-    "reason": "Cloud handoff recovery, checked receipt and exact slot guidance; no false console success claim."
+    "sha256": "2f93d8eae833323a6abdd1510dc46f8f7497931ae27cb481ea85f020af4311c2",
+    "reason": "Cloud handoff recovery, checked receipt, exact slot guidance and saved-bubble send action; no false console success claim."
   }
 }

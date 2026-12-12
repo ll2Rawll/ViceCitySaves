@@ -1,4 +1,4 @@
-# Xbox delivery audit — ViceCitySaves 0.8.3
+# Xbox delivery audit — ViceCitySaves 0.8.4
 
 The reported failure was the whole edited save not appearing after the app's Xbox cloud / Send back flow. No physical Xbox or signed-in account is available in the build environment. This audit therefore separates source completeness, a reproducible delivery defect, and the remaining hardware check.
 
@@ -28,6 +28,8 @@ Fault injection reproduced `outcome=verified`, `cloud_verified=true`, `lock_rele
 
 A release failure becomes `xbox_finalize_pending`; a failed final download becomes `xbox_verify_pending`. Neither is success. `Finish cloud handoff` first checks account/game and every intended cloud reference and byte. It then releases a remembered lock, or obtains/releases a new lock if an old release has no receipt, and verifies a fresh snapshot. It never calls the atom writer or save-index updater. Changed remote contents stop recovery. `Check cloud copy` only reads and rechecks manifests to detect concurrent sync.
 
+The editor’s **Send to Xbox** action appears in the saved-edits bubble after a successful local save. It is absent while edits are unsaved, disappears after a completed send and retains the existing upload confirmation. The dedicated Send back screen keeps cloud verification and recovery available.
+
 The app recovers the latest applicable journal after confirming the account, including old false-success journals with a recorded release failure. Pre-send backups and existing user data are kept. Exact save slots and timestamps make the result inspectable. Cloud bytes matching a receipt are not proof that the console has loaded them.
 
 ## Regression coverage
@@ -35,6 +37,8 @@ The app recovers the latest applicable journal after confirming the account, inc
 `tests/test_xbox_delivery.py` covers successful event ordering, release failures, final-snapshot failures, app restart with a legacy journal, recovery without rewriting, repeat recovery, cloud mutation during/after verification, mismatched accounts, backup restoration, preserved receipts after no-change refusal, and UI actions/status. The existing Xbox suite additionally covers ASAV/header encoding, platform conversion, account isolation, broker errors, locks/retries/cancellation, save placement, concurrent changes, incremental sending, and inventory/outfit edits reaching cloud storage.
 
 `tools/check_xbox_delivery.py` renders the production flow and visual shell with synthetic states at five widths, checks pending/success/changed statuses, executes the read-only action, and verifies that cancelling handoff confirmation sends nothing. It never connects to an Xbox account.
+
+`tools/check_xbox_save_bar.py` uses the real editor and save APIs with synthetic cloud storage to verify failed/successful saving, the single button in the bubble, navigation, five widths, editing again, cancelling, and a confirmed send whose cloud bytes contain the edited value.
 
 The Windows workflow runs the full Xbox suite as well as existing custom-feature regressions, builds the installer, verifies the installed module/resource inventory, launches the actual executable and native desktop window, edits and reopens synthetic saves, and checks upgrade/uninstall data preservation. Published reports explicitly record `physical_console_tested: false`.
 

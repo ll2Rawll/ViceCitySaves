@@ -182,6 +182,11 @@ def check(installer):
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
             assert state['version'] == metadata['upstreamVersion']
             assert b'data-st-owned-q' in request('/app.js') and b'.vc-car-finder' in request('/modshop.css')
+            app_script = request('/app.js')
+            assert b'window.SGXboxFlow.saveBarAction(' in app_script
+            assert b'window.SGXboxFlow.editorSend(' not in app_script
+            assert b'function saveBarAction(' in request('/xbox-download.js')
+            report['checks'].append('Installed Xbox UI puts Send to Xbox in the saved-edits bubble and removes the page-bottom duplicate')
             assert state['canQuit'] and state['update']['mode'] != 'install'
             assert b'ViceCitySaves' in request('/')
             assert len(request('/app.js')) > 10000

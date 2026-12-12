@@ -26,7 +26,7 @@
   const cloud = () => state.xboxCloud || {};
   const busy = () => requestPending || state.job?.status === 'running';
   function button(action, text, disabled=false) {
-    return `<button type="button" class="btn${['next','signin','confirm','download','editor','upload'].includes(action)?' primary':''}" data-xbox-action="${action}" ${disabled?'disabled':''}>${text}</button>`;
+    return `<button type="button" class="btn${['next','signin','confirm','download','editor','upload','send-edits'].includes(action)?' primary':''}" data-xbox-action="${action}" ${disabled?'disabled':''}>${text}</button>`;
   }
   // 1.57.0 (GitHub #209, #285, abxenq): where the steps ask for the key file, Load the file myself sits next to its
   // download, for networks where the download fails (a blocked revocation check, a broken proxy). The picker, its way
@@ -72,8 +72,12 @@
   function localPanel() {
     return `<div class="callout info">Edits stay on this computer until you choose Send to Xbox.</div>`;
   }
-  function editorSend() {
-    return `${uploadNotice()}<div class="sgxb-editor-send">${button('send-edits','Send to Xbox',busy())}</div>`;
+  function saveBarAction(disabled=false) {
+    // The editor calls this only after the current save's edits are saved.
+    // A completed send has no pending files and must not invite a duplicate.
+    if(!cloud().pending)return '';
+    if(cloud().transfer?.status==='finalize_pending')return `<button type="button" class="btn primary" data-xbox-go="send" ${busy()||disabled?'disabled':''}>Finish cloud handoff</button>`;
+    return button('send-edits','Send to Xbox',busy()||disabled||!cloud().connected);
   }
   // Open a save from this computer: someone else's save (or the player's own from another platform) into one of this
   // account's cloud slots. The engine moves it into the slot (platforms.fit_slot); Send to Xbox sends it.
@@ -395,5 +399,5 @@
     if(e.target.matches?.('[data-xbox-keys-file]')){const f=e.target.files?.[0];e.target.value='';if(f)loadKeys(f);}
   });
   window.SGXboxFlow=Object.freeze({steps,errors,bind:b=>{bridge=b;},update,go,getStep:()=>step,renderInto,
-    renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,editorSend,localPanel});
+    renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,saveBarAction,localPanel});
 })(window,document);
