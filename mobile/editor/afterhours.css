@@ -1,0 +1,41 @@
+/* After Hours collection. Uses the editor's theme tokens and ordinary controls. */
+.ah-collection{margin:28px 0 48px;padding-top:28px;border-top:1px solid var(--sg-line-2)}
+.ah-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:20px}
+.ah-eyebrow{font-size:10px;letter-spacing:2px;color:var(--sg-text-accent);font-weight:700}
+.ah-heading h4{font-size:clamp(26px,3.4vw,44px);letter-spacing:-1.5px;line-height:1.05;margin:12px 0}
+.ah-heading p{max-width:620px;color:var(--sg-text-2);line-height:1.6;margin:0}
+.ah-capacity{border:1px solid var(--sg-line-2);border-radius:12px;min-width:130px;padding:16px;display:grid;gap:4px;text-align:center}
+.ah-capacity b{font-size:38px;line-height:1;color:var(--sg-text-accent)}
+.ah-capacity span,.ah-model-note{font-size:12px;color:var(--sg-text-3)}
+.ah-model-note{line-height:1.5}
+.ah-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}
+.ah-transfer{border:1px solid var(--sg-line-2);border-radius:10px;padding:14px 16px;margin-bottom:24px;background:var(--sg-surface-1);font-size:13px}
+.ah-transfer summary{cursor:pointer;font-weight:600;color:var(--sg-text-1)}
+.ah-transfer p,.ah-transfer ol{line-height:1.6;color:var(--sg-text-2)}
+.ah-transfer ol{padding-left:20px}
+.ah-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.ah-card{min-width:0;border:1px solid var(--sg-line-2);border-radius:12px;overflow:hidden;background:var(--sg-surface-1);display:flex;flex-direction:column}
+.ah-card.is-selected{border-color:var(--sg-text-accent);box-shadow:0 0 0 1px var(--sg-text-accent)}
+.ah-card.is-added{border-color:var(--vc-mint,var(--sg-text-accent))}
+.ah-art{position:relative;background:radial-gradient(ellipse at 50% 30%,#303c44,#10141b 80%);aspect-ratio:4/5;overflow:hidden}
+.ah-art img{display:block;width:100%;height:100%;object-fit:contain}
+.ah-number{position:absolute;top:13px;left:14px;color:#d1dedf;font:500 12px monospace}
+.ah-theme{position:absolute;bottom:12px;left:14px;padding:5px 8px;background:#0c1119d9;border:1px solid #ffffff24;border-radius:4px;color:#e5e9e9;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.ah-card-body{padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;flex:1;min-width:0}
+.ah-card h5{font-size:21px;letter-spacing:-.5px;margin:0;line-height:1.2}
+.ah-card p{font-size:12px;line-height:1.6;color:var(--sg-text-2);margin:0 0 4px}
+.ah-card-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:auto;padding-top:8px;width:100%}
+.ah-card-actions .btn{font-size:11px;min-height:34px}
+.ah-card [aria-pressed=true]{background:var(--sg-accent-solid);color:var(--sg-text-on-accent)}
+.ah-card-body>.of-preview,.ah-card-body>.opv{width:100%}
+@media(min-width:1550px){.ah-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:950px){.ah-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.ah-heading{flex-direction:column;gap:16px}.ah-capacity{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px}.ah-capacity b{font-size:28px}.ah-grid{grid-template-columns:1fr}.ah-art{aspect-ratio:1/1}.ah-card-body{padding:16px}.ah-toolbar>.btn{flex:1 1 45%}}
+
+/* Xbox delivery receipt: readable slot and verification details in the existing send panel. */
+html[data-product="vicecitysaves"] .sgxb-receipt { margin-block: 1rem; padding-block-start: 1rem; border-top: 1px solid var(--sg-border, #363e39); }
+html[data-product="vicecitysaves"] .sgxb-receipt h3 { margin: 0 0 .65rem; }
+html[data-product="vicecitysaves"] .sgxb-receipt ul { padding-inline-start: 1.25rem; margin-block: .65rem; }
+html[data-product="vicecitysaves"] .sgxb-receipt li { overflow-wrap: anywhere; }
+html[data-product="vicecitysaves"] .sgxb-receipt .sgxb-fact { display: block; margin-block: .3rem; }
+html[data-product="vicecitysaves"] .sgxb-receipt p { max-width: 80ch; color: var(--sg-text-2); }
