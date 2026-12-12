@@ -1867,10 +1867,6 @@ def start_job(kind, fn, slots=None):
                 current = JOB['id'] == job_id
             if current:                         # never the process of a job that started after this one was ended
                 kill_proc()
-    if sys.platform == 'emscripten':
-        # The browser serializes local requests in a dedicated Web Worker.
-        run()
-        return job_id
     worker = threading.Thread(target=run, daemon=True)
     worker.start()
     with LOCK:                                  # once it runs: a thread not started yet reads as gone

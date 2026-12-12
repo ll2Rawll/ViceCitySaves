@@ -1,7 +1,7 @@
 {
   "engine/app.py": {
-    "sha256": "8cb7a0d4a2a3a62762ab4d6362e67c47063cc92d8948f24695af393b17412cf8",
-    "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained. Browser jobs run serially in the dedicated worker."
+    "sha256": "4873dd356c86449e6fea2d78133f52e4782c3c3db42ec2d8695ca14081b9c493",
+    "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained."
   },
   "engine/copyedits.py": {
     "sha256": "3c2c4e07281471610ad1946865b113167508c069ae31bd02820b8a6f4936b9c0",
@@ -28,8 +28,8 @@
     "reason": "Explicit custom saved ammo counts; upstream normal refill retained. Named story setups combine existing save writers."
   },
   "engine/updater.py": {
-    "sha256": "e4b7776da9eb9b34f7f0fa9a03a018f2751406390279eaa0ed933226cdcb84fb",
-    "reason": "Fork updater isolation prevents installation of an official upstream binary over this app. The browser omits POSIX file locks."
+    "sha256": "56e5ecae0c7c8038c9ee43230706499679a3b7b607ad4b78df52ad43d9b2d190",
+    "reason": "Fork updater isolation prevents installation of an official upstream binary over this app."
   },
   "engine/xbox_cloud/controller.py": {
     "sha256": "34ad936d58e3edeb43405d395b7da43a8ec46a9244dbdc853c22872d78bf726a",
@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "fcb562e6e711068bdc6abec2d32ccff48caff6be77605715f65203a6b042173c",
-    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations; Xbox send action moves into the saved-edits bubble. Mobile mode uses the embedded editor with local file controls, save status and photo URLs."
+    "sha256": "f1df8ed0e3fa40871ad5e28a5d48daff2c231541ac3f1cadfce40e3152a13a71",
+    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations; Xbox send action moves into the saved-edits bubble."
   },
   "ui/garage3d.js": {
     "sha256": "2a684b5d375cebd220ca57b5745ac891a2c6e4c29ad5ab0787453d13085820a0",

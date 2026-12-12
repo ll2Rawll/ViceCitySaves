@@ -26,4 +26,3 @@ ui/vendor/** -text
 *.db binary
 *.bin binary
 *.glb binary
-mobile/starter.jsav binary
