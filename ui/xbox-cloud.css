@@ -26,3 +26,28 @@
 .sgxb-place label[for] { display: block; font-weight: 600; margin-top: 1rem; }
 .sgxb-replace p { margin: .3rem 0; }
 .sgxb-replace .sgxb-fact { display: block; color: inherit; font-weight: 600; }
+
+/* Local story setup builder on the Xbox Operations step. */
+.sgxb-setup { margin-top: 1rem; }
+.sgxb-setup summary { cursor: pointer; font-weight: 650; }
+.sgxb-setup summary small { margin-left: .55rem; opacity: .78; font-weight: 500; }
+.sgxb-setup .sgxb-options, .sgxb-setup .sgxb-toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: .75rem 1rem;
+  margin: 1rem 0;
+}
+.sgxb-setup .sgxb-options label { min-width: 0; font-weight: 600; }
+.sgxb-setup .sgxb-options :is(select,input) { display: block; width: 100%; min-width: 0; max-width: 100%; margin-top: .35rem; text-overflow: ellipsis; }
+.sgxb-setup .sgxb-toggles label:not([hidden]) { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.sgxb-setup [hidden] { display: none !important; }
+.sgxb-setup .sgxb-options input[type=text] {
+  box-sizing: border-box; height: 2.5rem; padding: 0 .75rem;
+  color: inherit; background: var(--sg-bg, #131815);
+  border: 1px solid var(--sg-border, #717f75); border-radius: .5rem;
+}
+.sgxb-setup .sgxb-options select { margin-bottom: 0; height: 2.5rem; }
+.sgxb-setup .sgxb-preview { overflow-wrap: anywhere; color: var(--sg-text-2); font-weight: 650; }
+.sgxb-setup .row { margin: 1em 0 0; justify-content: space-between; }
+.sgxb-setup [data-xbox-action="storysetup"] { color: #21140e; background: #ffb08c; border-color: transparent; }
+.sgxb-setup [data-xbox-action="storysetup"]:hover { background: #ffc19f; }

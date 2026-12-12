@@ -79,6 +79,65 @@
     if(cloud().transfer?.status==='finalize_pending')return `<button type="button" class="btn primary" data-xbox-go="send" ${busy()||disabled?'disabled':''}>Finish cloud handoff</button>`;
     return button('send-edits','Send to Xbox',busy()||disabled||!cloud().connected);
   }
+  // Story setups use the retail Load Game list. The form only stages a local copy.
+  function setupPanel() {
+    const c=cloud(), slots=c.saves||[];
+    if(!slots.length)return '';
+    const option=s=>`<option data-no-i18n value="${esc(s.container)}">${esc(s.slot)} · ${esc(s.title||'Untitled')} · ${percent(s)} ${esc(when(s.savedAt))}</option>`;
+    const spare=slots.filter(s=>/^SARC00(?:0[0-9]|1[0-4])$/.test(s.slot)&&!s.replaced&&!c.pendingSlots?.includes(s.container));
+    return `<details class="panel sgxb-setup">
+      <summary>Story setups <small>Load Game · Experimental</small></summary>
+      <p>Switch setups in Load Game. Each one restores the entire save, including story progress. Keep a separate backup. Xbox title display is unverified.</p>
+      ${!c.keys?'<p>Set up the Xbox key file first.</p>':!spare.length||slots.length<2?
+        '<p>Make a spare manual save in game, quit, let Xbox sync and download again. Keep a separate backup of your progress.</p>':
+        `<form id="xbox-setup" autocomplete="off">
+          <div class="sgxb-options">
+          <label>Copy from<select name="source" required><option value="">Choose a source</option>${slots.map(option).join('')}</select></label>
+          <label>Spare slot to replace<select name="target" required><option value="">Choose a different manual slot</option>${spare.map(option).join('')}</select></label>
+          <label>Setup name<input name="title" type="text" placeholder="Night Drive" required maxlength="28" pattern="[A-Za-z0-9][A-Za-z0-9 &amp;+._\\x2D]{0,27}"></label>
+          <label>Time of day<select name="hour"><option value="">Keep current time</option>${Array.from({length:24},(_,i)=>`<option value="${i}">${String(i).padStart(2,'0')}:00</option>`).join('')}</select></label>
+          </div>
+          <div class="sgxb-toggles">
+            <label><input type="checkbox" name="fuel">Refuel supported vehicles</label>
+            <label><input type="checkbox" name="looks">Cal &amp; Mandy looks (experimental)</label>
+            <label><input type="checkbox" name="codes">Unlock 61 phone codes</label>
+            <label hidden><input type="checkbox" name="early" disabled>Allow early use (can expose post-story menus)</label>
+          </div>
+          <p data-setup-help hidden>Find the codes in Progress → Cheats. Enter them on the phone. Using a cheat can disable saving and achievements for the session.</p>
+          <p>Combine options or leave them blank. You can customize the copy further in Edit.</p>
+          <div class="row"><span class="sgxb-preview" data-no-i18n aria-live="polite">VCS - Night Drive</span>${button('storysetup','Prepare local copy',busy()||!!place.busy)}</div>
+        </form>`}
+      </details>`;
+  }
+  function updateSetup(form) {
+    const f=form.elements;
+    for(const option of f.target.options)option.disabled=!!option.value && option.value===f.source.value;
+    if(f.source.value===f.target.value)f.target.value='';
+    f.early.disabled=!f.codes.checked;
+    f.early.parentElement.hidden=!f.codes.checked;
+    if(!f.codes.checked)f.early.checked=false;
+    form.querySelector('[data-setup-help]').hidden=!f.codes.checked;
+  }
+  async function stageSetup() {
+    const form=document.getElementById('xbox-setup');
+    if(!form||busy()||place.busy||!form.reportValidity())return;
+    const f=form.elements,c=cloud(),name=f.namedItem('title').value.trim();
+    const source=c.saves.find(s=>s.container===f.source.value);
+    const target=c.saves.find(s=>s.container===f.target.value);
+    if(!source||!target||source===target)return;
+    const choices={name,batch:c.batch,source:source.container,target:target.container,
+      hour:f.hour.value===''?null:Number(f.hour.value),fuel:f.fuel.checked,looks:f.looks.checked,
+      codes:f.codes.checked,early:f.codes.checked&&f.early.checked,confirmed:true};
+    const confirmText=`Prepare VCS - ${name} from ${source.slot} (${source.title})?\n\nSending later will replace ${target.slot} (${target.title}) and any other pending saves. Keep a backup first. Nothing is uploaded now.`;
+    if(!window.confirm(confirmText))return;
+    requestPending=true;message='';failure=null;lastAction='storysetup';bridge.refresh();
+    try {
+      const out=await bridge.request('/api/xbox-cloud/storysetup',choices);
+      await waitJob(out.job);
+      message=`VCS - ${name} prepared in ${target.slot}. Review all pending slots before sending.`;
+    } catch(e){message=errText(e);failure=fail(e);}
+    finally{requestPending=false;bridge.refresh();}
+  }
   // Open a save from this computer: someone else's save (or the player's own from another platform) into one of this
   // account's cloud slots. The engine moves it into the slot (platforms.fit_slot); Send to Xbox sends it.
   function placePanel() {
@@ -230,13 +289,14 @@
       main.dataset.xboxKey=key;
       const problem = step==='send'||step==='connect' ? '' : problemHtml();
       const note = step==='send'||step==='connect' ? '' : problem || `<p class="sgxb-message" role="status">${esc(errorText()||(busy()?'Working…':''))}</p>`;
-      main.innerHTML=`<div class="sgxb-page" data-sgxb-screen="${step}">${navMarkup()}${pageBody()}${step==='operations'&&cloud().batch?placePanel():''}${note}</div>`;
+      main.innerHTML=`<div class="sgxb-page" data-sgxb-screen="${step}">${navMarkup()}${pageBody()}${step==='operations'&&cloud().batch?setupPanel()+placePanel():''}${note}</div>`;
     }
   }
   async function perform(action) {
     // Stop waiting for the cloud's lock (1.57.0): the send's job is running, so this is the one action taken then
     if(action==='stop-wait'){await bridge.request('/api/cancel',{}).catch(()=>{});return;}
     if(requestPending)return;
+    if(action==='storysetup'){await stageSetup();return;}
     if(action==='place'){await placeSave();return;}
     if(action==='next'){if(understood)go('signin');return;}
     if(['upload','send-edits'].includes(action)){await send(false);return;}
@@ -358,6 +418,10 @@
     xbox_no_changes:'Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.',
     xbox_sent_already:'No new local edits to send. Use Check cloud copy to confirm the last upload, then load the listed save on Xbox.',
     xbox_confirm_needed:'Confirm the send first.',
+    xbox_setup_name:'Use a unique name of up to 28 characters. Start with a letter or number.',
+    xbox_setup_spare:'Choose a different manual slot with no pending changes. The autosave is protected.',
+    xbox_setup_options:'Check the time and setup options.',
+    xbox_setup_unsupported:'This save could not apply every option. Try a different setup or source save.',
     xbox_cloud_failed:'The Xbox cloud step failed. Check that the Xbox app is signed in, close and reopen Save Garage, then try again. If it fails again, restart the PC. Show details says what went wrong.',
     xbox_folder_failed:'The backup directory could not be selected.',
     xbox_open_folder_failed:'Save Garage couldn’t open the download folder. Download your Xbox saves again, then try again.',
@@ -389,8 +453,17 @@
     const b=e.target.closest('[data-xbox-action]');
     if(b&&!b.disabled){e.preventDefault();e.stopImmediatePropagation();perform(b.dataset.xboxAction);}
   },true);
+  document.addEventListener('input',e=>{
+    if(active()&&e.target.form?.id==='xbox-setup'&&e.target.name==='title'){
+      e.target.form.querySelector('.sgxb-preview').textContent='VCS - '+(e.target.value.trim()||'Night Drive');
+    }
+  });
+  document.addEventListener('submit',e=>{
+    if(active()&&e.target.id==='xbox-setup'){e.preventDefault();stageSetup();}
+  });
   document.addEventListener('change',e=>{
     if(!active())return;
+    if(e.target.form?.id==='xbox-setup'){updateSetup(e.target.form);return;}
     if(e.target.id==='xbox-place-file'){const f=e.target.files?.[0];if(f)placeOpen(f,f.name);}
     if(e.target.id==='xbox-place-folder')placeFolder(e.target.files);
     if(e.target.id==='xbox-place-save'){place.save=Number(e.target.value);bridge?.refresh();}

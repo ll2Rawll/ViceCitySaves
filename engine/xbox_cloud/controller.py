@@ -91,6 +91,7 @@ class Controller:
 
     def public(self):
         with self.app.LOCK:
+            pending = self.pending()
             return {'supported': os.name == 'nt', 'experimental': True, 'tested': False, 'identity': self.identity,
                     'games': [{'id': g['id'], 'name': g['name'], 'inHistory': bool(g.get('inHistory'))} for g in self.games],
                     'otherDownloads': self.others if self.batch is None else 0,
@@ -105,7 +106,7 @@ class Controller:
                     'editorActive': bool(self.batch and self.app.STATE.get('xboxCloudSession') == self.batch.name),
                     'keys': self.app.xbox_keys() is not None,
                     'transfer': copy.deepcopy(self.transfer), 'canRestore': self.restore_point is not None,
-                    'pending': len(self.pending()), 'sent': bool(self.batch and self.sent)}
+                    'pending': len(pending), 'pendingSlots': pending, 'sent': bool(self.batch and self.sent)}
 
     def broker_for(self, target=None):
         from . import native_bridge
@@ -378,8 +379,12 @@ class Controller:
                 base = Path(context['session']) / BASE_DIR / slot['inner']
                 written = base.with_name(base.name + '.written')
                 if slot['modified']:
+                    # A named setup was built from another slot. Keep that copy's title, clock and
+                    # completion percentage when the player edits its contents in the normal editor.
+                    template = (base if (save.get('replaced') or {}).get('storySetup') else
+                                safe_file(self.batch, save['original']))
                     raw = X.encode((Path(context['session']) / 'edited' / slot['inner']).read_bytes(),
-                                   safe_file(self.batch, save['original']).read_bytes(), keys, version=X.XBOX)
+                                   template.read_bytes(), keys, version=X.XBOX)
                 elif written.is_file() and base.is_file() and sha(data.read_bytes()) == written.read_text('ascii').strip():
                     raw = base.read_bytes()             # the edits were undone: the save it opened with
                 else:
@@ -464,6 +469,60 @@ class Controller:
         if back != jsav:
             raise ToolError('xbox_verify_failed')
         self.put(save, raw, {'from': info.get('fileName') or '', 'slot': got.get('slot'), 'title': got.get('title') or ''})
+
+    def story_setup(self, body):
+        """Build one named Load Game entry locally. Never create a container or contact the cloud."""
+        if not self.batch or body.get('batch') != self.batch.name:
+            raise ToolError('xbox_no_download')
+        if body.get('confirmed') is not True:
+            raise ToolError('xbox_confirm_needed')
+        source = self.target_save(body.get('source'))
+        target = self.target_save(body.get('target'))
+        if (not re.fullmatch(r'SARC00(?:0[0-9]|1[0-4])', target['slot']) or
+                target['slot'] == source['slot'] or target.get('replaced')):
+            raise ToolError('xbox_setup_spare')
+        name = body.get('name')
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 &+._-]{0,27}', name.strip()):
+            raise ToolError('xbox_setup_name')
+        title = 'VCS - ' + name.strip()
+        if any((s.get('title') or '').casefold() == title.casefold() for s in self.saves):
+            raise ToolError('xbox_setup_name')
+        hour = body.get('hour')
+        if hour is not None and (type(hour) is not int or not 0 <= hour <= 23):
+            raise ToolError('xbox_setup_options')
+        if any(type(body.get(k, False)) is not bool for k in ('fuel', 'looks', 'codes', 'early')):
+            raise ToolError('xbox_setup_options')
+        if body.get('early') and not body.get('codes'):
+            raise ToolError('xbox_setup_options')
+        keys = self.app.xbox_keys()
+        if keys is None:
+            raise ToolError('xbox_keys_missing')
+        X = self.app.xboxsave
+        spare = X.parse_header(safe_file(self.batch, target['original']).read_bytes())
+        if (spare.autosave or spare.slot != target['slot'] or
+                target['container'] in self.prepare_edits()):
+            raise ToolError('xbox_setup_spare')
+        raw = safe_file(self.batch, source['dataPath']).read_bytes()
+        jsav, h = X.decode(raw, keys)
+        if h.slot != source['slot'] or h.version != X.XBOX:
+            raise ToolError('xbox_slot_mismatch')
+        self.app.validate_recovery(jsav)
+        try:
+            jsav = self.app.savedit.story_setup(jsav, hour=hour, fuel=body.get('fuel', False),
+                                                looks=body.get('looks', False), codes=body.get('codes', False),
+                                                early=body.get('early', False))
+        except self.app.money.SaveError as exc:
+            raise errors.CodedError('xbox_setup_unsupported', str(exc)) from None
+        head = bytearray(raw[:X.HDR])
+        head[X.OFF_TITLE:X.OFF_SLOT] = title.encode('utf-16-le').ljust(X.OFF_SLOT - X.OFF_TITLE, b'\0')
+        head = self.app.platforms.retarget(head, target['slot'])
+        built = X.encode(jsav, head, keys, version=X.XBOX)
+        check = X.parse_header(built)
+        if (check.title != title or check.autosave or check.index != int(target['slot'][4:]) or
+                check.slot != target['slot'] or not check.checksum_ok):
+            raise ToolError('xbox_verify_failed')
+        self.put(target, built, {'from': 'Story setup', 'storySetup': True,
+                                 'slot': source['slot'], 'title': h.title})
 
     def put(self, save, raw, source):
         X = self.app.xboxsave
@@ -740,6 +799,7 @@ class Controller:
                       'upload': self.upload, 'restore': lambda: self.upload(True), 'backup': self.choose_backup,
                       'prepared': lambda: self.import_prepared(str(body.get('container') or ''), bytes(body.get('data') or b'')),
                       'place': lambda: self.place(str(body.get('upload') or ''), body.get('save'), str(body.get('container') or '')),
+                      'storysetup': lambda: self.story_setup(body),
                       'leave': self.leave_editor,'check':self.check_transfer,'finish':self.finish_transfer}
         if action not in operations:
             raise self.app.Fail('bad_request')

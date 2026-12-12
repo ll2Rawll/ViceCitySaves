@@ -403,6 +403,25 @@ def _step(part, fn, *args, **kw):
 
 
 # ---------------------------------------------------------------- whole-file
+def story_setup(b, *, hour=None, fuel=False, looks=False, codes=False, early=False):
+    """Prepare a single story snapshot through the regular save writers. No live effects."""
+    edits = {}
+    if hour is not None:
+        edits['world'] = {'time': {'hour': hour, 'minute': 0}}
+    if fuel:
+        edits['garage'] = {'refuelAll': True}
+    if looks:
+        edits['charLooks'] = {'experimental': True, 'jason': {'preset': 'cal'}, 'lucia': {'preset': 'mandy'}}
+    if codes:
+        import cheatdata
+        # Super Jump (tracker 0c7d4ae2) lacks a documented working entry. Never remove prior unlocks.
+        ids = ['%08x' % u for _, u, tracker, _ in cheatdata.CHEATS if tracker != 0x0c7d4ae2]
+        if len(set(ids)) != 61:
+            raise SaveError('cheats_layout')
+        edits['completion'] = {'cheats': {'cheats': ids, 'story_flag': early}}
+    return apply(b, edits)[0] if edits else b
+
+
 def apply(b, edits):
     """edits: {'money': [...], 'ammo': [...], 'stats': [...], 'guns': {...}, 'items': {...}, 'consumables': {...},
     'missingAmmo': {...}, 'outfits': {...}, 'completion': {...}, 'world': {...}} applied to the original file -> (bytes, log).
