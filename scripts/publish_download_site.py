@@ -49,7 +49,7 @@ def website_tree():
 
 def publish(push=False, source_branch="main"):
     git("check-ref-format", "--branch", source_branch)
-    if git("status", "--porcelain", "--", "website", "mobile", "engine", "ui", "vendor", "VICECITYSAVES.json", "assets/icon-*.png"):
+    if git("status", "--porcelain", "--", "website", "mobile", "phone_host", "LICENSE", "NOTICE", "CREDITS.md", "engine", "ui", "vendor", "VICECITYSAVES.json", "assets/icon-*.png"):
         raise SystemExit("Commit the website changes before publishing.")
     source = git("rev-parse", "HEAD")
     tree = website_tree()

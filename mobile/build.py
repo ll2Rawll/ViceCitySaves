@@ -83,6 +83,8 @@ def build():
         "credits.html",
         "phone.css",
         "phone.js",
+        "xbox.js",
+        "xbox.html",
         "bridge.py",
         "worker.js",
         "starter.jsav",
@@ -118,6 +120,19 @@ def build():
                 archive.writestr(
                     zipfile.ZipInfo(path), (ROOT / path).read_bytes(), zipfile.ZIP_DEFLATED, compresslevel=6
                 )
+    # Ship the Windows helper as a separate download, never as browser code.
+    # Only source-controlled code and the explicitly listed host files belong here.
+    runtime = [name for name in sources("engine", "vendor") if name.endswith((".py", ".ps1", ".db", ".md"))]
+    host = [
+        "phone_host/" + file
+        for file in ("host.py", "xbox_slot.py", "session.py", "Start.cmd", "requirements.txt", "README.md")
+    ]
+    with zipfile.ZipFile(SITE / "xbox-host.zip", "w") as archive:
+        for name in runtime + host + ["LICENSE", "NOTICE", "CREDITS.md", "VICECITYSAVES.json"]:
+            data = (ROOT / name).read_bytes()
+            if name.endswith((".cmd", ".ps1")):
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            archive.writestr(zipfile.ZipInfo(name), data, zipfile.ZIP_DEFLATED, compresslevel=6)
     print("Built", SITE)
 
 

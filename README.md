@@ -16,7 +16,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 ## iPhone and Android
 
-Open the [browser editor](https://ll2rawll.github.io/ViceCitySaves/mobile/) and choose **Open starter save** to edit a copy of After Hours without a computer. Import a file to work on your own save. **Save edits** keeps a local copy in that browser. **Export** backs it up to the phone. Direct Xbox cloud downloads and transfers still require the Windows app. See the [mobile guide](mobile/README.md) for supported files, backups and transfer steps.
+Open the [browser editor](https://ll2rawll.github.io/ViceCitySaves/mobile/) and choose **Open starter save** to edit a copy of After Hours without a computer. Import a file to work on your own save. **Save edits** keeps a local copy in that browser. **Export** backs it up to the phone. For Xbox transfers, [pair your phone with a private Windows host](https://ll2rawll.github.io/ViceCitySaves/mobile/xbox.html) signed into your own Xbox account. This experimental option requires Windows and Tailscale. The website cannot sign you into a shared PC. See the [mobile guide](mobile/README.md) for supported files, backups and transfer steps.
 
 ## Release status
 

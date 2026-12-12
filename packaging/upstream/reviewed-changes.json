@@ -1,7 +1,7 @@
 {
   "engine/app.py": {
-    "sha256": "4873dd356c86449e6fea2d78133f52e4782c3c3db42ec2d8695ca14081b9c493",
-    "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained."
+    "sha256": "8cb7a0d4a2a3a62762ab4d6362e67c47063cc92d8948f24695af393b17412cf8",
+    "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained. Browser jobs run serially in the dedicated worker."
   },
   "engine/copyedits.py": {
     "sha256": "3c2c4e07281471610ad1946865b113167508c069ae31bd02820b8a6f4936b9c0",
@@ -24,16 +24,16 @@
     "reason": "BuckMe reserve support; upstream money functions retained."
   },
   "engine/savedit.py": {
-    "sha256": "070bb4367a10f7df20c5955f3618dcf8a49749a596bc863678eb63c05306432a",
-    "reason": "Explicit custom saved ammo counts; upstream normal refill retained."
+    "sha256": "b261db11a702a68f75532a387307dccb5c07105515964f9d614d053051b460bf",
+    "reason": "Explicit custom saved ammo counts; upstream normal refill retained. Named story setups combine existing save writers."
   },
   "engine/updater.py": {
-    "sha256": "56e5ecae0c7c8038c9ee43230706499679a3b7b607ad4b78df52ad43d9b2d190",
-    "reason": "Fork updater isolation prevents installation of an official upstream binary over this app."
+    "sha256": "e4b7776da9eb9b34f7f0fa9a03a018f2751406390279eaa0ed933226cdcb84fb",
+    "reason": "Fork updater isolation prevents installation of an official upstream binary over this app. The browser omits POSIX file locks."
   },
   "engine/xbox_cloud/controller.py": {
-    "sha256": "dd9ed32a5966c64e956606c35800acbd44a1d128f279a1affef6a98814687b3d",
-    "reason": "Verified Xbox handoff receipts, read-only cloud check and interrupted-handoff recovery."
+    "sha256": "34ad936d58e3edeb43405d395b7da43a8ec46a9244dbdc853c22872d78bf726a",
+    "reason": "Verified Xbox handoff receipts, read-only cloud check and interrupted-handoff recovery. Local story setup preparation checks the spare slot and preserves its replacement header."
   },
   "engine/xbox_cloud/storage.py": {
     "sha256": "c544a0f1d9d713c43c402ad349321b6dbf6e5b01c4d9b4eecbccd8958cdd33c4",
@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "f1df8ed0e3fa40871ad5e28a5d48daff2c231541ac3f1cadfce40e3152a13a71",
-    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations; Xbox send action moves into the saved-edits bubble."
+    "sha256": "fcb562e6e711068bdc6abec2d32ccff48caff6be77605715f65203a6b042173c",
+    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations; Xbox send action moves into the saved-edits bubble. Mobile mode uses the embedded editor with local file controls, save status and photo URLs."
   },
   "ui/garage3d.js": {
     "sha256": "2a684b5d375cebd220ca57b5745ac891a2c6e4c29ad5ab0787453d13085820a0",
@@ -119,8 +119,12 @@
     "sha256": "12d754ce76ab27d137eee723e08622b35a594c315b32c66d7beec189ef4c6f5d",
     "reason": "Fork appearance and compact layout; upstream styles retained."
   },
+  "ui/xbox-cloud.css": {
+    "sha256": "7955ab2c47bbaeccf5344edf4ccdd76892d8f62c976b1ebae4311c6e451b087d",
+    "reason": "Layout for the story setup form and spare slot selector."
+  },
   "ui/xbox-download.js": {
-    "sha256": "2f93d8eae833323a6abdd1510dc46f8f7497931ae27cb481ea85f020af4311c2",
-    "reason": "Cloud handoff recovery, checked receipt, exact slot guidance and saved-bubble send action; no false console success claim."
+    "sha256": "bcce290d3749cf65a02530533c7f9fb482cf9d6e9fe32d2542ff1e432be70dc0",
+    "reason": "Cloud handoff recovery, checked receipt, exact slot guidance and saved-bubble send action; no false console success claim. The Xbox operations panel stages named story setups in a separate manual slot."
   }
 }

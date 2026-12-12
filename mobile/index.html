@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'; connect-src 'self' https://*.ts.net:8443; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>ViceCitySaves · Mobile editor</title>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -15,6 +15,7 @@
     <link rel="icon" href="editor/art/vicecitysaves.svg" />
     <link rel="stylesheet" href="phone.css" />
     <script defer src="phone.js"></script>
+    <script defer src="xbox.js"></script>
   </head>
   <body>
     <main id="library">
@@ -45,6 +46,26 @@
           </svg>
         </button>
       </section>
+      <button id="cloud">
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 18H6a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 9a4.5 4.5 0 0 1-.5 9h-1M12 21V10m-4 4 4-4 4 4" />
+        </svg>
+        <span
+          ><b id="cloudTitle">Xbox saves</b
+          ><small id="cloudSub">Requires a private Windows session</small></span
+        >
+        <span id="cloudAction">Pair</span>
+      </button>
       <section class="collection">
         <div class="line">
           <h2>My saves</h2>
@@ -61,9 +82,9 @@
         <details>
           <summary>Can I access my Xbox saves here?</summary>
           <p>
-            The Xbox mobile app does not provide downloadable GTA VI save files. You can edit the starter or a
-            file you already have. Direct Xbox download and Send to Xbox require
-            <a href="../">ViceCitySaves on Windows</a>. Loading the starter has no effect on your Xbox.
+            Pair your phone with a private Windows session that is signed in to your own Xbox account. You can
+            then download a story save, edit it and send it to a spare slot. A phone by itself cannot access
+            Xbox storage. <a href="xbox.html">Set up a Windows host</a>.
           </p>
         </details>
         <details>
@@ -78,14 +99,16 @@
         <details>
           <summary>Privacy and backups</summary>
           <p>
-            The editor runs on this device. Your imported files are never uploaded. This browser keeps local
-            copies of the decrypted story data and any outfit photos you add, so use a private device. Incognito
+            Edits run locally. Only a confirmed Xbox send transfers your selected story file to your private
+            Windows host and Xbox cloud storage. The host keeps backup copies. This browser keeps local copies
+            of the decrypted story data and any outfit photos you add, so use a private device. Incognito
             sessions and devices low on storage may lose local data. Export important saves and keep the
             originals.
           </p>
           <p>
-            Some 3D previews need an internet connection and access to Save Garage’s model service. Console
-            pairing and live cloud transfers are unavailable in this browser.
+            Some 3D previews need an internet connection and access to Save Garage’s model service. Pair only
+            with a Windows session you control. Anyone with administrator access there may have access to its
+            files.
           </p>
         </details>
       </div>
@@ -103,6 +126,7 @@
           <strong id="title"></strong><small id="status" role="status">Local copy</small>
         </div>
         <button id="more" aria-label="Story setups and file options">•••</button>
+        <button id="sendXbox" aria-label="Send to Xbox or check status" hidden>Send</button>
         <button id="export" class="primary">Export</button>
       </header>
       <div id="screen"></div>

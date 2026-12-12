@@ -1,0 +1,23 @@
+# Private Windows Xbox host
+
+An experimental companion for [ViceCitySaves Mobile](https://ll2rawll.github.io/ViceCitySaves/mobile/). Read the [setup guide](https://ll2rawll.github.io/ViceCitySaves/mobile/xbox.html) first. Extract the entire ZIP, then launch `phone_host\Start.cmd` as the Windows user who plays the game.
+
+## Who controls the account
+
+A browser Microsoft login cannot authorize the installed Xbox app as a different player. Microsoft [access tokens](https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens) are scoped to an audience. [Device authorization](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code) completes sign-in for the registered client. The [Xbox user API](https://learn.microsoft.com/en-us/gaming/gdk/docs/reference/system/xuser/functions/xuseraddasync) uses the platform user. [Game Saves](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/game-save/game-saves-overview) are configured for individual titles.
+
+Use your **own** Xbox app, Gaming Services and Tailscale account inside a private Windows 11 installation. To use the same physical machine for more than one trusted player, use a dedicated, separately licensed Windows guest for each player. Each person needs private access to their own guest to sign in through the Xbox app and launch the companion. Never share a guest, host login, signed-in VM image or private network identity. Keep guest networking, storage and user profiles separate. Anyone with host administrator access may be able to see guest data. Only use a host you trust with the account. Do not run this as a public service for strangers. No public sign-in portal, VM provisioning, Windows remote desktop or account-switching service is provided.
+
+## What happens
+
+* Requires Python 3.12 x64 with the Windows launcher. The command installs the two Python dependencies in a local virtual environment. It uses the per-user ViceCitySaves format keys already set up by the Windows editor. Keep the Windows editor closed while running the companion.
+* The Windows console checks the Xbox sign-in, requests gamertag confirmation and downloads a fresh backup. Select one spare manual slot to authorize. Only the selected slot can be replaced.
+* The server binds to an ephemeral loopback port. Foreground [Tailscale Serve](https://tailscale.com/kb/1312/serve) supplies private HTTPS on port 8443 and the authenticated user's identity header. Use personal untagged devices on the same account with MagicDNS and HTTPS enabled. Never use a public reverse proxy, port forwarding or Funnel. Never trust other users or processes on the same Windows machine. Tailscale login and browser origin checks are additional controls alongside the private pairing secret.
+* Pair by copying the name and one-time code into the phone. Never paste a Microsoft password, cookie, token or recovery code. The pairing line expires after five minutes. One browser can read the player's story slots for up to 30 minutes and confirm at most one write. The pairing code and subsequent session token are kept in memory. Closing or refreshing the phone tab loses the pairing. The host checks the active Xbox identity before handing out a save and again before upload.
+* Only the digest goes to the host for review. Confirmation is tied to a two-minute code, the selected manual slot and those exact JSAV bytes. The host validates the story with the shared engine, uses the existing slot header, verifies a new backup, checks cloud revisions, then checks the new cloud contents after lock release. The destination keeps its old slot metadata. Select the slot explicitly on the console.
+* Backups, editable staging copies and transfer journals stay under `%LOCALAPPDATA%\ViceCitySaves\xbox-cloud`. Protect this account and its data, including the phone library. End the session after use. Keep backups until the console loads successfully. When decommissioning a guest, sign out of all services and remove the guest's private data, including snapshots and backups you no longer need.
+* If a response is lost, check status. Avoid a second upload. Check the last transfer in the Windows editor with the same account. A pending release or read-back needs **Finish cloud handoff**. The write journal and pre-send backup are compatible with the existing desktop recovery flow.
+
+## Testing
+
+Run `python -m pytest -q tests/test_phone_host.py` in the repository. The automated tests use in-memory Xbox storage and synthetic test keys. A live transfer still requires independent verification on the player's own Windows and Xbox devices.
