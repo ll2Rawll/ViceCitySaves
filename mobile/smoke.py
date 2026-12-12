@@ -60,7 +60,12 @@ def check(page, url):
         page.locator("#back").click()
         page.locator("#cards .open").nth(1).wait_for()
         expect(page.locator("#cards")).to_contain_text("Night Drive")
-        page.set_input_files("#pick", path)
+        # Cards appear while the worker is still closing the last save. Go
+        # through the visible file chooser after the busy overlay has cleared.
+        page.locator("#wait").wait_for(state="hidden")
+        with page.expect_file_chooser() as waiting:
+            page.locator("#import").click()
+        waiting.value.set_files(path)
         editor.get_by_text("Money", exact=True).first.click()
         expect(bank).to_have_value("1854666")
     assert not errors, errors
