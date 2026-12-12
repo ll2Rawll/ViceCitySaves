@@ -319,6 +319,7 @@ function exportMenu(item) {
     'Export',
     para('Only edits you applied with Save edits are included.'),
     action('Decrypted save · ' + base, () => readyFile(base, item.data), 'primary'),
+    action('Send to Xbox', () => xboxPhone.open(item)),
     action('Xbox slot ZIP', () => xboxExport(item)),
     action('Original decrypted save', () => readyFile(base, item.original)),
     para(
@@ -401,6 +402,7 @@ function options(item) {
       }),
     ),
     action('Create story setup', () => setup(item), 'primary'),
+    action('Send to Xbox', () => xboxPhone.open(item)),
     action('Export a copy', () => exportMenu(item)),
     action('Restore original to My saves', () =>
       run('Restoring a separate copy', async () => {
@@ -518,9 +520,9 @@ async function edit(item) {
   $('screen').replaceChildren(frame);
   window.scrollTo(0, 0);
 }
-async function extract(name, bytes, slot, starter) {
+async function extract(name, bytes, slot, starter, title) {
   const [meta, data, template] = await rpc('extract', { name, index: slot.id }, bytes);
-  const label = starter ? 'After Hours' : meta.title || meta.name;
+  const label = starter ? 'After Hours' : title || meta.title || meta.name;
   const item = {
     id: id(),
     rev: id(),
@@ -535,12 +537,12 @@ async function extract(name, bytes, slot, starter) {
   await persist(item);
   await edit(item);
 }
-async function loadFile(name, bytes, starter = false) {
+async function loadFile(name, bytes, starter = false, title = '') {
   const [info] = await rpc('inspect', { name }, bytes);
   const slots = info.saves.filter((x) => x.supported);
   if (!slots.length) throw Error('invalid_file');
   const choose = (slot) => {
-    const go = () => extract(name, bytes, slot, starter);
+    const go = () => extract(name, bytes, slot, starter, title);
     if (slot.encrypted && !hasKeys) {
       needKey(go);
       return;

@@ -468,3 +468,86 @@ input[type='checkbox'] {
     animation-duration: 2s;
   }
 }
+#cloud {
+  width: 100%;
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 14px;
+  border: 1px solid #36594d;
+  background: linear-gradient(110deg, #1a322b, #19231f);
+  color: var(--mint);
+}
+#cloud span:first-of-type {
+  min-width: 0;
+  flex: 1;
+}
+#cloudTitle {
+  color: var(--text);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#cloudSub {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+#cloudAction {
+  font-size: 14px;
+}
+#sheetContent,
+#sheetContent > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#sheet select {
+  max-width: 100%;
+}
+#sheet .confirm-xbox {
+  padding: 12px;
+  border-radius: 12px;
+  background: #342622;
+  color: #ffd6bf;
+}
+#sendXbox {
+  color: var(--mint);
+  border: 1px solid #416356;
+}
+#bar:has(#sendXbox:not([hidden])) .filename small {
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+@media (max-width: 430px) {
+  #bar:has(#sendXbox:not([hidden])) #back span {
+    display: none;
+  }
+  #bar:has(#sendXbox:not([hidden])) button {
+    padding-inline: 7px;
+  }
+}
+.setup h2 {
+  margin: 26px 0 9px;
+}
+.setup p + p {
+  margin-top: 12px;
+}
+.setup p {
+  color: #d5dbd5;
+}
+.host-link {
+  display: block;
+  padding: 14px 16px;
+  background: var(--coral);
+  color: #271710;
+  text-decoration: none;
+  text-align: center;
+  border-radius: 13px;
+  font-weight: 700;
+  margin: 18px 0;
+}
