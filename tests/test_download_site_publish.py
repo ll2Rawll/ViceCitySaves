@@ -36,3 +36,31 @@ def test_publish_selected_branch_preserves_main_and_pages_history(tmp_path):
     with pytest.raises(SystemExit,match='Commit the website'):
         module.publish(True,source_branch='feature/trailer')
     assert git('ls-remote','origin','refs/heads/gh-pages').split()[0]==latest
+
+
+def test_mobile_publication_only_includes_editor_and_preserves_home(tmp_path):
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=tmp_path, text=True).strip()
+
+    git('init', '-b', 'main')
+    (tmp_path/'website').mkdir()
+    (tmp_path/'website/index.html').write_text('home')
+    (tmp_path/'mobile').mkdir()
+    (tmp_path/'mobile/build.py').write_text(
+        "from pathlib import Path\n"
+        "p = Path('build_out/mobile/site/mobile')\n"
+        "p.mkdir(exist_ok=True, parents=True)\n"
+        "(p / 'index.html').write_text('app')\n"
+        "(p.parent / 'private.txt').write_text('excluded')\n")
+    git('add', '.')
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Base')
+    spec = importlib.util.spec_from_file_location('publisher', ROOT/'scripts/publish_download_site.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.ROOT = tmp_path
+    tree = module.website_tree()
+    assert git('ls-tree', '-r', '--name-only', tree).splitlines() == ['index.html', 'mobile/index.html']
+    assert git('show', tree + ':index.html') == 'home'
+    assert git('show', tree + ':mobile/index.html') == 'app'
+    assert git('write-tree') == git('rev-parse', 'HEAD^{tree}')
+    assert tree == module.website_tree()

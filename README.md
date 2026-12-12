@@ -4,7 +4,7 @@
 
 ViceCitySaves is an independent GTA VI story-save editor with a dark, responsive interface, a BuckMe reserve planner, a military garage and experimental cross-car customization. The Windows app opens in its own desktop window. Source installations on macOS and Linux use a local browser interface.
 
-[Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download for Windows](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.8.4/ViceCitySaves-0.8.4-windows-x64-setup.exe) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
+[Open the mobile editor](https://ll2rawll.github.io/ViceCitySaves/mobile/) · [Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download for Windows](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.8.4/ViceCitySaves-0.8.4-windows-x64-setup.exe) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
@@ -13,6 +13,10 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 [Support the original Save Garage project](https://savegarage.dev/support).
 
 ![ViceCitySaves After Hours home screen](docs/screenshots/after-hours-desktop.png)
+
+## iPhone and Android
+
+Open the [browser editor](https://ll2rawll.github.io/ViceCitySaves/mobile/) and choose **Open starter save** to edit a copy of After Hours without a computer. Import a file to work on your own save. **Save edits** keeps a local copy in that browser. **Export** backs it up to the phone. Direct Xbox cloud downloads and transfers still require the Windows app. See the [mobile guide](mobile/README.md) for supported files, backups and transfer steps.
 
 ## Release status
 

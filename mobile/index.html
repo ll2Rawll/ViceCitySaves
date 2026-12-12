@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101615" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>ViceCitySaves · Mobile editor</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-256.png" />
+    <link rel="icon" href="editor/art/vicecitysaves.svg" />
+    <link rel="stylesheet" href="phone.css" />
+    <script defer src="phone.js"></script>
+  </head>
+  <body>
+    <main id="library">
+      <header>
+        <div class="brand">
+          <img src="editor/art/vicecitysaves.svg" width="33" height="33" alt="" />ViceCitySaves
+        </div>
+        <span class="badge">Mobile</span>
+      </header>
+      <section class="hero">
+        <div class="kicker"><i></i> SARC0002 &nbsp; / &nbsp; Starter save</div>
+        <h1>After Hours</h1>
+        <p>Start with 31 vehicles, unlocked phone codes and a city to explore.</p>
+        <button id="start" class="primary">
+          Open starter save
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
+        </button>
+      </section>
+      <section class="collection">
+        <div class="line">
+          <h2>My saves</h2>
+          <button id="import">+ Import file</button>
+        </div>
+        <input type="file" id="pick" hidden />
+        <div id="cards"></div>
+        <p class="fine" id="storage">
+          Changes stay in this browser after Save edits. Export a copy to Files or Downloads before clearing
+          browser data.
+        </p>
+      </section>
+      <div class="guides">
+        <details>
+          <summary>Can I access my Xbox saves here?</summary>
+          <p>
+            The Xbox mobile app does not provide downloadable GTA VI save files. You can edit the starter or a
+            file you already have. Direct Xbox download and Send to Xbox require
+            <a href="../">ViceCitySaves on Windows</a>. Loading the starter has no effect on your Xbox.
+          </p>
+        </details>
+        <details>
+          <summary>Which files can I edit?</summary>
+          <p>
+            Choose a decrypted story slot such as SARC0002.jsav, a supported save ZIP or a Save Game Data file.
+            Protected containers require a matching format key file. Only load a key file you trust. Keys stay
+            in memory until you close or refresh the page.
+          </p>
+          <button id="keyBtn">Choose format keys</button><input type="file" id="keyPick" hidden />
+        </details>
+        <details>
+          <summary>Privacy and backups</summary>
+          <p>
+            The editor runs on this device. Your imported files are never uploaded. This browser keeps local
+            copies of the decrypted story data and any outfit photos you add, so use a private device. Incognito
+            sessions and devices low on storage may lose local data. Export important saves and keep the
+            originals.
+          </p>
+          <p>
+            Some 3D previews need an internet connection and access to Save Garage’s model service. Console
+            pairing and live cloud transfers are unavailable in this browser.
+          </p>
+        </details>
+      </div>
+      <footer>
+        ViceCitySaves Mobile · Based on
+        <a href="https://github.com/NotHGM/save-garage" rel="noopener">Save Garage</a> by NotHGM.
+        <a href="credits.html">Credits &amp; licenses</a>
+      </footer>
+      <noscript>Enable JavaScript to run the mobile editor.</noscript>
+    </main>
+    <section id="workspace" hidden>
+      <header id="bar">
+        <button id="back" aria-label="Back to my saves">‹ <span>Saves</span></button>
+        <div class="filename">
+          <strong id="title"></strong><small id="status" role="status">Local copy</small>
+        </div>
+        <button id="more" aria-label="Story setups and file options">•••</button>
+        <button id="export" class="primary">Export</button>
+      </header>
+      <div id="screen"></div>
+    </section>
+    <dialog id="sheet">
+      <div class="line">
+        <h2 id="sheetTitle"></h2>
+        <button id="close" aria-label="Close dialog">×</button>
+      </div>
+      <div id="sheetContent"></div>
+    </dialog>
+    <div id="wait" hidden role="status">
+      <div class="loader"></div>
+      <strong id="task"></strong><small id="subtask"></small>
+    </div>
+    <aside id="notice" role="alert" hidden></aside>
+  </body>
+</html>

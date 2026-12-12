@@ -1387,7 +1387,7 @@
     if (S.restarting && (S.restarting.down || st.version !== S.restarting.from) && !st.update?.restarting) {
       const host = S.restarting.host;           // Save Garage is back after Restart now: check the service, pick the PS5 again
       S.restarting = null;
-      api('/api/network', {}).catch(() => {});
+      if (!window.VCSMobile) api('/api/network', {}).catch(() => {});
       if (host && !st.console) {
         api('/api/console', {host}).then(next => { S.manualView = null; onState(next); }).catch(() => onState(st));
         return;
@@ -1501,7 +1501,7 @@
       S.mainKey = '';
     } else if (job.kind === 'patch' && S.state?.localEdit) {
       if (pendingReturnAfterSave) { pendingReturnAfterSave = false; setTimeout(() => localFileAction('local-return'), 0); }
-      else passed('Edits saved', 'Edits saved on this computer');
+      else passed('Edits saved', window.VCSMobile ? 'Use Export for a backup' : 'Edits saved on this computer');
     } else if (job.kind === 'recover') {
       S.manualView = 'send'; S.mainKey = '';
       api('/api/state?verifyBackup=1').then(st => { if (S.manualView === 'send') onState(st); }).catch(() => {});
@@ -1998,7 +1998,7 @@
   // GarlicSaves. Saves edited that way (/api/local-library), and decrypted files or folders from disk, open the same way. An
   // edited file goes back to a PS5 in a save of one of its downloads (/api/recover-slot). The server serves all of this to
   // this computer only, so the page offers it only here.
-  const onThisComputer = () => document.documentElement.dataset.preview !== 'true' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const onThisComputer = () => !window.VCSMobile && document.documentElement.dataset.preview !== 'true' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const saveFilename = name => /^(SARC[0-9]{4}|memory\.dat)$/.test(name);
   // a decrypted file's save, numbered as the game numbers them: SARC0000 is Manual save 1
   const slotLabel = name => name === 'memory.dat' ? 'Autosave' : `Manual save ${Number(name.slice(4)) + 1}`;
@@ -2709,6 +2709,7 @@
   // the Edit step for a file open on its own: what it is and what can be done with it
   // (with saves from other platforms: where it is from, then where it goes, PS5 first, each with its steps)
   const localPanel = s => {
+    if (window.VCSMobile) return '';
     const p = S.state.platform, src = p?.source || 'ps5', at = p && p.kind !== 'download' && p.kind !== 'jsav';
     // 1.52.0 (the owner: "not overwhelming"): on a phone the box took a whole screen before every section, so there it
     // is one line that opens on tap; on a computer it starts open. Opened or closed by hand, it stays that way
@@ -6637,7 +6638,7 @@
       who && slug && vSlug && `${who}-${slug}-${vSlug}`,
       who && slug && `${who}-${slug}`,
     ].filter(Boolean);
-    for (const k of keys) if (map[k]) return {src: map[k], key: k, removable: map[k].startsWith('/api/outfit-art/')};
+    for (const k of keys) if (map[k]) return {src: map[k], key: k, removable: map[k].startsWith('/api/outfit-art/') || (window.VCSMobile && map[k].startsWith('blob:'))};
     const art = id && ART.outfits?.[id];
     return art ? {src: `art/outfits/${art[1]}`, width: art[2], height: art[3], key: id, removable: false} : null;
   }
@@ -23027,7 +23028,7 @@
     // Saving… on this save's button only: the request just sent for it (or for several saves), or a save job that is for it
     const busy = running() || !!S.saving, saving = !!S.saving && (!S.saving.file || S.saving.file === s.file) || (running() && st.job.kind === 'patch' && jobFor(st.job, s));
     main.querySelector('[data-act="attach-local"]')?.classList.toggle('primary', !n && !s.modified);
-    if (!n && !s.modified) { hideBar(true); return; }
+    if ((!n && !s.modified) || (window.VCSMobile && !isDirty)) { hideBar(true); return; }
     const w = d.world || {}, now = S.world[s.file], P = now?.player, F = now?.fog;
     const who = k => P?.characters?.find(x => x.key === k);
     const worldList = [w.time && {label: 'Time of day', value: now ? `${two(now.clock.hour)}:${two(now.clock.minute)}` : '', newValue: `${two(w.time.hour)}:${two(w.time.minute)}`},
@@ -23142,7 +23143,7 @@
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
-    const hint = st.localEdit && !isDirty
+    const hint = window.VCSMobile ? 'Save edits updates this browser copy. Export a file to keep a backup.' : st.localEdit && !isDirty
       ? (direct ? 'Export the file or send it straight to your PS5.' : xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.')
       : !n && s.modified && !isDirty
       ? 'They were saved earlier. Send them to the PS5, or undo them on the Send back step.'
@@ -25067,7 +25068,11 @@
   };
   window.addEventListener('hashchange', openHash);
   takeCarry();                                   // after a reload for a new version: the edits, save, tab and PS5 it had
-  api('/api/network', {}).catch(() => {});
+  if (!window.VCSMobile) api('/api/network', {}).catch(() => {});
+  if (window.VCSMobile) {
+    S.manualView = 'edit';
+    window.vcsHasChanges = () => !!S.state && dirtySlots(S.state).length > 0;
+  }
   poll();
   openHash();
 })();

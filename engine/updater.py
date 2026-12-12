@@ -48,7 +48,7 @@ import ed25519
 
 if os.name == 'nt':
     import msvcrt
-else:
+elif sys.platform != 'emscripten':  # the browser build has no updater or file locks
     import fcntl
 
 REPO = 'NotHGM/save-garage'
