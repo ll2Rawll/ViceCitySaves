@@ -256,14 +256,11 @@ Modified from the projects above, November 2026:
   yet, where the activity normally can no longer be started.
 ## After Hours trailer
 
-The 30-second film uses the app's existing interface, GTA artwork and model
-studies with their existing attribution. UI captures contain synthetic demo
-data. The original game models and artwork remain attributable to Rockstar
-Games / Take-Two Interactive; the model export and viewer pipeline are from
-Save Garage by NotHGM. Fonts are the self-hosted Archivo and Onest families
-credited below and shipped with their OFL notices.
+The full showcase uses the ViceCitySaves interface with synthetic demo saves.
+Rockstar Games / Take-Two Interactive own the original game models and artwork.
+The model export and viewer are from Save Garage by NotHGM. The film uses
+Anton, Yellowtail, Barlow Condensed and Onest.
 
-Music: the first 30 seconds of the recording supplied by the project owner for
-this trailer. The recording's title and creator have not been independently
-identified. No authorship or GPL license is claimed for the music recording.
-The original complete attachment is not distributed with this site.
+The project owner supplied the full soundtrack. Its title and creator have
+not been independently identified. No authorship or GPL license is claimed
+for the recording.

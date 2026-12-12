@@ -6,13 +6,11 @@ The Night Editorial layout pairs a dark green workspace with warm ivory type, co
 
 Motion is transform-based, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
 
-The After Hours trailer is a 30-second, 1440 × 2560 / 60 fps MP4. It uses the
-first 30 seconds of the owner-supplied track, actual synthetic-save UI captures,
-and model studies from the app. Playback is explicit, with native controls,
-optional feature captions, a poster, download and descriptive text. Its featured
-development-source link is separate from the stable Windows installer. The
-production plan and reproducible capture/composition tools are in
-`tools/trailer/`.
+The After Hours showcase runs for 88.2 seconds at 1080 × 1920 and 60 fps.
+The MP4 contains the full owner-supplied track, synthetic-save captures and
+3D previews. The player waits for a user action and offers native controls,
+a poster, optional English feature captions, a download and a text guide.
+Run `python tools/trailer/check_site.py` to test playback and seeking.
 
 ## Run locally
 
