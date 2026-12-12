@@ -16,7 +16,6 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
 WORK=ROOT/'build_out/trailer'
-DEST=ROOT/'website/assets/trailer'
 
 
 def images():
@@ -39,7 +38,7 @@ def main():
     parser.add_argument('--draft',action='store_true')
     args=parser.parse_args()
     assert args.audio.is_file()
-    WORK.mkdir(parents=True,exist_ok=True);DEST.mkdir(parents=True,exist_ok=True)
+    WORK.mkdir(parents=True,exist_ok=True)
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self,*args):pass
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT)))
@@ -57,7 +56,7 @@ def main():
                     (WORK/f'review-{t:04.1f}.jpg').write_bytes(base64.b64decode(data.split(',')[1]))
                 browser.close();assert not errors,errors;return
             fps=15 if args.draft else 60
-            path=WORK/'draft.mp4' if args.draft else DEST/'vicecitysaves-after-hours-1440p.mp4'
+            path=WORK/'draft.mp4' if args.draft else WORK/'vicecitysaves-after-hours-1440p.mp4'
             cmd=['ffmpeg','-y','-hide_banner','-loglevel','warning','-f','image2pipe','-framerate',str(fps),'-vcodec','mjpeg','-i','pipe:0','-i',str(args.audio),'-map','0:v:0','-map','1:a:0','-t','30','-af','atrim=start=0:end=30,asetpts=PTS-STARTPTS','-c:v','libx264','-preset','fast','-crf','20','-threads','4','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-ar','44100','-movflags','+faststart','-metadata','title=ViceCitySaves — After Hours','-metadata','comment=Current development build. Actual app captures use synthetic saves.']
             scale='scale=480:854:' if args.draft else 'scale='
             cmd+=['-vf',scale+'in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709',

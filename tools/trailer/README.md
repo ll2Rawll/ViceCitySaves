@@ -1,4 +1,14 @@
-# ViceCitySaves — AFTER HOURS / Vol. 01
+# ViceCitySaves — After Hours
+
+## Current website showcase
+
+The live 1080 × 1920 MP4 runs for 88.2 seconds at 60 fps. Run
+`python tools/trailer/verify.py --audio <track>` with the full soundtrack to
+verify the 5,292 frames and audio. Run `python tools/trailer/check_site.py`
+to check the player, download, poster and 24 caption cues. Pass
+`--url https://ll2rawll.github.io/ViceCitySaves/` to check the live site.
+
+## Original trailer archive
 
 Production brief, 10 December 2026. A 30-second vertical product trailer at
 1440 × 2560, 60 fps. The supplied audio runs from 00:00.000 to 00:30.000, in
@@ -74,11 +84,9 @@ The tools require Chromium, ffmpeg/ffprobe, Node.js (for the car assembly helper
 Playwright, Pillow, NumPy, and the existing project's development dependencies.
 Render high-resolution model stills with `model_stills.py <asset-cache>` first.
 Run `render.py --audio <track> --review` to inspect frames, then omit `--review`
-for the 60 fps master. `verify.py --audio <track>` checks all 1,800 frames and
-the audio against the original start. `check_site.py` exercises native video
-playback, seeking, captions and responsive layout; `--url` checks deployment.
+for the original 60 fps master in `build_out/trailer/`.
 
-## Final verification
+## Original trailer verification
 
 The master contains 1,800 frames at 60 fps, 1440 × 2560, exactly 30.000 seconds.
 H.264 is delivered in limited-range BT.709 / yuv420p with AAC stereo and the

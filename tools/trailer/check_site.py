@@ -50,6 +50,11 @@ def main():
             v=page.locator('#trailer-video')
             assert v.get_attribute('autoplay') is None and v.get_attribute('preload')=='none'
             assert v.evaluate('v=>v.paused')
+            src=v.locator('source').get_attribute('src')
+            assert src=='assets/trailer/vicecitysaves-full-showcase-1080p.mp4'
+            assert page.locator('.film-player a[download]').get_attribute('href')==src
+            assert v.locator('a').get_attribute('href')==src
+            assert v.evaluate('v=>{let p=new Image();p.src=v.poster;return p.decode().then(()=>p.naturalWidth/p.naturalHeight===9/16)}')
             for width in (320,390,768,1024,1440,1920):
                 page.set_viewport_size({'width':width,'height':1100})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'Overflow at {width}'
@@ -62,11 +67,12 @@ def main():
             page.wait_for_function('document.querySelector("video").currentTime>.25',timeout=60000)
             v.evaluate('v=>v.pause()')
             meta=v.evaluate('v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,error:v.error?.code||null})')
-            assert meta['width']==1440 and meta['height']==2560 and abs(meta['duration']-30)<.03 and meta['error'] is None
-            v.evaluate('v=>{v.textTracks[0].mode="hidden";v.currentTime=28.7}')
-            page.wait_for_function('document.querySelector("video").textTracks[0].cues?.length===9')
-            page.wait_for_function('Math.abs(document.querySelector("video").currentTime-28.7)<.1&&!document.querySelector("video").seeking')
-            v.evaluate('v=>new Promise(resolve=>{v.requestVideoFrameCallback(()=>resolve());v.currentTime=28.8})')
+            assert meta['width']==1080 and meta['height']==1920 and abs(meta['duration']-88.2)<.03 and meta['error'] is None
+            v.evaluate('v=>{v.textTracks[0].mode="hidden";v.currentTime=86.5}')
+            page.wait_for_function('document.querySelector("video").textTracks[0].cues?.length===24')
+            page.wait_for_function('Math.abs(document.querySelector("video").currentTime-86.5)<.1&&!document.querySelector("video").seeking')
+            v.evaluate('v=>new Promise(resolve=>{v.requestVideoFrameCallback(()=>resolve());v.currentTime=86.6})')
+            assert v.evaluate('v=>v.textTracks[0].activeCues[0].text.includes("Free for Windows")')
             report['playback']=meta;report['captions']=v.evaluate('v=>v.textTracks[0].cues.length')
             out=ROOT/'build_out/trailer';out.mkdir(exist_ok=True,parents=True)
             page.locator('#trailer').screenshot(path=str(out/'website-desktop.png'))

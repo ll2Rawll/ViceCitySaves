@@ -5,3 +5,5 @@
 
 .film-intro{grid-area:intro}.film-details{grid-area:details}.film-player{grid-area:player;align-self:center}
 @media(max-width:800px){.film-section{grid-template-areas:"intro" "player" "details";row-gap:28px}.film-player{justify-self:center}.film-features{margin-top:0}}
+
+.film-spec{margin-bottom:16px}.film-copy .film-build{margin-bottom:16px}
