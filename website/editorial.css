@@ -137,3 +137,11 @@ h2 { font-size:clamp(48px,5.8vw,88px); line-height:1; }
 .hero::after { display:none; }
 .motion-paused .hero-art { transform:none!important; }
 .art-caption { writing-mode:horizontal-tb; height:auto; }
+
+.studio-preview {
+  display:inline-flex; flex:none; align-items:center; gap:8px; color:var(--lime);
+  border:1px solid var(--line); padding:12px 14px; border-radius:7px;
+  font-size:12px; font-weight:650; line-height:1.4; background:#151a17;
+}
+.studio-preview span { font-variant-numeric:tabular-nums; font-size:11px; }
+.studio-preview:is(:hover,:focus-visible) { color:var(--ink); background:var(--lime); }
