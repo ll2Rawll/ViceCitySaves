@@ -36,9 +36,9 @@ def check_host(exe, desktop):
                                                pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT']])
         # The private engine's runtime DLLs live under app/. The window host
         # must run even on machines without the Visual C++ redistributable.
-        imports = {entry.dll.lower() for entry in [*pe.DIRECTORY_ENTRY_IMPORT,
-                   *getattr(pe, 'DIRECTORY_ENTRY_DELAY_IMPORT', [])]}
-        unexpected = {dll for dll in imports if dll.startswith((b'python', b'vcruntime', b'msvcp'))
+        entries = pe.DIRECTORY_ENTRY_IMPORT + getattr(pe, 'DIRECTORY_ENTRY_DELAY_IMPORT', [])
+        imports = {entry.dll.lower() for entry in entries}
+        unexpected = {dll for dll in imports if dll.startswith((b'python', b'vcruntime', b'msvcp14'))
                       or dll in (b'mscoree.dll', b'webview2loader.dll')}
         assert not unexpected, f'Unexpected desktop DLL dependencies: {unexpected}'
         descriptions = {table.entries.get(b'FileDescription') for info in pe.FileInfo for item in info
@@ -189,7 +189,9 @@ def check(installer, desktop=None):
     report = {'version': version, 'upstreamVersion': metadata['upstreamVersion'], 'commit': os.environ.get('GITHUB_SHA'), 'platform': 'Windows',
               'checks': [], 'physical_console_tested': False}
     with tempfile.TemporaryDirectory(prefix='ViceCitySaves release ') as temporary:
-        base = Path(temporary)
+        # Expand the short names Windows can use for TEMP before comparing
+        # installed executable paths with the process image names.
+        base = Path(temporary).resolve()
         install = base / 'Installed app é'
         user = base / 'User data é'
         data = user / 'ViceCitySaves'

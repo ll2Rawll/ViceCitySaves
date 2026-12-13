@@ -36,7 +36,7 @@ def require_clean_runner():
     for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
         for view in (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_64KEY):
             try:
-                with winreg.OpenKey(hive, key, access=winreg.KEY_READ | view):
+                with winreg.OpenKey(hive, key, 0, winreg.KEY_READ | view):
                     raise SystemExit('An existing ViceCitySaves installation was found.')
             except FileNotFoundError:
                 pass
@@ -118,8 +118,7 @@ def launch(exe, env, data, version):
         try:
             page = connect_webview(playwright, process, port)
             user, hwnd = visible_window(process.pid)
-            ready = time.perf_counter()
-            ready_ms = round((ready - started) * 1000, 2)
+            ready_ms = round((time.perf_counter() - started) * 1000, 2)
             time.sleep(1)
             host = psutil.Process(process.pid)
             children.update(host.children(recursive=True))
@@ -173,6 +172,7 @@ def measure(exe, env, data, version):
     warm = [launch(exe, env, data, version) for _ in range(3)]
     median = {key: statistics.median(row[key] for row in warm)
               for key in cold if key.endswith(('Ms', 'Bytes')) and all(row[key] is not None for row in warm)}
+    print(f"{version} warm median {json.dumps(median)}", flush=True)
     return {'version': version, 'cold': cold, 'warm': warm, 'warmMedian': median}
 
 
@@ -203,10 +203,10 @@ def compare(previous, installer):
                                             'pythonnet/runtime/Python.Runtime.dll', 'pywebview-6.2.1.dist-info/METADATA')]
         old_env, old_data = profile(base / 'Original')
         new_env, new_data = profile(base / 'Fresh')
-        original = os.urandom(1024)
         for data in (old_data, new_data):
             (data / 'backups').mkdir()
-            (data / 'backups' / 'preserve.bin').write_bytes(original)
+            (data / 'backups' / 'preserve.bin').write_bytes(os.urandom(1024))
+        original = (old_data / 'backups' / 'preserve.bin').read_bytes()
 
         def verify_data():
             assert (old_data / 'backups' / 'preserve.bin').read_bytes() == original, 'Synthetic backup changed.'
@@ -231,7 +231,12 @@ def compare(previous, installer):
             verify_data()
         finally:
             if uninstaller.is_file():
-                subprocess.run([str(uninstaller), *SILENT], env=old_env, cwd=base, check=True, timeout=120)
+                # Inno's final helper can hold _unins-done.tmp after the
+                # launcher exits. Give that helper the disposable runner's
+                # own temp root, outside our short-lived profile directory.
+                temp = os.environ['RUNNER_TEMP']
+                uninstall_env = dict(old_env, TMP=temp, TEMP=temp)
+                subprocess.run([str(uninstaller), *SILENT], env=uninstall_env, cwd=base, check=True, timeout=120)
         assert not exe.exists() and not (install / 'ViceCityEngine.exe').exists()
         verify_data()
         report['upgrade'] = {'legacyHostFilesRemoved': True, 'originalProfileOpened': True,

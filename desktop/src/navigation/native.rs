@@ -132,6 +132,7 @@ fn register(view: &ICoreWebView2_18, parent: HWND, editor: Origin) -> WinResult<
                 if let Some(args) = args {
                     if defer_export(parent, &editor, args).is_err() {
                         START_FAILED.set(true);
+                        let _ = SetTimer(Some(parent), EXPORT_TIMER, 1000, None);
                         let _ = PostMessageW(Some(parent), EXPORT_CHANGED, WPARAM(0), LPARAM(0));
                     }
                 }
@@ -216,7 +217,8 @@ impl Export {
         unsafe {
             let operation = self.args.DownloadOperation()?;
             let handler = StateChangedEventHandler::create(Box::new(move |_, _| {
-                PostMessageW(Some(parent), EXPORT_CHANGED, WPARAM(0), LPARAM(0))
+                let _ = PostMessageW(Some(parent), EXPORT_CHANGED, WPARAM(0), LPARAM(0));
+                Ok(())
             }));
             let mut token = 0;
             operation.add_StateChanged(&handler, &mut token)?;
@@ -226,8 +228,6 @@ impl Export {
                 let _ = write.operation.Cancel();
             })?;
             WRITES.with_borrow_mut(|writes| writes.push(Rc::new(write)));
-            // Also cover missed notifications and a disconnected renderer.
-            let _ = SetTimer(Some(parent), EXPORT_TIMER, 1000, None);
         }
         Ok(())
     }
@@ -305,15 +305,7 @@ pub fn exporting() -> bool {
 pub fn check_exports(parent: HWND) {
     // Owned dialogs pump WM_TIMER as well. Delay failure UI until the
     // original dialog has returned, leaving the close guard in place.
-    if EXPORT_DIALOG.get() {
-        return;
-    }
-    if !unsafe { IsWindowEnabled(parent) }.as_bool() {
-        if exporting() {
-            unsafe {
-                let _ = SetTimer(Some(parent), EXPORT_TIMER, 1000, None);
-            }
-        }
+    if EXPORT_DIALOG.get() || !unsafe { IsWindowEnabled(parent) }.as_bool() {
         return;
     }
     let failure = WRITES.with(|writes| check_writes(writes, Write::status));
@@ -365,6 +357,9 @@ fn defer_export(
             return Ok(());
         }
         PENDING.set(Some(export));
+        // Start the fallback before showing the dialog. Besides missed
+        // StateChanged events, cover an owner disabled by another prompt.
+        let _ = SetTimer(Some(parent), EXPORT_TIMER, 1000, None);
         if let Err(e) = PostMessageW(Some(parent), SHOW_SAVE_AS, WPARAM(0), LPARAM(0)) {
             drop(PENDING.take());
             return Err(e);
@@ -423,11 +418,6 @@ pub fn show_save_as(parent: HWND) {
     // A modal dialog runs its own message loop. Keep this deferral queued
     // until the owner is available instead of nesting or losing the request.
     if !unsafe { IsWindowEnabled(parent) }.as_bool() {
-        if PENDING.with_borrow(Option::is_some) {
-            unsafe {
-                let _ = SetTimer(Some(parent), EXPORT_TIMER, 1000, None);
-            }
-        }
         return;
     }
     let Some(export) = PENDING.take() else {
