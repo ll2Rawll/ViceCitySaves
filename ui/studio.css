@@ -64,6 +64,7 @@ main { padding-top:18px; }
   --vc-mint:var(--sg-lagoon); --vc-pink:var(--sg-text-accent);
   --vc-rail-bg:var(--sg-surface-1); --vc-rail-text:var(--sg-text-2); --vc-rail-active:var(--sg-text-accent); --vc-rail-focus:var(--sg-focus);
 }
+:root[data-theme="light"][data-cv="high-contrast"] .vc-topbar .pill { background:var(--sg-surface-1); }
 :root[data-theme="light"] .mast-row { --vc-pink:#f4a58b; --vc-mint:#c2d49f; }
 :root[data-theme="light"] :is(.vc-breadcrumb,.status .pill,.vc-all-features,.vc-connection-sheet summary small,
   .vc-tools-line button,.vc-feature-dialog li,.vc-dialog-close,.vc-military-card p,.vc-military-guide p,
