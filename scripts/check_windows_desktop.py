@@ -91,6 +91,8 @@ def check_desktop(exe, base, env, version):
             # Windows starts with the console chooser. Choose the ordinary local
             # file route; no console/account connection is made by this test.
             page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
+            page.locator('.sgpm-local[data-act="open-local-pick"]').wait_for(timeout=30000)
+            checks.append('The Windows console chooser also offers opening a save directly from this computer')
             page.locator('[data-sgpm-choice="playstation"]').click()
             page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
             page.wait_for_timeout(1000)  # let the console chooser's exit animation finish

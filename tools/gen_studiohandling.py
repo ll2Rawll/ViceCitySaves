@@ -2,7 +2,7 @@
 """Builds ui/studio/studio-handling.json: the Car Editor Studio's "Handling from other cars" lists and its two
 ready-made presets, from Save Garage's own extraction of the game. The idea (hidden handling lists put on through
 Merge, each option under a plain name; a steering and a carbon preset read from the game's special Elegy) is from
-expcodes' fork "Save Garage: My Mods edition" (https://github.com/expcodes/save-garage, my-mods 2740dc0, GPL-3.0,
+expcodes' fork (https://github.com/expcodes/save-garage, my-mods 2740dc0, GPL-3.0,
 credited in CREDITS.md). His data came from a separate car pack Save Garage never uses; everything here is read again
 from the game files, and two of his readings are corrected (see PRESETS).
 
@@ -318,7 +318,7 @@ def build(lib_path, packs_dir, pso_path, vehicles_path, catalogue_path, text_dir
     stats = {'kinds': len(kinds), 'words': len(words), 'elegyFinishes': len(fin)}
     return {'format': FORMAT,
             'about': "Built by tools/gen_studiohandling.py from Save Garage's own game extraction (the vehicle parts "
-                     "library, the vehicle packs and the handling records). The idea is expcodes' (My Mods fork). "
+                     "library, the vehicle packs and the handling records). The idea is expcodes' (see CREDITS.md). "
                      "Field names are Save Garage's own.",
             'stats': stats, 'kinds': kinds, 'words': dict(sorted(words.items())), 'presets': presets}
 

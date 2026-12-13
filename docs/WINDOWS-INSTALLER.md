@@ -1,5 +1,17 @@
 # Windows installer
 
+## Update to v0.9.0
+
+Close ViceCitySaves and download **ViceCitySaves-0.9.0-windows-x64-setup.exe** from the [v0.9.0 release](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v0.9.0). Run setup over your existing installation. You can go directly from v0.8.4 to v0.9.0. The installer includes the [Save Garage 1.60.1 engine](UPSTREAM-1.60.1-INTEGRATION.md).
+
+Windows may show an unknown publisher because the installer is unsigned. To check the download, run the following in PowerShell from the download folder and compare the hash to the matching filename in the release's `SHA256SUMS.txt`.
+
+```powershell
+Get-FileHash .\ViceCitySaves-0.9.0-windows-x64-setup.exe -Algorithm SHA256
+```
+
+## Requirements and data
+
 The setup executable bundles Python, cryptography, psutil, pywebview/pythonnet, the editor UI and the save/transfer workers. Users need Windows 10 1809+ or Windows 11 (x64). The desktop host embeds the existing editor using Microsoft WebView2. Windows supplies curl and .NET Framework; setup installs WebView2 automatically when it is missing, using a Microsoft-signed bootstrapper. That first-time component installation needs internet access. Platform-specific save transfer and account requirements still apply.
 
 The installer places the application in `%LOCALAPPDATA%\Programs\ViceCitySaves`, creates desktop and Start menu shortcuts, and offers to open the editor. The app opens in a dedicated window with its own taskbar entry, native file dialogs, and minimize/maximize/close controls. It selects an available loopback port and authenticates its embedded page with a random session token. It does not launch a browser to display the editor. External documentation and account sign-in links use the user's normal browser.

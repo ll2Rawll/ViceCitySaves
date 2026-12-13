@@ -419,7 +419,8 @@ class ExportImport(unittest.TestCase):
         self.assertEqual(x['appName'], 'Dream Car')
         self.assertEqual(car['preset'], '25fd8a86')
         self.assertEqual(car['plate'], 'GT3  RSS')
-        self.assertEqual(x['dropped'], {'trackerWords': 0, 'marker': 0, 'plateWords': 0, 'trackerRows': 1, 'cargoRows': 1})
+        self.assertEqual(x['dropped'], {'trackerWords': 0, 'marker': 0, 'plateWords': 0, 'trackerRows': 1, 'cargoRows': 1,
+                                        'spec': 0})
         self.assertEqual([r[1] for r in car['rows']], ['%08x' % s for s, _ in (TRUNK, TURBO_ROW, WEAR, PAINT, ODD)])
         self.assertEqual(car['rows'][2][2:], [True, 1])
         self.assertEqual(car['rows'][3][2:], [False, 3])
@@ -578,8 +579,10 @@ class ExportImport(unittest.TestCase):
         self.assertEqual(go(car(words=x['car']['words'] + ['%08x' % vs.MARKER])), 'share_tracker')
         self.assertEqual(go(car(rows=x['car']['rows'] + [['24532939', '00000077', False, 1]])), 'share_tracker')
         self.assertEqual(go(car(rows=x['car']['rows'] + [['00000077', '%08x' % TRACKER_ROW[0], False, 1]])), 'share_tracker')
+        # another model's body part is no refusal since truckcode-160 (vehicleshare PARTS FROM OTHER CARS IN A CODE:
+        # kept in a slot this model has, left out otherwise; tests/test_truckcode_160.py); another model's row still is
         foreign = self.foreign_body_part(H['chavosxs'])
-        self.assertEqual(go(car(words=x['car']['words'] + ['%08x' % foreign])), 'share_wrong_part')
+        self.assertEqual(go(car(words=x['car']['words'] + ['%08x' % foreign])), None)
         other_slot = '%08x' % (g.J('slotid_vmod_comet7_base_bumper_f') & M32)
         self.assertEqual(go(car(rows=x['car']['rows'] + [['00000077', other_slot, False, 1]])), 'share_wrong_part')
         # ROWS UNDER A CAR: a row that is no car's (a gun or garment, another vehicle, a count other than 1, a trunk or

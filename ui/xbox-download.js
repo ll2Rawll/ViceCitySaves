@@ -5,8 +5,11 @@
   'use strict';
   const steps = [['connect','Connect'],['signin','Sign in'],['download','Download'],['operations','Operations'],['edit','Edit'],['send','Send back']];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // 1.60.0 (GitHub #375): the same words as the PS5 Done card's (ui/app.js PCT_NOTE)
+  const PCT_NOTE = 'The percentage in a save’s title in the game’s save list, such as (71%), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.';
   const UPLOAD_WARNING = 'Uploading to Xbox will force Microsoft to close the game currently running on your console and update its save data. Save and close the game first. Otherwise, your current unsaved progress and autosave will be permanently lost.';
   const CONFIRM_EXTRA = 'This is experimental. It replaces your GTA VI cloud saves; Save Garage backs them up first, and Restore backup puts them back.';
+  const PUTBACK_EXTRA = 'This is experimental. Save Garage backs up your cloud saves first, so Restore backup can undo it.';
   const uploadNotice = () => `<div class="callout danger sgxb-upload-warning">${esc(UPLOAD_WARNING)}</div>`;
   const active = () => window.SGPlatformChoice?.getPlatform() === 'xbox';
   const T = s => window.SGI18N?.tr(s) ?? s;
@@ -23,6 +26,11 @@
   // Open a save from this computer (1.52.0, Pilliwinx): what /api/platform/inspect said of the file, folder or zip
   // (info), the save of it to use (save), the slot of this account to replace (container), and the read in progress
   let place = {};
+  // Restore an older save (1.58.0, Discord thread 1580834813580021770): the backups kept on this PC (POST
+  // /api/xbox-cloud/backups: kept.list, newest first), the saves ticked in each (ticked[id]: containers), whether the
+  // older ones are shown, and keptRev, what the list was read for (a new download, a send, another account)
+  let kept = {state: '', list: [], others: 0}, ticked = {}, keptMore = false, keptRev = '', keptScroll = false;
+  const KEPT_SHOWN = 5;
   const cloud = () => state.xboxCloud || {};
   const busy = () => requestPending || state.job?.status === 'running';
   function button(action, text, disabled=false) {
@@ -56,6 +64,8 @@
     if(ol.dataset.html!==html){ol.innerHTML=html;ol.dataset.html=html;ol.style.setProperty('--count',6);}
   }
   const percent = s => s.percent==null ? '' : esc(s.percent)+'%';
+  // a story slot as the game numbers it (SARC0000 is Manual save 1, SARC0015 the Autosave); '' for any other name
+  const slotName = slot => slot==='SARC0015' ? 'Autosave' : /^SARC[0-9]{4}$/.test(slot||'') ? 'Manual save '+(Number(slot.slice(4))+1) : '';
   // an ISO 8601 time as "6 Dec 2026, 07:27" in the page's language and this computer's time zone ('' when unknown)
   function when(iso) {
     const d=new Date(typeof iso==='string'?iso:NaN);
@@ -67,7 +77,70 @@
   const fact = (label, value) => value ? `<small class="sgxb-fact"><span>${label}</span> <span data-no-i18n>${esc(value)}</span></small>` : '';
   // savedAt: the time the game wrote into the save's own header; cloudAt: when the console last stored it in the cloud
   function saveList() {
-    return `<div class="sgxb-saves">${(cloud().saves||[]).map(s=>`<div class="save"><span class="t" data-no-i18n>${esc(s.title||s.slot)}</span><strong data-no-i18n>${percent(s)}</strong><small data-no-i18n>${esc(s.slot)}</small>${fact('Saved in the game:',when(s.savedAt))}${fact('Stored in the Xbox cloud:',when(s.cloudAt))}${s.replaced?`<small class="sgxb-replaced">Put here from this computer. It replaces the old save in this slot when you choose Send to Xbox.</small>${fact('From:',s.replaced.from)}`:''}</div>`).join('')}</div>`;
+    return `<div class="sgxb-saves">${(cloud().saves||[]).map(s=>`<div class="save"><span class="t" data-no-i18n>${esc(s.title||s.slot)}</span><strong data-no-i18n>${percent(s)}</strong>${slotName(s.slot)?`<small>${slotName(s.slot)}</small>`:`<small data-no-i18n>${esc(s.slot)}</small>`}${fact('Saved in the game:',when(s.savedAt))}${fact('Stored in the Xbox cloud:',when(s.cloudAt))}${s.replaced?`<small class="sgxb-replaced">Put here from this computer. It replaces the old save in this slot when you choose Send to Xbox.</small>${fact('From:',s.replaced.from)}`:''}</div>`).join('')}</div>`;
+  }
+  // Restore an older save (1.58.0): every download of this account kept on this PC, and the backup of the cloud each
+  // send or restore made first, newest first. A save goes by its own name (the editor's name and note) or its mission,
+  // with its slot, completion and the time the game saved it; the folder and the cloud's container names are only
+  // under Show details. Ticked saves of one backup go back on the Xbox (putBack), in place of the saves in their slots.
+  const KEPT_KIND = {download: 'Download of your cloud saves', 'before-send': 'Backup made before a send', 'before-restore': 'Backup made before a restore'};
+  function keptSave(b, s) {
+    const slot=slotName(s.slot), on=(ticked[b.id]||[]).includes(s.container);
+    return `<li><label class="sgxb-kept-save"><input type="checkbox" data-xbox-kept="${esc(b.id)}" value="${esc(s.container)}" ${on?'checked':''} ${busy()?'disabled':''}>
+      <span class="sgxb-kept-text"><span class="t" data-no-i18n>${esc(s.title||'')}</span>${s.note?.name?`<span class="sn-name" data-no-i18n>${esc(s.note.name)}</span>`:''}
+      <span class="sgxb-kept-line">${slot?`<small class="sgxb-kept-slot">${slot}</small>`:''} <strong data-no-i18n>${percent(s)}</strong></span>
+      ${fact('Saved in the game:',when(s.savedAt))}${s.note?.note?`<span class="sn-note" data-no-i18n>${esc(s.note.note)}</span>`:''}</span></label></li>`;
+  }
+  function keptItem(b) {
+    const c=cloud(), picked=(ticked[b.id]||[]).filter(n=>b.saves.some(s=>s.container===n));
+    const tags=[b.newest&&'<span class="dl-tag now">Newest</span>', b.open&&'<span class="dl-tag">Open now</span>',
+      b.sent&&`<span class="dl-tag sent">${b.restore?'Read back after a restore':'Read back after a send'}</span>`].filter(Boolean).join('');
+    const details=[b.folder,...b.saves.map(s=>`${s.slot}: ${s.container}`)].filter(Boolean).join('\n');
+    return `<li class="sgxb-kept-item" data-kept-id="${esc(b.id)}"><div class="sgxb-kept-head"><strong class="sgxb-kept-when" data-no-i18n>${esc(when(b.createdAt)||b.id)}</strong> <span>${KEPT_KIND[b.kind]||KEPT_KIND.download}</span> <span class="dl-tags">${tags}</span></div>
+      ${b.saves.length?`<ul class="sgxb-kept-saves">${b.saves.map(s=>keptSave(b,s)).join('')}</ul>
+      <div class="row">${`<button type="button" class="btn" data-xbox-action="put-back" data-kept-id="${esc(b.id)}" ${busy()||!c.connected||!picked.length?'disabled':''}>${ic('restore')}Put the ticked saves back on Xbox</button>`}</div>`
+      :'<p class="note">No story save Save Garage can read is in this one.</p>'}
+      <details class="log"><summary>Show details</summary><pre tabindex="0" data-no-i18n>${esc(details)}</pre></details></li>`;
+  }
+  function keptPanel() {
+    const c=cloud(), list=kept.list||[];
+    const body = kept.state==='error' ? problemHtml(kept.fail||{code:'xbox_cloud_failed'},3)
+      : kept.state!=='ready' ? `<p class="sgxb-status" role="status">${ic('spinner')}Reading the backups on this PC…</p>`
+      : !list.length ? `<p class="note">${c.connected?'No download of this account on this PC yet. Choose Download saves: every download stays here.':'No Xbox download on this PC yet.'}</p>`
+      : `<ol class="sgxb-kept-list">${list.slice(0,keptMore?list.length:KEPT_SHOWN).map(keptItem).join('')}</ol>${list.length>KEPT_SHOWN&&!keptMore?`<button type="button" class="btn quiet" data-xbox-action="kept-more">Show older backups</button>`:''}`;
+    return `<section class="panel sgxb-kept" id="sgxb-kept" aria-labelledby="sgxb-kept-h"><h2 id="sgxb-kept-h">Restore an older save</h2>
+      <p>Every download stays on this PC, and so does the backup Save Garage makes of your cloud saves before each send. Tick the saves to put back, in place of the saves in the same slots on your Xbox. Newest first.</p>
+      ${c.connected?'':`<p class="sgxb-status sgxb-hint">${ic('info')}To put a save back, sign in first: Check Xbox account, then Use this account (step 2).</p>`}
+      ${body}${kept.others?'<p class="note">Downloads of your other Xbox accounts stay on this PC too: sign in with that account to see them.</p>':''}</section>`;
+  }
+  async function loadKept() {
+    if(!bridge||kept.state==='loading')return;
+    kept={...kept,state:'loading'};
+    try{const out=await bridge.request('/api/xbox-cloud/backups',{});kept={state:'ready',list:out.backups||[],others:out.others||0};}
+    catch(e){kept={state:'error',list:[],others:0,fail:fail(e)};}
+    bridge.refresh();
+    if(keptScroll){keptScroll=false;setTimeout(()=>document.getElementById?.('sgxb-kept')?.scrollIntoView?.({block:'start'}),0);}
+  }
+  // the list again when what it shows may have changed: another download open, a send or restore done, another account
+  function keptCheck() {
+    const c=cloud(), rev=JSON.stringify([c.batch,c.identity?.xuid,c.transfer?.id,c.transfer?.status,state.job?.status==='running']);
+    if(rev!==keptRev&&!busy()){keptRev=rev;loadKept();}
+  }
+  function openKept() { keptScroll=true; keptRev=''; if(understood&&step!=='download')go('download'); else bridge?.refresh(); }
+  async function putBack(id) {
+    const c=cloud(), b=(kept.list||[]).find(x=>x.id===id);
+    const names=(ticked[id]||[]).filter(n=>b?.saves.some(s=>s.container===n));
+    if(!b||!names.length||busy()||!c.connected)return;
+    const which=b.saves.filter(s=>names.includes(s.container)).map(s=>`${T(slotName(s.slot)||s.slot)}: ${s.note?.name||s.title||''}${s.percent==null?'':' ('+s.percent+'%)'}`).join('\n');
+    if(!window.confirm(T('These saves go back on your Xbox, in place of the saves in the same slots there:')+'\n'+which+'\n\n'+T(UPLOAD_WARNING)+'\n\n'+T(PUTBACK_EXTRA)))return;
+    message='';failure=null;step='send';lastAction='put-back';
+    requestPending=true;bridge.refresh();
+    try {
+      const out=await bridge.request('/api/xbox-cloud/putback',{confirmed:true,backup:id,containers:names});
+      await waitJob(out.job);
+      ticked[id]=[];
+    } catch(e){message=errors[e.code]||e.message;failure=fail(e);}
+    finally{requestPending=false;keptRev='';bridge.refresh();}
   }
   function localPanel() {
     return `<div class="callout info">Edits stay on this computer until you choose Send to Xbox.</div>`;
@@ -140,12 +213,18 @@
   }
   // Open a save from this computer: someone else's save (or the player's own from another platform) into one of this
   // account's cloud slots. The engine moves it into the slot (platforms.fit_slot); Send to Xbox sends it.
+  // Pick defaults before computing the screen key so an idle poll does not
+  // rebuild the Operations step and discard a Story setup being edited.
+  function placeDefaults() {
+    const saves=cloud().saves||[];
+    if(!place.container||!saves.some(s=>s.container===place.container))place.container=saves[0]?.container;
+    const ok=(place.info?.saves||[]).filter(x=>x.supported);
+    if(place.info&&!ok.some(x=>x.id===place.save))place.save=ok[0]?.id;
+  }
   function placePanel() {
     const c=cloud(), saves=c.saves||[], off=busy()||place.busy;
-    if(!place.container||!saves.some(s=>s.container===place.container))place.container=saves[0]?.container;
     const target=saves.find(s=>s.container===place.container);
     const info=place.info, ok=(info?.saves||[]).filter(x=>x.supported);
-    if(info&&!ok.some(x=>x.id===place.save))place.save=ok[0]?.id;
     const chosen=ok.find(x=>x.id===place.save);
     const label=x=>[x.title||x.name||x.slot||x.path||'',x.slot||'',x.percent==null?'':x.percent+'%'].filter(Boolean).join(' · ');
     const found = place.busy ? `<p class="sgxb-status">${ic('spinner')}Reading the file…</p>`
@@ -158,7 +237,7 @@
       ${chosen?`<label for="xbox-place-slot">Slot to replace</label><select id="xbox-place-slot">${saves.map(s=>`<option value="${esc(s.container)}" ${s.container===place.container?'selected':''}>${esc(s.title||s.slot)} · ${esc(s.slot)}${s.percent==null?'':' · '+percent(s)}</option>`).join('')}</select>
       ${target?`<div class="callout sgxb-replace"><p>${fact('This slot will be replaced:',`${target.title||target.slot} · ${target.slot}`)}${c.identity?fact('Xbox account:',c.identity.gamertag):''}</p><p>The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.</p></div>`:''}
       <p>Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.</p>
-      <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental and not tested on an Xbox yet.</p>
+      <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.</p>
       <div class="row">${!c.keys?button('keys','Download the key file',busy())+keysPicker(busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
     </div>`;
   }
@@ -168,7 +247,7 @@
       <p class="sgxb-tags"><span class="risk caution"><svg aria-hidden="true"><use href="#i-sign-caution"/></svg>Experimental, tested by players, Windows only</span></p>
       <p>Sign in to the Xbox app on this Windows PC. Your console does not need to be connected to this computer.</p>
       <p>Close the game on Xbox and wait for cloud synchronisation before downloading or sending saves.</p>
-      <details class="other-save adv st3-fold"><summary>${ic('chevron-down')}Who tested this</summary><div class="adv-body"><p class="note">Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; and other players who report that it works.</p></div></details></section>
+      <details class="other-save adv st3-fold"><summary>${ic('chevron-down')}Who tested this</summary><div class="adv-body"><p class="note">Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who report that it works.</p></div></details></section>
       <div class="panel sgxb-about st3-ready">
         <h2 class="st3-ready-h">Before you start</h2>
         <ul>
@@ -191,24 +270,24 @@
   }
   function deliveryReceipt(t) {
     if(!t?.saves?.length)return '';
-    const slotName = slot => /^SARC[0-9]{4}$/.test(slot||'') ? (Number(slot.slice(4))===15?'Autosave':`Manual save ${Number(slot.slice(4))+1}`) : slot;
-    return `<section class="sgxb-receipt"><h3>Saves in this send</h3><ul>${t.saves.map(s=>`<li><strong>${esc(slotName(s.slot))}</strong> <span data-no-i18n>${esc(s.title||s.slot)}</span></li>`).join('')}</ul>
+    return `<section class="sgxb-receipt"><h3>Saves in this send</h3><ul>${t.saves.map(s=>`<li><strong>${esc(slotName(s.slot)||s.slot)}</strong> <span data-no-i18n>${esc(s.title||s.slot)}</span></li>`).join('')}</ul>
       ${fact('Cloud verified:',when(t.verifiedAt))}${fact('Last checked:',when(t.checkedAt))}
       ${t.cloudMatch===true?'<p>Cloud copy still matches this send.</p>':t.cloudMatch===false?'<p>The cloud copy no longer matches this send.</p>':''}
       <p>After Xbox finishes syncing, use GTA VI’s Load Game menu to load the save listed here. Continue can load a different slot. Cloud verification does not confirm that the console has loaded it.</p></section>`;
   }
   function sendPage() {
     const c=cloud(), t=c.transfer, job=state.job||{};
-    const sending = busy() && (requestPending || /^xbox-(upload|restore|finish|check)$/.test(job.kind||''));
+    const sending = busy() && (requestPending || /^xbox-(upload|restore|putback|finish|check)$/.test(job.kind||''));
     const pending=t?.status==='finalize_pending';
-    const failed=message || (job.status==='error' && /^xbox-(upload|restore|finish|check)$/.test(job.kind||''));
+    const failed=message || (job.status==='error' && /^xbox-(upload|restore|putback|finish|check)$/.test(job.kind||''));
+    // 1.57.0: another device holds the cloud's lock, and the send waits to ask again (job.wait: the seconds left)
     const lockWait = sending && job.stage==='xbox_lock_wait' && t?.lockWait;
     const activity=job.kind==='xbox-check'?'Checking the cloud copy…':job.kind==='xbox-finish'?'Finishing the cloud handoff…':'Sending to Xbox…';
     const status = lockWait ? `<div class="sgxb-status" role="status">${ic('spinner')}<p>Another device is using this save. Save Garage asks again in ${esc(job.wait ?? 0)} s (try ${esc(t.lockWait.try)} of ${esc(t.lockWait.tries)}).</p><p>Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.</p>${button('stop-wait','Stop waiting')}</div>`
       : sending ? `<p class="sgxb-status">${ic('spinner')}${activity}</p>`
       : pending ? `<div class="callout warn" role="alert"><strong>Cloud handoff is not confirmed</strong><p>Your edited files may be in the cloud, but the release or final check did not finish. Keep the game closed and choose Finish cloud handoff. It verifies the previous send without uploading its files again.</p>${errorDetails()}</div>`
+      : t?.status==='verified' && !failed ? `<p class="sgxb-status sgxb-status--done">${ic('check-circle')}${t.putBack?'Put back and checked: the cloud has the saves you chose. Start GTA VI on the Xbox to load them.':t.restore?'Backup restored and verified in the Xbox cloud.':'Cloud upload completed and verified after releasing the upload lock.'}</p>${t.putBack||t.restore?'':`<p class="sgxb-pct-note">${esc(PCT_NOTE)}</p>`}`
       : t?.status==='error' || t?.status==='cloud_changed' || failed ? `${problemHtml()||problemHtml({code:t?.status==='cloud_changed'?'xbox_cloud_copy_changed':'xbox_cloud_failed'})}${c.canRestore?'<p>If anything was written, Restore backup puts back the saves from before this send.</p>':''}`
-      : t?.status==='verified' ? `<p class="sgxb-status sgxb-status--done">${ic('check-circle')}${t.restore?'Backup restored and verified in the Xbox cloud.':'Cloud upload completed and verified after releasing the upload lock.'}</p>`
       : t?.status==='unconfirmed' ? '<p class="sgxb-status">A previous send was found. Check its cloud copy or finish its handoff to confirm it.</p>'
       : `<p class="sgxb-status">Nothing sent yet.</p>`;
     const why = sending||message||pending ? '' : nothingToSend();
@@ -218,22 +297,24 @@
       ${uploadNotice()}
       <div class="panel sgxb-send">${status}${hint}${deliveryReceipt(t)}
         <div class="row">${pending||t?.status==='unconfirmed'?button('finish','Finish cloud handoff',busy()):''}${t?.id?button('check','Check cloud copy',busy()):''}
-        ${pending||t?.status==='verified'&&!t.restore&&!c.pending?'':button('upload','Send to Xbox',busy()||!!why)}${c.canRestore?button('restore','Restore backup',busy()):''}<button type="button" class="btn quiet" data-xbox-go="platform">Choose your console</button></div>
+        ${pending||t?.status==='verified'&&!t.restore&&!c.pending?'':button('upload','Send to Xbox',busy()||!!why)}${c.canRestore?button('restore','Restore backup',busy()):''}${button('kept-open','Restore an older save',busy())}<button type="button" class="btn quiet" data-xbox-go="platform">Choose your console</button></div>
       </div>`;
   }
   function pageBody() {
     const c=cloud(), disabled=busy();
     if(step==='connect')return intro();
     if(step==='signin')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 2 of 6</span></span><h1>Sign in to Xbox</h1><p>Open the Xbox app to choose or change your account, then check the account here.</p><div class="row">${button('app','Open Xbox app')}${button('signin','Check Xbox account',disabled)}</div>${c.identity?`<div class="panel"><h2>Confirm your Xbox account</h2><p data-no-i18n>${esc(c.identity.gamertag)} · ${esc(c.identity.xuid)}</p><label for="xbox-title">Game</label><select id="xbox-title">${(c.games||[]).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><div class="row">${button('confirm','Use this account',disabled||!c.games?.length)}</div>${!c.games?.length?`<p>${errors.xbox_game_missing}</p>`:c.games[0].inHistory===false?'<p class="note">Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.</p>':''}</div>`:''}</section>`;
-    if(step==='download')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 3 of 6</span></span><h1>Download Xbox saves</h1><p>Download a complete backup of this account’s GTA VI cloud saves.</p><div class="row">${button('download','Download saves',disabled||!c.connected)}</div></section><div class="sgxb-download-content"><button type="button" class="btn" data-xbox-action="folder" ${c.batch?'':'disabled'}>${ic('data')}Open download directory</button><div class="sgxb-timestamp" data-no-i18n>${esc(c.batch||'')}</div><p>${!c.batch?(c.otherDownloads?'No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.':'No download yet'):c.restored?'Last download, kept on this computer. Download saves again before you send if you played since.':'Download complete'}</p></div>${saveList()}`;
-    if(step==='operations')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 4 of 6</span></span><h1>Operations</h1><p>The original download is kept intact. Prepared files belong in its editable folder.</p><div class="row">${button('backup','Save timestamped backup',disabled||!c.batch)}${button('folder','Open download directory',!c.batch)}${button('backup-folder','Open backup directory',!c.backupFolder)}</div><p class="sgxb-path" data-no-i18n>${esc(c.backupFolder||c.folder||'')}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>${saveList()}`;
+    if(step==='download')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 3 of 6</span></span><h1>Download Xbox saves</h1><p>Download a complete backup of this account’s GTA VI cloud saves.</p><div class="row">${button('download','Download saves',disabled||!c.connected)}</div></section><div class="sgxb-download-content"><button type="button" class="btn" data-xbox-action="folder" ${c.batch?'':'disabled'}>${ic('data')}Open download directory</button><div class="sgxb-timestamp" data-no-i18n>${esc(c.batch||'')}</div><p>${!c.batch?(c.otherDownloads?'No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.':'No download yet'):c.restored?'Last download, kept on this computer. Download saves again before you send if you played since.':'Download complete'}</p></div>${saveList()}${keptPanel()}`;
+    if(step==='operations')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 4 of 6</span></span><h1>Operations</h1><p>The original download is kept intact. Prepared files belong in its editable folder.</p><div class="row">${button('backup','Save timestamped backup',disabled||!c.batch)}${button('folder','Open download directory',!c.batch)}${button('backup-folder','Open backup directory',!c.backupFolder)}${button('kept-open','Restore an older save')}</div><p class="sgxb-path" data-no-i18n>${esc(c.backupFolder||c.folder||'')}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>${saveList()}`;
     if(step==='edit')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 5 of 6</span></span><h1>Edit</h1><p>${c.batch?'Open the downloaded story saves in the editor.':'Download Xbox saves first.'}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>`;
     return sendPage();
   }
   function update(st) {
     state=st;
     const c=cloud();
-    revision=JSON.stringify([c,st.job?.id,st.job?.status,st.job?.stage,st.job?.stage==='xbox_lock_wait'?st.job?.wait:null,requestPending,message,understood]);
+    // renderInto already keys on the live request and form flags. A second,
+    // stale copy here would reset an open Story setup on the next idle poll.
+    revision=JSON.stringify([c,st.job?.id,st.job?.status,st.job?.stage,st.job?.stage==='xbox_lock_wait'?st.job?.wait:null]);
     if(!active()&&st.xboxCloudSession&&st.job?.status!=='running'&&!leaving){
       leaving=true;
       bridge?.request('/api/xbox-cloud/leave',{}).finally(()=>{leaving=false;});
@@ -284,7 +365,9 @@
     return '';
   }
   function renderInto(main) {
-    const key=[step,revision,understood,requestPending,message,JSON.stringify(place)].join('|');
+    if(step==='download')keptCheck();
+    if(step==='operations'&&cloud().batch)placeDefaults();
+    const key=[step,revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
     if(main.dataset.xboxKey!==key || !main.querySelector('[data-sgxb-screen]')) {
       main.dataset.xboxKey=key;
       const problem = step==='send'||step==='connect' ? '' : problemHtml();
@@ -292,7 +375,7 @@
       main.innerHTML=`<div class="sgxb-page" data-sgxb-screen="${step}">${navMarkup()}${pageBody()}${step==='operations'&&cloud().batch?setupPanel()+placePanel():''}${note}</div>`;
     }
   }
-  async function perform(action) {
+  async function perform(action, data) {
     // Stop waiting for the cloud's lock (1.57.0): the send's job is running, so this is the one action taken then
     if(action==='stop-wait'){await bridge.request('/api/cancel',{}).catch(()=>{});return;}
     if(requestPending)return;
@@ -302,6 +385,9 @@
     if(['upload','send-edits'].includes(action)){await send(false);return;}
     if(action==='restore'){await send(true);return;}
     if(action==='finish'&&!window.confirm(T(UPLOAD_WARNING)+'\n\nFinish the previous cloud handoff without uploading its files again?'))return;
+    if(action==='kept-open'){openKept();return;}
+    if(action==='kept-more'){keptMore=true;bridge.refresh();return;}
+    if(action==='put-back'){await putBack(data?.keptId);return;}
     // the key file is downloaded by Download the key file, and by Download format keys and open editor when it is missing
     const fetchesKeys = action==='keys' || (action==='editor'&&!cloud().keys);
     requestPending=true;message='';failure=null;lastAction=action;bridge.refresh();
@@ -399,7 +485,7 @@
   const errors={
     xbox_finalize_pending:'The cloud handoff is not confirmed. Keep GTA VI closed and choose Finish cloud handoff; this does not upload the files again.',
     xbox_verify_pending:'The upload lock was released, but the final cloud check did not finish. Choose Finish cloud handoff to check the existing upload.',
-    xbox_cloud_copy_changed:'The cloud copy no longer matches this send. Nothing was overwritten. Check the Xbox account and save slot, then download the current saves before editing again.',
+    xbox_cloud_copy_changed:'The cloud copy no longer matches this send. Check the Xbox account and save slot, then download the current saves before editing again.',
     xbox_no_receipt:'No previous Xbox send was found for this account.',
     xbox_windows_required:'Xbox cloud saves need Windows and the Xbox app.',
     xbox_game_missing:'Save Garage hasn’t checked an Xbox account for GTA VI yet. Choose Check Xbox account, then Use this account.',
@@ -414,6 +500,8 @@
     xbox_no_such_slot:'That slot isn’t in this download any more. Download Xbox saves again.',
     xbox_no_such_save:'Choose a save from the file first.',
     xbox_no_restore:'There is no verified pre-upload backup to restore.',
+    xbox_no_such_backup:'That backup isn’t on this PC any more. Its list is read again now: choose the saves again.',
+    xbox_backup_other_account:'That backup is of another Xbox account. Sign in with that account to put its saves back.',
     xbox_readback_failed:'Cloud readback verification failed.',
     xbox_no_changes:'Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.',
     xbox_sent_already:'No new local edits to send. Use Check cloud copy to confirm the last upload, then load the listed save on Xbox.',
@@ -426,7 +514,8 @@
     xbox_folder_failed:'The backup directory could not be selected.',
     xbox_open_folder_failed:'Save Garage couldn’t open the download folder. Download your Xbox saves again, then try again.',
     xbox_app_not_found:'Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.',
-    xbox_app_missing:'Save Garage couldn’t start inside the Xbox app. Install or update the Xbox app from the Microsoft Store, open it once, then try again.',
+    xbox_app_missing:'The Xbox app isn’t installed for your Windows account. Install it from the Microsoft Store, open it once and sign in, then try again.',
+    xbox_helper_failed:'The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. Security software or a Windows policy most likely blocked it. Allow Save Garage in your antivirus or security app, or start Save Garage once with Run as administrator, then try again.',
     xbox_gaming_services:'The Xbox app’s sign-in parts are missing or out of date. Update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again.',
     xbox_signed_out:'No account is signed in to the Xbox app. Open the Xbox app, sign in with the account that plays GTA VI, then try again.',
     xbox_account_changed:'The Xbox app is now signed in to a different account. Go back to Sign in and start again.',
@@ -438,6 +527,8 @@
     xbox_cloud_denied:'Xbox cloud storage refused this account. Check that it’s the account that owns and plays GTA VI, then sign in again.',
     xbox_cloud_not_found:'Xbox cloud storage has no GTA VI saves for this account yet. On your Xbox, start GTA VI while online and save once, go to Home and wait a minute, then choose Check Xbox account again. Downloads you already made stay on this PC.',
     xbox_cloud_changed:'The cloud save changed after you downloaded it. Download it again, redo your edits, then send.',
+    xbox_save_not_in_cloud:'This save isn’t in your Xbox cloud any more: it may have been deleted on the Xbox, or this download is older than your saves there. Nothing was sent, and no save was changed. Download your Xbox saves again, make your edits on the new download, then send.',
+    xbox_save_ambiguous:'Xbox cloud storage lists this save more than once, so Save Garage can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.',
     xbox_service_busy:'Xbox cloud storage is busy or down right now. Wait a few minutes, then try again.',
     xbox_network:'Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. Check that this computer is online, turn off a VPN or proxy, allow Save Garage in your firewall or antivirus, then try again.',
     xbox_connection_dropped:'The connection to Xbox cloud storage kept breaking off part way, even on a new connection each time. Wait a minute, then try again.',
@@ -451,7 +542,7 @@
     const target=nav&&(nav.dataset.xboxGo||nav.dataset.view);
     if(nav&&!nav.disabled&&(target==='platform'||steps.some(s=>s[0]===target))){e.preventDefault();e.stopImmediatePropagation();go(target);return;}
     const b=e.target.closest('[data-xbox-action]');
-    if(b&&!b.disabled){e.preventDefault();e.stopImmediatePropagation();perform(b.dataset.xboxAction);}
+    if(b&&!b.disabled){e.preventDefault();e.stopImmediatePropagation();perform(b.dataset.xboxAction,b.dataset);}
   },true);
   document.addEventListener('input',e=>{
     if(active()&&e.target.form?.id==='xbox-setup'&&e.target.name==='title'){
@@ -469,8 +560,9 @@
     if(e.target.id==='xbox-place-save'){place.save=Number(e.target.value);bridge?.refresh();}
     if(e.target.id==='xbox-place-slot'){place.container=e.target.value;bridge?.refresh();}
     if(e.target.matches?.('[data-xbox-ack]')){understood=e.target.checked;bridge?.refresh();return;}
+    if(e.target.matches?.('[data-xbox-kept]')){const id=e.target.dataset?.xboxKept, on=new Set(ticked[id]||[]);e.target.checked?on.add(e.target.value):on.delete(e.target.value);ticked[id]=[...on];bridge?.refresh();return;}
     if(e.target.matches?.('[data-xbox-keys-file]')){const f=e.target.files?.[0];e.target.value='';if(f)loadKeys(f);}
   });
   window.SGXboxFlow=Object.freeze({steps,errors,bind:b=>{bridge=b;},update,go,getStep:()=>step,renderInto,
-    renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,saveBarAction,localPanel});
+    renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,saveBarAction,localPanel,openKept});
 })(window,document);

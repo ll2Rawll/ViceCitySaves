@@ -12,12 +12,20 @@
   <link rel="preload" href="fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
+  <!-- colour-vision.css: optional interface colours for colour vision and high contrast (Colours in the top bar) -->
+  <link rel="stylesheet" href="colour-vision.css">
+  <!-- appearance.css: the optional light theme and larger text sizes (Display in the top bar) -->
+  <link rel="stylesheet" href="appearance.css">
   <!-- three.js (ui/vendor/three, MIT) for View in 3D (viewer3d.js) and the Teleport
        tab's map (teleport-map.js), each loaded only when it opens; the server's
        Content-Security-Policy allows this import map by its hash -->
   <script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
   <!-- boot-check.js first, not deferred: stand-ins for older Safari, and the card that says why the page stayed empty -->
   <script src="boot-check.js"></script>
+  <!-- colour-vision.js next, not deferred: a chosen set of colours is on <html> before the page is drawn -->
+  <script src="colour-vision.js"></script>
+  <!-- appearance.js next, not deferred: a chosen theme and text size are on <html> before the page is drawn -->
+  <script src="appearance.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
   <script defer src="discord-invite.js"></script>
@@ -26,10 +34,12 @@
   <link rel="stylesheet" href="platform-choice.css">
   <link rel="stylesheet" href="xbox-cloud.css">
   <link rel="stylesheet" href="mm-studio.css">
+  <link rel="stylesheet" href="mm-studio-mymods.css" disabled>
   <link rel="stylesheet" href="map3d/map3d.css" data-lm3-css>
   <script defer src="platform-choice.js"></script>
   <script defer src="xbox-download.js"></script>
   <script defer src="garmentsearch.js"></script>
+  <script defer src="favpieces.js"></script>
   <script defer src="sharecode2-data.js"></script>
   <script defer src="sharecode2.js"></script>
   <script defer src="outfitshare.js"></script>
@@ -118,10 +128,12 @@
     <symbol id="i-sign-in" viewBox="0 0 24 24" data-rtl="flip"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></g></symbol>
     <symbol id="i-sign-tested" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2.6" fill="#35c26d"/><rect x="3.3" y="3.3" width="9.4" height="9.4" rx="1.4" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="1.2"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></g></symbol>
+    <symbol id="i-sun-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></g></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8Z"/><path d="M5 3v3"/><path d="M3.5 4.5h3"/><path d="M19 17v3"/><path d="M17.5 18.5h3"/></g></symbol>
     <symbol id="i-spinner" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></g></symbol>
     <symbol id="i-stats" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></g></symbol>
     <symbol id="i-strength" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42Z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></g></symbol>
     <symbol id="i-time" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g></symbol>
@@ -156,9 +168,12 @@
       <div class="mast-side">
         <div class="status" id="status" aria-live="polite"></div>
         <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
+        <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
+        <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
         <button class="mast-pill find-pill" id="find-pill" aria-label="Search features" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Search anything</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
         <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
         <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>
+        <a class="mast-pill" id="vip-pill" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip" aria-label="Get VIP on the Save Garage Discord" title="Get VIP on the Save Garage Discord"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg><span class="mast-pill-label" data-no-i18n>VIP</span></a>
         <label class="lang" data-no-i18n><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><select id="lang" aria-label="Language"></select></label>
       </div>
     </div>
@@ -176,7 +191,7 @@
     <p class="vc-fork-notice" data-no-i18n>ViceCitySaves is a modified version of Save Garage, not the official one. Not made, checked or supported by NotHGM.</p>
     <p class="credit">GTA VI artwork © Rockstar Games. Save Garage is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive. <button class="link" type="button" data-act="go" data-view="credits">Credits</button></p>
     <div class="foot-row">
-      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and official releases</a> <button class="link support-link" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the project</button></span></span>
+      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and official releases</a> <button class="link support-link" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the project</button> <a class="support-link vip-link" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg>Get VIP</a></span></span>
       <span class="foot-actions"><button class="link" type="button" data-act="go" data-view="help">Help</button><span id="version"></span><button class="link" id="quit" type="button" hidden>Quit ViceCitySaves</button></span>
       <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
     </div>

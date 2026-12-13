@@ -57,7 +57,7 @@ vehicle still crashes, restore a save from before the wheel swap and retain the
 affected copy for diagnosis.
 
 Upstream research reviewed:
-[My Mods documentation](https://github.com/expcodes/save-garage/blob/2740dc02304e77296f329c8640db0dd16d676741/MY-MODS.md).
+[expcodes’ Merge Cars documentation](https://github.com/expcodes/save-garage/blob/2740dc02304e77296f329c8640db0dd16d676741/MY-MODS.md).
 It reports limited PS5 fitment tests with discrepancies from the preview; it does
 not establish a universal monster-wheel conversion or a verified fix for this
 Xbox crash. The earlier [vehicle research](VICECITYSAVES-VEHICLE-RESEARCH.md)

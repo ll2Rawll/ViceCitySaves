@@ -50,7 +50,7 @@ def main():
         original = fixture()
         source = Path(tmp) / 'SARC0001'
         source.write_bytes(original)
-        browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+        browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1050})
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -79,6 +79,8 @@ def main():
                     style='#pending, #route, [data-edit-nav] { visibility:hidden !important; }')
         page.set_viewport_size({'width': 1440, 'height': 1050})
         page.locator('#ga-tab-merge').click()
+        page.locator('[data-act="st-cat"][data-cat="more"]').click()
+        page.locator('[data-act="st-exit"][data-to="merge"]').click()
         page.locator('[data-act="pm-tab"][data-tab="wheels"]').click()
         expect(page.locator('.vc-wheel-guide')).to_contain_text('does not write suspension height')
         # Real hosted catalogue, no mocked game assets. Exact hashes verified in its Marshall entry.
@@ -129,6 +131,8 @@ def main():
         offline.goto(args.url)
         offline.locator('[data-act="tab"][data-tab="garage"]').first.click()
         offline.locator('#ga-tab-merge').click()
+        offline.locator('[data-act="st-cat"][data-cat="more"]').click()
+        offline.locator('[data-act="st-exit"][data-to="merge"]').click()
         offline.locator('[data-act="pm-tab"][data-tab="wheels"]').click()
         expect(offline.locator('.mm-empty')).to_contain_text('no wheel parts can be selected')
         offline.close()

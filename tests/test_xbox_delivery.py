@@ -41,6 +41,74 @@ class Delivery(T.Base):
         assert self.c.transfer['consoleLoaded'] is False
         assert self.c.transfer['verifiedAt']
 
+    def test_case_change_keeps_editor_receipt_and_restore_on_cloud_name(self):
+        save = self.edited()
+        slot = T.app.STATE['slots'][0]
+        storage = self.c.storage
+        original = save['container']
+        current = original.lower()
+        storage.entries[current] = storage.entries.pop(original)
+        storage.versions[current] = storage.versions.pop(original)
+        self.c.upload()
+        self.c.check_transfer()
+        assert self.c.transfer['saves'] == [
+            {'container': current, 'slot': save['slot'], 'title': save['title']}]
+        assert self.c.restore_point[1] == [current]
+        assert self.c.public()['pending'] == 0
+        assert T.app.STATE['slots'][0]['xboxContainer'] == current
+        T.app.job_patch(slot['file'], self.cash_edit(slot, 1234))
+        self.c.upload()
+        self.c.upload(restore=True)
+        assert storage.writes == [current] * 3
+        assert self.c.transfer['status'] == 'verified'
+
+    def test_putback_handoff_survives_restart_and_remains_undoable(self):
+        save = self.edited()
+        older = 'd-' + self.c.batch.name
+        self.c.upload()
+        edited = (self.c.batch / self.c.saves[0]['original']).read_bytes()
+        with patch.object(self.c.storage, 'release_lock', side_effect=OSError('synthetic timeout')):
+            with pytest.raises(errors.CodedError) as err:
+                self.c.put_back(older, [save['container']])
+        assert err.value.code == 'xbox_finalize_pending'
+        writes = list(self.c.storage.writes)
+        restarted = Controller(T.app)
+        restarted.storage = self.c.storage
+        restarted.load_transfer()
+        assert restarted.transfer['putBack'] == older
+        assert restarted.transfer['status'] == 'finalize_pending'
+        assert restarted.public()['canRestore']
+        restarted.finish_transfer()
+        assert restarted.transfer['status'] == 'verified'
+        assert restarted.transfer['saves'][0]['title'] == save['title']
+        assert restarted.storage.writes == writes
+        restarted.upload(restore=True)
+        assert restarted.storage.writes == writes + [save['container']]
+        path = self.c.root / 'transfers' / restarted.transfer['id'] / 'after-upload'
+        data = next(a for c in read_json(path / 'backup.json')['containers']
+                    if c['container']['fileName'] == save['container']
+                    for a in c['atoms'] if a['name'] == T.app.xboxsave.BLOB_DATA)
+        assert (path / data['path']).read_bytes() == edited
+        restarted.storage = None
+
+    def test_slot_removed_at_release_is_not_a_preflight_refusal(self):
+        save = self.edited()
+        storage = self.c.storage
+        release = storage.release_lock
+
+        def remove(uploaded=False):
+            release(uploaded)
+            del storage.entries[save['container']], storage.versions[save['container']]
+
+        with patch.object(storage, 'release_lock', remove):
+            with pytest.raises(errors.CodedError) as err:
+                self.c.upload()
+        assert err.value.code == 'xbox_cloud_copy_changed'
+        assert self.journal()['outcome'] == 'cloud-changed'
+        assert storage.writes == [save['container']]
+        assert not self.c.transfer['cloudMatch']
+        assert self.c.public()['canRestore']
+
     def test_failed_release_never_reports_success_and_retry_does_not_reupload(self):
         self.edited()
         self.fail_release()
@@ -236,7 +304,17 @@ globalThis.document={addEventListener:(k,f)=>handlers[k]=f,documentElement:{lang
 ''' + js + r'''
 const F=window.SGXboxFlow;
 F.bind({refresh(){},hasDrafts:()=>false,request:async (path,body)=>{calls.push({path,body});return {};}});
+// An idle state poll must not erase an open local setup after acknowledgement.
+const idle={xboxCloud:{connected:true,batch:'test',keys:true,saves:[{container:'A',slot:'SARC0003'},{container:'B',slot:'SARC0015'}]},job:{}};
+F.update(idle);
 handlers.change({target:{id:'',matches:()=>true,checked:true}});
+F.go('operations');
+const panel={dataset:{},innerHTML:'',querySelector:()=>true};
+F.renderInto(panel);
+assert(panel.innerHTML.includes('id="xbox-setup"'));
+panel.innerHTML='setup being edited';
+F.update(idle);F.renderInto(panel);
+assert.equal(panel.innerHTML,'setup being edited');
 const cloud={connected:true,batch:'test',pending:0,sent:true,transfer:{id:'1'.repeat(32),status:'finalize_pending',saves:[{slot:'SARC0003',title:'<Mission>'},{slot:'SARC0015',title:'End of the Road'}]}};
 const main={dataset:{},innerHTML:'',querySelector:()=>null};
 const show=(status,job={})=>{cloud.transfer.status=status; F.update({xboxCloud:cloud,job});F.go('send');F.renderInto(main);return main.innerHTML;};

@@ -11,7 +11,7 @@ from .common import ToolError,read_json,require_gta6,write_json,safe_file,sha,ca
 from .storage import atoms_of,rebuild_manifest,reference_fingerprint
 
 
-def prepare(workspace,selected,mode,directory):
+def prepare(workspace,selected,mode,directory,*,put_back=None):
     if mode not in ('edited','restore'):raise ToolError('Unknown upload mode')
     workspace=Path(workspace).resolve();w,b=workspaces.load(workspace)
     names=list(dict.fromkeys(selected))
@@ -20,8 +20,10 @@ def prepare(workspace,selected,mode,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=False)
     plan={'schema':1,'id':uuid.uuid4().hex,'mode':mode,'workspace':str(workspace),
           'backup_sha256':sha((workspace/'backup.json').read_bytes()),'target':b['target'],'containers':[],'createdAt':now()}
+    if put_back is not None:
+        plan['putBack'] = put_back
     for name in names:
-        original=select_container(b,name)
+        original=select_container(b,name,'download')
         files=next(c['files'] for c in w['containers'] if c['name']==name);changes=[]
         for f in files:
             a=next(a for a in original['atoms'] if a['name']==f['name'])
@@ -47,7 +49,7 @@ def validate_plan(directory):
     seen=set();new_ids=set()
     for container in p['containers']:
         if container['name'] in seen:raise ToolError('Duplicate planned container')
-        seen.add(container['name']);c=select_container(b,container['name']);old={a['name']:a for a in c['atoms']}
+        seen.add(container['name']);c=select_container(b,container['name'],'download');old={a['name']:a for a in c['atoms']}
         changes=container['changes']
         if not changes or len({a['name'] for a in changes})!=len(changes):raise ToolError('Empty or duplicate planned changes')
         files={f['name']:f['path'] for x in w['containers'] if x['name']==container['name'] for f in x['files']}
@@ -116,7 +118,12 @@ def execute(storage,directory,after_path,progress=lambda *args,**kwargs:None,wai
         preflight={}
         ids={a['atom'].split(',')[0].lower() for c in fresh['containers'] for a in c['atoms']}
         for entry in plan['containers']:
-            before=select_container(fresh,entry['name']);old=select_container(source,entry['name'])
+            # the save's container in the list just read from the cloud (backup.select_container, 1.58.0): one that
+            # differs from the download's name in upper/lower case only is taken for a send of edits alone, where the
+            # checks below then require its version and manifest to be exactly the download's
+            before=select_container(fresh,entry['name'],'cloud',fold_case=plan['mode']=='edited')
+            old=select_container(source,entry['name'],'download')
+            if before['container']['fileName']!=entry['name']:record('CloudNameCase',name=entry['name'],cloud=before['container']['fileName'])
             if not before.get('etag'):raise ToolError('The server returned no version; upload refused')
             if {a['name'] for a in before['atoms']}!={a['name'] for a in old['atoms']}:raise ToolError('The cloud file set differs from this backup')
             if plan['mode']=='edited':
@@ -127,7 +134,7 @@ def execute(storage,directory,after_path,progress=lambda *args,**kwargs:None,wai
             if any(a['atom'].split(',')[0].lower() in ids for a in entry['changes']):raise ToolError('New object identifier conflicts with an existing cloud object')
             preflight[entry['name']]=before
         for entry in plan['containers']:
-            name=entry['name'];before=preflight[name]
+            before=preflight[entry['name']];name=before['container']['fileName']    # the cloud's own name for it
             current,response=storage.manifest(name);old=read_json(safe_file(directory/'before-upload',before['manifest_path']))
             etag=response.headers.get('etag') or before['etag']
             if canonical(current)!=canonical(old) or etag!=before['etag']:raise ToolError('Concurrent cloud modification; no further save will be written')
@@ -177,7 +184,12 @@ def _complete(storage,directory,journal,after_path,record):
     try:
         fresh=backup(storage,after_path)
         for entry in journal['containers']:
-            actual=select_container(fresh,entry['name'])
+            try:
+                actual=select_container(fresh,entry['name'],'cloud')
+            except errors.CodedError as exc:
+                # The write already happened. A missing or ambiguous slot now is
+                # a failed verification, not a preflight refusal to write.
+                raise errors.CodedError('xbox_cloud_copy_changed', 'The uploaded slot is no longer unique in the cloud.') from exc
             manifest=read_json(safe_file(after_path,actual['manifest_path']))
             actual_files={a['name']:{'size':a['size'],'sha256':a['sha256']} for a in actual['atoms']}
             if reference_fingerprint(manifest)!=reference_fingerprint(entry['intended']) or actual_files!=entry['expected']:
@@ -190,7 +202,7 @@ def _complete(storage,directory,journal,after_path,record):
     except Exception as exc:
         journal['outcome']='cloud-changed' if getattr(exc,'code',None)=='xbox_cloud_copy_changed' else 'verification-pending'
         record('PostReleaseVerificationFailed',error_type=type(exc).__name__)
-        if isinstance(exc,errors.CodedError):raise
+        if journal['outcome']=='cloud-changed':raise
         raise errors.CodedError('xbox_verify_pending', 'The upload lock was released, but the final cloud read-back did not finish.') from exc
 
 

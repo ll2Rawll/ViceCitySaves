@@ -33,6 +33,10 @@ modules += collect_submodules('poc')
 modules += sorted(p.stem for p in (root / 'engine' / 'workers').glob('*.py'))
 modules += ['webview.platforms.winforms', 'webview.platforms.edgechromium', 'clr', 'pythonnet']
 data = [(str(root / name), name) for name in ('ui', 'vendor')]
+# charlooks opens this table relative to its frozen module, at the bundle root.
+data += [(str(root / 'engine' / 'bodysliders.json'), '.')]
+# dt_metadata can also load as a compiled module rather than via vendor/.
+data += [(str(root / 'vendor' / 'poc' / 'templates'), 'poc/templates')]
 data += [(str(root / 'engine' / 'workers'), 'engine/workers'),
          (str(root / 'engine' / 'xbox_cloud' / 'windows'), 'xbox_cloud/windows')]
 data += [(str(root / name), '.') for name in

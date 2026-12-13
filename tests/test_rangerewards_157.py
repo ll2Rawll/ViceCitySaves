@@ -6,7 +6,7 @@ the unlock lists, placed by the id's low 16 bits. Checked here:
   * the rewards are given on completion (the shooting ranges line and the rewards in one edit);
   * applying again changes nothing, and a reward already given (on either character) is never given again;
   * a save already at gold without them is offered them by Apply again (reapply.py), and afterwards not;
-  * the refusals; the page and all 13 languages;
+  * the refusals; the page and all 14 languages;
   * on the development machine's saves, when present: the write lands every id where VIC's game-written lists hold it,
     and the reward table is the game's award catalogue."""
 import json
@@ -31,7 +31,7 @@ from test_guns_copy_recipes import make_save
 from test_guns_standout import player, K_AW, K_IDS, K_CNT
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 B0, B1 = 0x6df5d2cf, 0x7f587594                     # the unlock lists' blocks 0 and 1 (2 and 3 are always empty)
 B2, B3 = 0x038b7dfc, 0x84ca8078
 OTHER_AWARDS = [0xbc4dc457, 0xc3366103]
@@ -107,7 +107,7 @@ class Table(unittest.TestCase):
         self.assertTrue(all(RR.block_of(u) is not None for u in ALL_UNLOCKS))   # none falls in the blocks' gap
         kinds = [k for _, _, k, _ in RR.REWARDS]
         self.assertEqual((kinds.count('gun'), kinds.count('finish'), kinds.count('wrap'), kinds.count('tattoo')), (2, 3, 5, 2))
-        # the exclusive guns' purchase awards and the Hillinger M306 TMR's story award are not range rewards
+        # the exclusive guns' purchase awards and the Hillinger M306 TMR (the game's own, #378) are not written
         for a in (0xe15eae81, 0x14994e3a, 0x7ca7119e):
             self.assertNotIn(a, RR.AWARDS)
 

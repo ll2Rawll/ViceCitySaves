@@ -2,7 +2,7 @@
 [data-product="vicecitysaves"] .st {
   --st-gap: 10px;
   --st-row-h: 38px;
-  grid-template-columns: minmax(19rem, .88fr) minmax(24rem, 1.12fr);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
   grid-template-rows: auto auto minmax(0, 1fr);
   padding: 12px !important;
   gap: 10px;
@@ -10,7 +10,7 @@
 }
 [data-product] .st-top {
   grid-column: 1 / -1; grid-row: 1;
-  min-height: 46px; padding: 4px 8px; gap: 10px;
+  min-height: 46px; padding: 4px 8px; gap: 10px; flex-wrap: wrap;
   border: 0; box-shadow: none; background: transparent;
 }
 [data-product] .st-brand { font-size: 19px; letter-spacing: -.5px; }
@@ -48,7 +48,7 @@
 [data-product] .st-rail-b { min-height: 34px; border-radius: 6px; padding: 4px 6px; }
 [data-product] .st-rail-t { font-size: 11px; }
 [data-product] .st-rail-b.is-on { background: var(--sg-surface-2); border-color: var(--sg-text-accent); box-shadow: none; }
-[data-product] .st-list { padding: 6px 12px 14px; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+[data-product] .st-list { padding: 6px 12px 14px; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
 [data-product] .st-list.st-down { grid-template-columns: 1fr 1fr; }
 [data-product] .st-gh { margin: 10px 0 2px; font-size: 12px; }
 [data-product] .st-row, [data-product] .st-opt { border-radius: 7px; padding: 7px 9px; min-height: 38px; }
@@ -66,8 +66,36 @@
 .vc-view-settings > div { display: grid; gap: 10px; padding-top: 12px; }
 .vc-view-settings select { max-width: 100%; }
 [data-st-empty] { white-space: nowrap; margin: 0; font-size: 12px; color: var(--sg-text-3); }
+/* Workshop supplies its own dark palette even when Display is set to Light. */
+:root:has(> head > link[href^="mm-studio-mymods.css"]:not([disabled])) .st {
+  color-scheme: dark;
+  --sg-bg: var(--st-bg);
+  --sg-surface-1: var(--st-pane);
+  --sg-surface-2: var(--st-pane-hi);
+  --sg-text-1: var(--st-text);
+  --sg-text-2: var(--st-text);
+  --sg-text-3: var(--st-dim);
+  --sg-text-accent: var(--st-acc);
+  --sg-input-bg: var(--st-bg);
+  --sg-line-1: var(--st-line);
+  --sg-line-2: var(--st-line-hi);
+}
+/* The HQ importer, saved builds and the standard shop share the same compact shell. */
+[data-product] .st-top .st-title { flex: 1 1 0; padding-inline-start: 10px; }
+[data-product] .st-top .st-sp { flex: none; }
+[data-product] .st-top .st-switch { margin: 0; min-width: 0; }
+[data-product] .st-top .st-switch input { flex: none; }
+[data-product] .st-gbar { gap: 6px; margin: 0 8px 6px; min-width: 0; }
+[data-product] .st-gbar .st-search, [data-product] .st-imp-path .st-search { min-width: 0; }
+[data-product] .st-view-card { grid-template-columns: minmax(0, 1fr); }
+[data-product] .st-view-card .m3d-opt { flex-wrap: wrap; gap: 6px; }
+[data-product] .st-view-card select { max-width: 100%; min-width: 0; }
+[data-product] .st-view-card input[type="checkbox"] { flex: none; }
+@media (max-width: 980px) {
+  [data-product] .st-top :is(.st-impb,.st-save) { font-size: 0; gap: 0; padding: 6px 10px; }
+}
 @media (max-width: 1100px) {
-  [data-product] .st { grid-template-columns: minmax(16rem, .8fr) minmax(22rem, 1.2fr); }
+  [data-product] .st { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   [data-product] .st-kicker, [data-product] .st-top .risk { display: none; }
   [data-product] .st-count { display: inline; font-size: 11px; }
   [data-product] .st-strip { grid-template-columns: 150px minmax(0, 1fr) 100px; }
@@ -90,6 +118,18 @@
   [data-product] .st-cams button { min-width: 32px; min-height: 32px; }
   [data-product] .st-row, [data-product] .st-opt { min-height: 44px; }
   [data-product] .st-cams .st-solo { padding: 0 7px; }
+}
+@media (max-width: 540px) {
+  [data-product] .st-top { gap: 4px; padding: 0; }
+  [data-product] .st-top .st-brand { display: none; }
+  [data-product] .st-top :is(.st-icon, .st-impb, .st-save) {
+    width: clamp(33px, 10vw, 44px); min-width: 0; min-height: 42px; padding: 0;
+  }
+  [data-product] .st-top .st-done { padding: 6px 9px; min-height: 42px; gap: 4px; }
+  [data-product] .st-top .st-switch { order: 1; flex-basis: 100%; }
+  [data-product] .st-top .st-sp { display: none; }
+  [data-product] .st-top .st-help, [data-product] .st-top:not(:has(.st-help)) .st-ur { margin-inline-start: auto; }
+  [data-product] .st-list.st-down { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-product] .st * { scroll-behavior: auto !important; transition: none !important; }

@@ -1,8 +1,20 @@
 # Download website validation
 
+## v0.9.0 release links and browser check
+
+On 13 December 2026 the local Pages site passed `scripts/check_download_site.py` in Chromium under the `/ViceCitySaves/` path. The check reads the app and engine versions from [VICECITYSAVES.json](../VICECITYSAVES.json). It compared the Windows installer, source ZIP, setup folder and release links with v0.9.0, and the engine label with Save Garage 1.60.1.
+
+- The layout fit 320, 360, 390, 768, 1024, 1440 and 1920 px.
+- All three setup panels, the tour, keyboard navigation, clipboard fallback, motion preferences, FAQ and no-JavaScript checks passed.
+- All 201 reserve totals balanced. Chromium reported no uncaught JavaScript errors or failed local requests.
+
+This run checked the links locally. Live release assets, accessibility scans and in-game behaviour require separate checks.
+
+## Earlier v0.4.0 site
+
 Checked on 9 December 2026 against the static site in `website/`, using real headless Chromium with Playwright. This report concerns the download website, not console/gameplay compatibility.
 
-## Result
+### Result
 
 - No horizontal page overflow at **320, 360, 390, 768, 1024, 1440 and 1920px**. Headline, download controls, planner, platform tabs and FAQ fit the viewport.
 - **201 totals** from $0 to $50 million in $250,000 increments preserve the combined amount, keep checking at or below $2 million, and represent pending funds as exact $1 million payments. The $50 million case shows $2 million checking and 48 pending payments. This is a demonstration; it does not edit saves.

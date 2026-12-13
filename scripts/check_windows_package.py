@@ -10,6 +10,7 @@ import tempfile
 import time
 import urllib.request
 import urllib.error
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,6 +154,18 @@ def check(installer):
                                     text=True, encoding='utf-8', timeout=30)
             assert 'usage:' in worker.stdout and '--entry-id' in worker.stdout
             report['checks'].append('Packaged transfer worker loads through --mod without external Python')
+            # Build only local metadata, without an account, connection, or console.
+            sample_image = base / 'SARC0003'
+            sample_image.write_bytes(b'Synthetic transfer smoke test')
+            db, manifest = base / 'metadata.db', base / 'manifest.json'
+            subprocess.run([str(exe), '--mod', 'poc.dt_metadata', '--output', str(db),
+                            '--user-id', '00000001', '--title-id', 'PPSA00001', '--assets', str(base / 'assets'),
+                            '--external-image', str(sample_image), '--manifest-output', str(manifest)],
+                           cwd=base, env=env, check=True, capture_output=True, timeout=30)
+            assert db.read_bytes().startswith(b'SQLite format 3\0')
+            row, = json.loads(manifest.read_text('utf-8'))['65536']['files']
+            assert row['file'] == sample_image.name and row['size'] == sample_image.stat().st_size
+            report['checks'].append('Packaged metadata worker creates a local transfer database and manifest from its template')
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1', 0))
                 port = sock.getsockname()[1]
@@ -181,6 +194,7 @@ def check(installer):
                     time.sleep(0.5)
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
             assert state['version'] == metadata['upstreamVersion']
+            assert not state.get('uiMissing'), state['uiMissing']
             assert b'data-st-owned-q' in request('/app.js') and b'.vc-car-finder' in request('/modshop.css')
             app_script = request('/app.js')
             assert b'window.SGXboxFlow.saveBarAction(' in app_script
@@ -204,6 +218,12 @@ def check(installer):
             assert opened['localEdit'] and opened['slots'], opened
             assert request('/api/local-file?selectionId=' + opened['selectionId']) == sample
             report['checks'].append('Synthetic save import and byte-identical export through the installed app')
+            # A missing or misplaced JSON file silently disables sliders in a frozen charlooks module.
+            slot_query = urllib.parse.urlencode({'file': opened['slots'][0]['file']})
+            items = json.loads(request('/api/items?' + slot_query))
+            sliders = json.loads((ROOT / 'engine' / 'bodysliders.json').read_text('utf-8'))['sliders']
+            assert sliders and items['charLooks']['sliders'] == sliders, 'Incomplete installed body sliders'
+            report['checks'].append(f'Installed editor exposes all {len(sliders)} body sliders with their original options')
             cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
             change = {'inv': cash['inv'], 'idx': cash['idx'], 'kind': 'cash',
                       'value': cash['value'], 'newValue': cash['value'] + 1}

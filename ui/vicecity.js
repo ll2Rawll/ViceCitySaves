@@ -2,9 +2,7 @@
 (() => {
   'use strict';
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  // The redesign is intentionally dark, including for returning users of the old light default.
-  document.documentElement.dataset.vcTheme = 'dark';
-  document.querySelector('meta[name="theme-color"]').content = '#121514';
+  // appearance.js owns the user's theme, text size and browser theme colour.
   document.querySelector('.vc-topbar').append(document.querySelector('#status'));
   // Match keyboard semantics to the responsive editor index.
   const syncToolIndex = () => {

@@ -15,7 +15,10 @@ export const STYLE_TAGS = Object.freeze([['everyday', 'Everyday'], ['street', 'S
   ['dark', 'Dark'], ['bright', 'Bright'], ['story', 'Story']]);
 // the rail's sections: [key, English label]
 export const SOURCES = Object.freeze([['story', 'Story looks'], ['save', 'In this save'], ['mine', 'My looks'], ['favs', 'Favourites'], ['recent', 'Recent']]);
+// lane F's own: each section's icon, its title in the icons rail (looks.css, under 120 px)
+const SOURCE_ICONS = Object.freeze({story: 'flag', save: 'save', mine: 'hanger', favs: 'heart', recent: 'time'});
 export const RECENT_MAX = 30;
+export const FAVS_MAX = 500;                       // favourite pieces kept in this browser (ui/favpieces.js MAX)
 export const KEYS = Object.freeze({looks: 'sg-wdx-looks', favs: 'sg-wdx-favs', recent: 'sg-wdx-recent'});   // localStorage
 // lane F's own (not in the contract's block, read by nobody else)
 export const LOOKS_MAX = 200;                       // My looks kept in this browser
@@ -141,7 +144,7 @@ export function create(ctx = {}) {
   const cache = {story: {}, save: {}};                  // who -> Promise<[Look]>
   const thumbs = new Map();                             // look id -> data URL (story and save looks, this session)
   // hdLook: the story look shown whole in high detail on the stage (viewer.showLook), until anything is put on
-  const view = {open: null, q: '', shown: PAGE, tag: '', panel: null, removed: null, rename: null, more: null, busy: '', cmp: null, hdLook: null};
+  const view = {open: null, q: '', shown: PAGE, tag: '', panel: null, removed: null, rename: null, more: null, busy: '', cmp: null, hdLook: null, backup: false};
   let pool = null;                                      // Randomise's pieces by group: {who, n, groups: {key: [Item]}}
   let queue = Promise.resolve();                        // viewer work (dress, render, restore) one job at a time
   let alive = true;
@@ -284,12 +287,14 @@ export function create(ctx = {}) {
   }
 
   // ---- favourites and recents
-  function favourite(kind, id, on = true) {
+  // a piece is favoured per character, in the colour it was given in (its id is that colour's): {id, who, at}, newest
+  // first, the same record the classic Outfit editor's hearts read and write (ui/favpieces.js, 1.58.0)
+  function favourite(kind, id, on = true, w = who()) {
     const f = favsOf();
     if (kind === 'item') {
       if (!HEX8.test(id || '')) return false;
-      f.items = f.items.filter(x => x.id !== id);
-      if (on) f.items.unshift({id, who: who()});
+      f.items = f.items.filter(x => !(x?.id === id && (!x.who || x.who === w)));
+      if (on) f.items = [{id, who: w, at: Date.now()}, ...f.items].slice(0, FAVS_MAX);
     } else if (kind === 'look') {
       const lk = typeof id === 'object' ? toLook(id, id.source || 'mine', id.who) : null, key = lk ? lk.id : String(id || '');
       if (!key) return false;
@@ -303,10 +308,20 @@ export function create(ctx = {}) {
     draw();
     return ok;
   }
-  function isFavourite(kind, id) {
+  function isFavourite(kind, id, w = who()) {
     const f = favsOf();
-    return kind === 'item' ? f.items.some(x => x.id === id) : kind === 'look' ? f.looks.some(x => x.id === id) : false;
+    return kind === 'item' ? f.items.some(x => x?.id === id && (!x.who || x.who === w)) : kind === 'look' ? f.looks.some(x => x.id === id) : false;
   }
+  // the character's favourite pieces (garment ids, each the colour it was favoured in), newest first; kind 'look': the
+  // favourite looks' ids
+  function favourites(kind = 'item', w = who()) {
+    const f = favsOf();
+    if (kind === 'look') return f.looks.filter(l => l?.who === w).map(l => l.id);
+    const seen = new Set();
+    return f.items.filter(x => HEX8.test(x?.id || '') && (!x.who || x.who === w) && !seen.has(x.id) && seen.add(x.id)).map(x => x.id);
+  }
+  // a heart pressed here (the rail's pieces) or favourites imported: Browse and the Wearing strip hear it on the bus
+  const told = (id, on) => emit('item:fav', {id, on, from: NAME});
   function remember(kind, x) {
     const r = recentOf();
     if (kind === 'item') { r.items = [{id: x, who: who()}, ...r.items.filter(y => y.id !== x)].slice(0, RECENT_MAX); }
@@ -501,7 +516,8 @@ export function create(ctx = {}) {
     }
     if (names.size !== before && alive) { draw(); drawCompare(); }
   }
-  const pieceName = id => { const n = name(id); return n ? esc(n) : `0x${esc(id.toUpperCase())}`; };
+  // a piece nobody has named yet says so in the page's language (1.60.0: no raw codes; it sits in data-no-i18n)
+  const pieceName = id => { const n = name(id); return esc(n || t('Piece (no name yet)')); };
   const countText = n => (n === 1 ? '1 piece' : `${n} pieces`);
   const mb = b => `${(b / 1048576).toFixed(1)} MB`;
 
@@ -556,6 +572,55 @@ export function create(ctx = {}) {
   const empty = {story: 'No story looks for this character yet.', save: 'Open a save to see its outfits here.', mine: 'Nothing saved yet. Dress up, then press Save this look.',
     favs: 'Press the heart on a look or a piece to keep it here.', recent: 'Looks and pieces you try show up here.'};
 
+  // ---- the favourites file (ui/favpieces.js): favourites stay in this browser, so they are carried as a file or text
+  const FP = () => globalThis.SGFavPieces || null;
+  function backupHtml() {
+    if (!FP()) return '';
+    return `<details class="wdx-lk-backup" ${view.backup ? 'open' : ''}><summary data-wdx-lk-act="backup">${ICON('download')}<span>Back up or move favourites</span></summary>
+      <p class="wdx-lk-note">Favourites stay in this browser. Keep a copy, or move them to another computer or browser.</p>
+      <span class="wdx-lk-row"><button type="button" class="btn small quiet" data-wdx-lk-act="fav-file">${ICON('download')}<span>Download favourites</span></button>
+        <button type="button" class="btn small quiet" data-wdx-lk-act="fav-copy">${ICON('copy')}<span>Copy favourites</span></button>
+        <label class="btn small quiet">${ICON('upload')}<span>Open a favourites file</span><input type="file" accept=".json,application/json" class="vh" data-wdx-lk-favfile></label></span>
+      <label class="wdx-lk-field"><span>Paste favourites here</span><textarea rows="2" spellcheck="false" data-wdx-lk-favtext data-no-i18n></textarea></label>
+      <span class="wdx-lk-row"><button type="button" class="btn small" data-wdx-lk-act="fav-import">${ICON('upload')}<span>Import favourites</span></button></span>
+    </details>`;
+  }
+  function favFile() {
+    const F = FP();
+    if (!F || typeof document === 'undefined') return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([F.exportText(local())], {type: 'application/json'}));
+    a.download = F.fileName(); a.className = 'vh';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Favourites file saved to your downloads.', 'ok');
+  }
+  function favCopy() {
+    const F = FP();
+    if (!F) return;
+    const text = F.exportText(local());
+    const fail = () => toast('Couldn’t copy the favourites. Use Download favourites instead.', 'error');
+    const done = () => toast('Favourites copied. Paste them into Save Garage on another computer or browser.', 'ok');
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
+  }
+  // add a file's or a pasted text's favourites to this browser's (the result, for the tests)
+  function favImport(text) {
+    const F = FP();
+    if (!F) return null;
+    const r = F.importText(local(), text);
+    if (!r.ok) toast(r.code === 'fav_room' ? 'This browser has no room left for more favourites.' : 'That isn’t a Save Garage favourites file.', 'error');
+    else if (!r.pieces && !r.looks) toast('Nothing new to import: you have these favourites already.');
+    else {
+      const n = r.pieces + r.looks;
+      toast(n === 1 ? 'Imported 1 favourite.' : `Imported ${n} favourites.`, 'ok');
+      const box = body?.querySelector('[data-wdx-lk-favtext]');
+      if (box) box.value = '';
+      told('', true);
+    }
+    draw();
+    return r;
+  }
+
   async function sectionHtml(sec) {
     const w = who();
     let looks = await list(sec, w);
@@ -578,23 +643,24 @@ export function create(ctx = {}) {
     }
     let items = '';
     if (sec === 'favs' || sec === 'recent') {
-      const ids = sec === 'favs' ? favsOf().items.filter(x => !x.who || x.who === w).map(x => x.id) : recent(w);
+      const ids = (sec === 'favs' ? favourites('item', w) : recent(w)).slice(0, sec === 'favs' ? FAVS_MAX : RECENT_MAX);
       if (ids.length) {
         needNames(ids);
-        items = `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Pieces' : 'Pieces you tried'}</h4><ul class="wdx-lk-items">${ids.slice(0, RECENT_MAX).map(itemHtml).join('')}</ul>`;
+        items = `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Pieces' : 'Pieces you tried'}</h4><ul class="wdx-lk-items" data-wdx-rove="lk-items-${sec}">${ids.map(itemHtml).join('')}</ul>`;
       }
       if (looks.length) top += `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Looks' : 'Looks you wore'}</h4>`;
     }
+
     const shown = looks.slice(0, view.shown);
-    const listHtml = shown.length ? `<ul class="wdx-lk-cards" data-wdx-lk-list="${sec}">${shown.map(l => cardHtml(l, sec)).join('')}</ul>` : '';
+    const listHtml = shown.length ? `<ul class="wdx-lk-cards" data-wdx-lk-list="${sec}" data-wdx-rove="lk-${sec}">${shown.map(l => cardHtml(l, sec)).join('')}</ul>` : '';
     const more = looks.length > shown.length ? `<button type="button" class="btn small quiet wdx-lk-more" data-wdx-lk-act="more">Show more (${looks.length - shown.length} left)</button>` : '';
     const none = !shown.length && !items ? `<p class="wdx-lk-empty">${view.q && total ? 'No look matches that.' : esc(empty[sec])}</p>` : '';
-    return {html: top + listHtml + more + items + none, count: total};
+    return {html: top + listHtml + more + items + none + (sec === 'favs' ? backupHtml() : ''), count: total + (sec === 'favs' ? favourites('item', w).length : 0)};
   }
 
   function actionsHtml() {
     const draftEmpty = !(store?.outfit(who()).pieces.length);
-    return `<div class="wdx-lk-acts">
+    return `<div class="wdx-lk-acts" role="toolbar" aria-label="Looks" data-wdx-rove="lk-acts">
       <button type="button" class="btn small" data-wdx-lk-act="save-open" aria-expanded="${view.panel === 'save'}" ${draftEmpty ? 'disabled title="Put something on first."' : ''}>${ICON('plus')}<span>Save this look</span></button>
       <span class="wdx-lk-split">
         <button type="button" class="btn small" data-wdx-lk-act="roll">${ICON('sparkles')}<span>Randomise</span></button><button type="button" class="btn small wdx-lk-caret" data-wdx-lk-act="roll-open" aria-expanded="${view.panel === 'roll'}" aria-controls="wdx-lk-panel" title="Randomise options">${ICON('chevron-down')}<span class="vh">Randomise options</span></button>
@@ -638,7 +704,7 @@ export function create(ctx = {}) {
     if (n !== drawing || !body) return;
     body.innerHTML = `${actionsHtml()}${panelHtml()}<p class="wdx-lk-status" role="status" data-wdx-lk-status>${esc(view.status || '')}</p>
       ${SOURCES.map(([k, lb]) => `<section class="wdx-lk-sec" data-wdx-lk-sec="${k}">
-        <h3 class="wdx-lk-h"><button type="button" class="wdx-lk-head" data-wdx-lk-act="open" aria-expanded="${sec === k}" aria-controls="wdx-lk-${k}">${ICON(sec === k ? 'chevron-down' : 'chevron-right')}<span>${esc(lb)}</span>${counts[k] ? `<span class="wdx-lk-count">${counts[k]}</span>` : ''}</button></h3>
+        <h3 class="wdx-lk-h"><button type="button" class="wdx-lk-head" data-wdx-lk-act="open" aria-expanded="${sec === k}" aria-controls="wdx-lk-${k}">${ICON(sec === k ? 'chevron-down' : 'chevron-right')}<span class="wdx-lk-si">${ICON(SOURCE_ICONS[k] || 'list')}</span><span>${esc(lb)}</span>${counts[k] ? `<span class="wdx-lk-count">${counts[k]}</span>` : ''}</button></h3>
         <div class="wdx-lk-list" id="wdx-lk-${k}" ${sec === k ? '' : 'hidden'}>${sec === k ? inner : ''}</div>
       </section>`).join('')}`;
     if (keep) { const x = body.querySelector(keep); if (x) { x.focus({preventScroll: true}); if (x.matches('input[type="search"], input[type="text"]')) { const v = x.value.length; try { x.setSelectionRange(v, v); } catch { /* not a text box */ } } } }
@@ -668,6 +734,7 @@ export function create(ctx = {}) {
     if (!b || !body?.contains(b) || b.disabled) return;
     if (b.dataset.wdxLkTag !== undefined) { view.tag = view.tag === b.dataset.wdxLkTag ? '' : b.dataset.wdxLkTag; draw(); return; }
     const a = b.dataset.wdxLkAct;
+    if (a === 'backup') { view.backup = !b.closest('details')?.open; return; }
     if (a === 'open') {
       const k = b.closest('[data-wdx-lk-sec]').dataset.wdxLkSec;
       view.open = view.open === k ? null : k; view.q = ''; view.tag = ''; view.shown = PAGE; view.rename = null;
@@ -687,7 +754,10 @@ export function create(ctx = {}) {
     else if (a === 'pictures') makePictures((await list(view.open)).slice(0, view.shown));
     else if (a === 'stop-pictures') view.busy = 'stopping';
     else if (a === 'try') { const id = b.closest('[data-wdx-lk-item]').dataset.wdxLkItem; emit('item:try', {id, who: who()}); }
-    else if (a === 'ifav') { const id = b.closest('[data-wdx-lk-item]').dataset.wdxLkItem; favourite('item', id, !isFavourite('item', id)); }
+    else if (a === 'ifav') { const id = b.closest('[data-wdx-lk-item]').dataset.wdxLkItem, on = !isFavourite('item', id); favourite('item', id, on); told(id, on); emit('announce', {text: on ? 'Added to favourites.' : 'Removed from favourites.'}); }
+    else if (a === 'fav-file') favFile();
+    else if (a === 'fav-copy') favCopy();
+    else if (a === 'fav-import') favImport(body.querySelector('[data-wdx-lk-favtext]')?.value || '');
     else if (a === 'save-open' || a === 'roll-open') { const p = a === 'save-open' ? 'save' : 'roll'; view.panel = view.panel === p ? null : p; await draw(); body.querySelector(p === 'save' ? '[data-wdx-lk-name]' : '[data-wdx-lk-roll]')?.focus(); }
     else if (a === 'panel-close') { view.panel = null; draw(); }
     else if (a === 'roll') { const p = prefRoll(); randomise({sameColour: p.sameColour, owned: p.owned, experimental: p.experimental, keepHair: p.keepHair}); }
@@ -700,6 +770,12 @@ export function create(ctx = {}) {
       if (k === 'hair') setRoll({keepHair: !x.checked, locked: p.locked.filter(y => y !== 'hair')});
       else setRoll({locked: x.checked ? p.locked.filter(y => y !== k) : [...new Set([...p.locked, k])]});
     } else if (x.dataset?.wdxLkOpt) setRoll({[x.dataset.wdxLkOpt]: x.checked});
+    else if (x.dataset?.wdxLkFavfile !== undefined && x.files?.[0]) {
+      const f = x.files[0];
+      x.value = '';
+      if (f.size > 512 * 1024) { toast('That isn’t a Save Garage favourites file.', 'error'); return; }
+      f.text().then(favImport, () => toast('That isn’t a Save Garage favourites file.', 'error'));
+    }
   }
   let typing = null;
   function onInput(e) {
@@ -870,7 +946,7 @@ export function create(ctx = {}) {
       listening = true;
       offs.push(bus.on('char:change', () => { view.q = ''; view.tag = ''; view.shown = PAGE; view.rename = null; view.hdLook = null; pool = null; closeCompare(); draw(); }));
       offs.push(bus.on('host:update', () => { const f = host.file?.() || ''; if (f !== lastFile) { lastFile = f; cache.save = {}; cache.story = {}; thumbs.clear(); } pool = null; draw(); }));
-      offs.push(bus.on('item:fav', d => { if (d?.id) favourite('item', d.id, d.on !== false); }));
+      offs.push(bus.on('item:fav', d => { if (d?.id && d.from !== NAME) favourite('item', d.id, d.on !== false, WHO.includes(d.who) ? d.who : who()); }));
       offs.push(bus.on('item:try', d => { if (d?.id) remember('item', d.id); }));
       offs.push(bus.on('outfit:change', () => {
         const b = body?.querySelector('[data-wdx-lk-act="save-open"]'), none = !(store?.outfit(who()).pieces.length);
@@ -906,7 +982,7 @@ export function create(ctx = {}) {
     body = null; el = null;
     thumbs.clear();
   }
-  return {mount, list, wear, saveLook, renameLook, removeLook, favourite, isFavourite, recent, randomise, compare, dispose,
+  return {mount, list, wear, saveLook, renameLook, removeLook, favourite, isFavourite, favourites, recent, randomise, compare, dispose,
     // lane F's own (tests and the rail): not in the contract's block
-    duplicateLook, moveLook, restoreRemoved, diffOf, makePictures};
+    duplicateLook, moveLook, restoreRemoved, diffOf, makePictures, favImport};
 }

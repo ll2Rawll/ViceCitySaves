@@ -44,13 +44,29 @@ def main():
         page.on('dialog', lambda d: d.accept())
         page.on('request', lambda r: edits.append(r.post_data_json) if r.url.endswith('/api/patch') else None)
         if args.assets:
+            # Use the cached geometry, configurations and part lists for the three cars. The full
+            # 3D manifest includes thousands of unrelated outfits and can time out over CDP.
+            manifest = json.loads((args.assets / 'manifest.json').read_bytes())
+            fixture_manifest = {
+                'format': manifest['format'], 'mod_slots': manifest['mod_slots'],
+                'vehicles': {key: manifest['vehicles'][key] for key in (BANSHEE, '2ef89e46', '2189d250')},
+            }
+
+            for vehicle in fixture_manifest['vehicles'].values():
+                # Model caches may contain only the parts needed for a specific configuration.
+                vehicle['pieces'] = {k: v for k, v in vehicle['pieces'].items() if (args.assets / v['file']).is_file()}
+            page.add_init_script("localStorage.setItem('sg.studio.hd', '0'); localStorage.setItem('sg-3d-quality', 'simple')")
+
             def asset(route):
                 rel = route.request.url.split('/assets3d/', 1)[-1].split('?', 1)[0]
                 path = args.assets.resolve() / rel
-                if path.is_file():
+                if rel == 'manifest.json':
+                    route.fulfill(json=fixture_manifest, headers={'Access-Control-Allow-Origin': '*'})
+                elif path.is_file():
                     route.fulfill(path=path, content_type='application/json' if path.suffix == '.json' else 'model/gltf-binary', headers={'Access-Control-Allow-Origin': '*'})
                 else:
-                    route.continue_()
+                    # Optional assets such as thumbnails and HD tiers are absent in smaller caches.
+                    route.fulfill(status=404, headers={'Access-Control-Allow-Origin': '*'})
             page.route('https://savegarage.dev/assets3d/**', asset)
         page.goto(args.url)
         page.locator('.vc-intro [data-act="open-local-pick"]').click()
@@ -71,20 +87,25 @@ def main():
         expect(page.locator('[data-act="ge-3d"][data-do="left"]')).to_be_enabled(timeout=90000)
         page.locator('[data-act="ge-3d"][data-do="left"]').click()
         page.locator('[data-act="ge-3d"][data-do="reset"]').click()
+        page.locator('[data-act="st-tips-ok"]').click()
+        expect(page.locator('[data-st-gq]')).to_be_visible()
+        expect(page.locator('.st-save[data-act="save"]')).to_be_enabled()
         # Every original and new section remains available in the compact layout.
-        expected = ['car', 'presets', 'paint', 'wheels', 'body', 'lights', 'interior', 'plate', 'merge', 'more']
+        expected = ['view', 'car', 'presets', 'paint', 'wheels', 'body', 'lights', 'interior', 'plate', 'trunk', 'merge', 'more']
         assert page.locator('.st-rail-b').evaluate_all('(es) => es.map(e => e.dataset.cat)') == expected
         slots = set()
         for category in expected:
-            page.locator(f'[data-act="st-cat"][data-cat="{category}"]').click()
-            expect(page.locator(f'[data-act="st-cat"][data-cat="{category}"]')).to_have_attribute('aria-pressed', 'true')
+            page.locator(f'.st-rail-b[data-act="st-cat"][data-cat="{category}"]').click()
+            expect(page.locator(f'.st-rail-b[data-act="st-cat"][data-cat="{category}"]')).to_have_attribute('aria-pressed', 'true')
+            if category == 'view':
+                expect(page.locator('.st-view-card')).to_be_visible()
             slots.update(page.locator('.st-row[data-slot]').evaluate_all('(es) => es.map(e => e.dataset.slot)'))
         assert {'spoiler', 'bonnet', 'livery', 'rims', 'light_tint_front'} <= slots, slots
         page.locator('[data-act="st-cat"][data-cat="car"]').click()
         settings = page.locator('.vc-view-settings')
         settings.locator('summary').click()
-        expect(settings.locator('select').first).to_be_visible()
-        settings.locator('summary').click()
+        settings.locator('[data-cat="view"]').click()
+        expect(page.locator('.st-view-card select').first).to_be_visible()
         page.locator('[data-act="st-cat"][data-cat="body"]').click()
         page.locator('[data-act="st-open"][data-slot="spoiler"]').click()
         choices = page.locator('[data-act="st-pick"]:not(.is-on):not(:disabled)')
@@ -108,6 +129,23 @@ def main():
         expect(glow).not_to_be_checked()
         page.locator('[data-act="st-redo"]').click()
         expect(glow).to_be_checked()
+        # The HQ import and Discover panels use the second renderer, including on a machine
+        # without an HQ pack. A round trip must retain the filter, staged edits and undo stack.
+        page.locator('.st-top [data-act="st-hq-open"]').click()
+        expect(page.locator('[data-st-imp] [role="dialog"]')).to_be_visible()
+        page.locator('[data-st-imp] [data-act="st-hq-close"]').first.click()
+        page.locator('.st-gbar [data-cat="discover"]').click()
+        if page.locator('[data-st-ask]').is_visible():
+            page.locator('[data-st-ask] [data-act="st-hq-later"]').first.click()
+        expect(page.locator('.st-rail-b[data-cat="discover"]')).to_have_attribute('aria-pressed', 'true')
+        expect(search).to_have_value('Sanchez')
+        expect(page.locator('.st-car:visible')).to_have_count(1)
+        page.locator('.st-rail-b[data-cat="lights"]').click()
+        expect(glow).to_be_checked()
+        page.locator('[data-act="st-undo"]').first.click()
+        expect(glow).not_to_be_checked()
+        page.locator('[data-act="st-redo"]').click()
+        expect(glow).to_be_checked()
         search.fill('APC')
         page.locator('.st-car:visible').click()
         page.locator('[data-act="st-cat"][data-cat="lights"]').click()
@@ -116,9 +154,12 @@ def main():
         expect(page.locator('.st-car:visible')).to_have_count(3)
         for width, height in ((1920, 1080), (1440, 900), (1280, 720), (1024, 768), (768, 1024), (390, 844), (320, 740)):
             page.set_viewport_size({'width': width, 'height': height})
+            # The live WebGL canvas resizes on the next animation frame.
+            page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
             for selector in ('.st', '.st-top', '.st-strip', '.st-panel'):
-                assert page.locator(selector).evaluate('e => e.scrollWidth <= e.clientWidth + 1'), (width, selector)
+                scroll, client = page.locator(selector).evaluate('e => [e.scrollWidth, e.clientWidth]')
+                assert scroll <= client + 1, (width, selector, scroll, client)
             expect(page.get_by_role('button', name='Done', exact=True)).to_be_in_viewport()
             expect(page.locator('[data-ga-glow]')).to_be_visible()
             if width in (1440, 390):
@@ -155,7 +196,7 @@ def main():
         expect(page.locator('.vc-intro [data-act="open-local-pick"]')).to_be_visible()
         assert not errors, errors
         browser.close()
-    print('PASS: ten Studio sections, real 3D view, parts, search, underglow on bike/military, undo/redo, seven sizes, save/reload/export; fuel full and original unchanged.')
+    print('PASS: twelve Studio sections, HQ import dialog and Discover, real 3D view, parts, search, underglow on bike/military, undo/redo, seven sizes, save/reload/export; fuel full and original unchanged.')
 
 
 if __name__ == '__main__':

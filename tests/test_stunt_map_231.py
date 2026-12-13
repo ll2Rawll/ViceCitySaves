@@ -24,7 +24,7 @@ import savedit
 import test_stunt_counties as stunts
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 ST = 'story000'
 SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves'
 PLAYER = '/home/helm/projects/gta-6-save/saves'
@@ -185,7 +185,7 @@ class Page(unittest.TestCase):
     def test_wired_in(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
         for s in ('data-act="stunt-tick"', 'data-act="stunt-tick-again"', "cp3Fold('compStuntTicks'",
-                  "const STUNT_TICK = {jumps: 'challenges', base: 'basePar'};", "api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {})})",
+                  "const STUNT_TICK = {jumps: 'challenges', base: 'basePar'};", "api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {})",
                   'again?.stuntTicks', "if (!b.checked && S.stuntTick[S.slot]?.size)", '!!S.stuntTick?.[file]?.size'):
             self.assertIn(s, js)
         for s in self.EN:
@@ -199,6 +199,22 @@ class Page(unittest.TestCase):
             for s in self.EN:
                 self.assertTrue(d.get(s) and d[s] != s and '—' not in d[s], (code, s))
                 self.assertEqual([s.count('{%d}' % i) for i in range(3)], [d[s].count('{%d}' % i) for i in range(3)], (code, s))
+
+    def test_tested_on_a_ps5(self):
+        """1.58.0: obossip-pixel confirmed it on a PS5 (#231): the fold says so, and no longer says not tested."""
+        js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+        body = js[js.index('function stuntTicks('):js.index('const cp3Fold =')]
+        self.assertIn("<h3>Stunt challenges on the map</h3>${riskTag('ps5Player')}", body)
+        self.assertNotIn("riskTag('experimental')", body)
+        self.assertNotIn('not tested on a PS5', body)
+        tested = 'Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.'
+        self.assertIn(tested, body)
+        self.assertIn("ps5Player: `<span class=\"risk caution\">${sign('caution')}Experimental: tested on a PS5 by a player</span>`", js)
+        self.assertIn("Turn on Experimental at the top of this tab.", body)          # still under Experiments, still gated
+        for code in LANGS:
+            d = json.loads((ROOT / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
+            for s in (tested, 'Experimental: tested on a PS5 by a player'):
+                self.assertTrue(d.get(s) and d[s] != s and '\u2014' not in d[s], (code, s))
 
     def test_no_em_dash(self):
         self.assertFalse(any('—' in s for s in self.EN))

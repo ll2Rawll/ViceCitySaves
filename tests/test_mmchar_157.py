@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Character glitches (My Mods, 1.57.0, engine/mmchar.py). The feature, by expcodes (github.com/expcodes/save-garage,
-"Save Garage: My Mods edition"), was ported in with permission of the GPL-3.0 licence, like Merge Cars and the Car
+"""Character glitches (1.57.0, engine/mmchar.py). The feature, from expcodes' fork (github.com/expcodes/save-garage),
+was ported in with permission of the GPL-3.0 licence, like Merge Cars and the Car
 Editor Studio before it.
 
 It puts any look kit into every one of a character's look records (never a saved-outfit slot), takes kits off, and
@@ -17,7 +17,7 @@ without 'experimental': True, and the page offers it only with the Wardrobe's Ex
   controls but keeps staged picks visible and removable, and refuses new picks; on, the controls, the warning and the
   credit show, picks land in the draft and the edit carries experimental: true;
 - the wiring into the draft machinery, the credit to expcodes (CREDITS.md, the engine header, the stylesheet, the
-  page) and the new strings in all 13 languages."""
+  page) and the new strings in all 14 languages."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -37,7 +37,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 SAVES = '/home/helm/projects/gta-6-save/saves/'
 JASON_SAVE = SAVES + 'SARC0000 (2)'      # loads in as Jason; Lucia 20 look records, Jason 20
 LUCIA_SAVE = SAVES + 'SARC0002'          # loads in as Lucia
@@ -115,7 +115,7 @@ class Engine(unittest.TestCase):
         self.assertEqual(kits(out, 'jason'), kits(self.b, 'jason'))
         self.assertEqual(len(log), 1)
         self.assertEqual((log[0]['what'], log[0]['character'], log[0]['added'], log[0]['dropped']), ('mmchar', 'lucia', 8, 0))
-        self.assertEqual(log[0]['label'], 'My Mods character glitch (Lucia)')
+        self.assertEqual(log[0]['label'], 'Character glitch (Lucia)')
         self.assertTrue(log[0]['experimental'])
         # again: nothing to do, the same bytes
         self.assertEqual(M.apply(out, {'experimental': True, 'lucia': {'add': ['%08x' % NEW_A]}}), (out, []))
@@ -140,7 +140,7 @@ class Engine(unittest.TestCase):
         t0, t1 = fl.Save(self.b).text(M.PED), fl.Save(out).text(M.PED)
         self.assertEqual(t1, t0.replace(b'%d' % JASON_MODEL, b'%d' % LUCIA_MODEL, 1))
         self.assertIn(b'"$0x4e97df33":3495461279,', t1)                 # unsigned, as the game writes Lucia's
-        self.assertEqual(log, [{'what': 'mmchar', 'feature': 'mmchar', 'label': 'My Mods player model swap', 'from': 'Jason', 'to': 'Lucia', 'experimental': True}])
+        self.assertEqual(log, [{'what': 'mmchar', 'feature': 'mmchar', 'label': 'Player model swap', 'from': 'Jason', 'to': 'Lucia', 'experimental': True}])
         self.assertEqual(M.read(out)['modelName'], 'Lucia')
         # the model it has already: nothing changes; back again: the save's own bytes
         self.assertEqual(M.apply(self.b, {'experimental': True, 'model': '%08x' % JASON_MODEL}), (self.b, []))
@@ -199,7 +199,7 @@ class Engine(unittest.TestCase):
                 app.patch_edits(bad)
         _, log = M.apply(self.b, dict(body['mmChar']))
         lines = app.summarize(log)
-        self.assertEqual([x['label'] for x in lines], ['My Mods character glitch (Lucia)', 'My Mods player model swap'])
+        self.assertEqual([x['label'] for x in lines], ['Character glitch (Lucia)', 'Player model swap'])
 
 
 @unittest.skipUnless(os.path.exists(JASON_SAVE) and os.path.exists(LUCIA_SAVE), "the players' saves aren't on this machine")
@@ -273,7 +273,7 @@ const api = async () => { throw new Error('no request in this test'); };
 let typed = '';
 const main = {querySelector: q => q === '[data-mc-q]' || q === '[data-mc-modeltxt]' ? {value: typed} : null};
 const mmJoaat = t => 'j0' + String(t).length.toString(16).padStart(6, '0');
-eval(take('  // ---- MY MODS: CHARACTER GLITCHES', "  // ---- Experimental options: one switch") + `
+eval(take("  // ---- EXPCODES' FORK: CHARACTER GLITCHES", "  // ---- Experimental options: one switch") + `
   const s = slot, d = drafts.f;
   const btn = (act, ds = {}) => ({dataset: {act, who: 'lucia', ...ds}});
   // Experimental off, nothing staged: one line, no controls, nothing asked of the engine
@@ -292,8 +292,9 @@ eval(take('  // ---- MY MODS: CHARACTER GLITCHES', "  // ---- Experimental optio
       {id: 'dddddddd', n: 'Copper', k: 'colour', c: 'npc'}, {id: 'eeeeeeee', n: 'Skull', k: 'tattoo', c: 'npc'}]};
   MC.ref.f = s.applied;
   h = mcBlock(s, 'lucia');
-  for (const x of ['data-mc-q', 'data-act="mc-rand"', 'data-mc-model', 'data-mc-modeltxt', 'data-act="mc-nhair"', 'data-act="mc-ncol"', 'data-act="mc-drop" data-id="11111111"', MC_WARN, MC_MINE, 'expcodes'])
+  for (const x of ['data-mc-q', 'data-act="mc-rand"', 'data-mc-model', 'data-mc-modeltxt', 'data-act="mc-nhair"', 'data-act="mc-ncol"', 'data-act="mc-drop" data-id="11111111"', MC_WARN, MC_MINE])
     assert.ok(h.includes(x), x);
+  assert.ok(!h.includes('expcodes') && !h.includes('My Mods'));
   assert.ok(h.includes('<option value="072b3ff4">Jason (player_jason)</option>') && !h.includes('<option value="d058819f"'));
   // picks: a kit added, a kit taken off, an NPC hairstyle in place of the one worn, the model
   mcAct(btn('mc-add', {id: 'aaaaaaaa', n: 'Rose'}));
@@ -308,8 +309,8 @@ eval(take('  // ---- MY MODS: CHARACTER GLITCHES', "  // ---- Experimental optio
   assert.equal(mcCount(mcFromApplied(e)), 5);
   assert.deepEqual(mcEdit(mcFromApplied(e)), e);
   const rv = mcReview(d.mmChar, 'f');
-  assert.deepEqual(rv.map(x => x.label), ['Character glitch, put on (Lucia)', 'Character glitch, put on (Lucia)', 'Character glitch, taken off (Lucia)', 'Character glitch, taken off (Lucia)', 'Player model swap (My Mods)']);
-  assert.deepEqual(rv.at(-1), {label: 'Player model swap (My Mods)', value: 'Lucia', newValue: 'Jason'});
+  assert.deepEqual(rv.map(x => x.label), ['Character glitch, put on (Lucia)', 'Character glitch, put on (Lucia)', 'Character glitch, taken off (Lucia)', 'Character glitch, taken off (Lucia)', 'Player model swap']);
+  assert.deepEqual(rv.at(-1), {label: 'Player model swap', value: 'Lucia', newValue: 'Jason'});
   // typed: a hash as it is, a name through joaat; the typed model
   typed = '0xABCDEF01'; mcAct(btn('mc-hash'));
   assert.equal(d.mmChar.lucia.add.abcdef01, '0xABCDEF01');
@@ -355,7 +356,7 @@ class Wiring(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = UI.read_text('utf-8')
-        cls.block = cls.app[cls.app.index('  // ---- MY MODS: CHARACTER GLITCHES'):cls.app.index('  // ---- Experimental options: one switch')]
+        cls.block = cls.app[cls.app.index("  // ---- EXPCODES' FORK: CHARACTER GLITCHES"):cls.app.index('  // ---- Experimental options: one switch')]
 
     def _fn_body(self, name):
         i = self.app.index('function %s(' % name)
@@ -378,14 +379,14 @@ class Wiring(unittest.TestCase):
         self.assertIn('+ bbCount(d.barber) + mcCount(d.mmChar)', a)
         self.assertIn('.concat(mcReview(d.mmChar, s.file))', a)
         self.assertIn("mmChar: 'Wardrobe and gear'", a)
-        self.assertIn('!bbCount(d.barber) && !d.mmChar;', a)
+        self.assertIn('!bbCount(d.barber) && !d.mmChar\n      && !d.charLooks', a)   # (1.58.0: the look, nails and bank cleanup follow)
         self.assertIn('${mcBlock(s, who)}', self._fn_body('wdToolsStage'))
         self.assertIn('d.mmChar?.model', self._fn_body('wdToolsCount'))
         self.assertIn("save_wardrobe_experimental_off: 'Character glitches are experimental", a)
         self.assertIn('|wardrobe_experimental_off|', a)
         self.assertIn('save_glitch_no_looks:', a)
         self.assertIn('|look_layout|glitch_no_looks)$', a)
-        self.assertIn("${go('tools', 'Tools & hair')} <span>(Character glitches, My Mods)</span>", self._fn_body('wdExpPanel'))
+        self.assertIn("${go('tools', 'Tools & hair')} <span>(Character glitches)</span>", self._fn_body('wdExpPanel'))
 
     def test_gated(self):
         self.assertIn("if (!MC_UNDO.has(a) && !wdExp()) return;", self.block)
@@ -395,7 +396,8 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('—', self.block)
 
     def test_credit(self):
-        self.assertIn('Character glitches (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage.', self.app)
+        self.assertIn("['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',", self.app)   # 11 Dec: the in-app Credits entry is the one place
+        self.assertNotIn('expcodes', self.block[self.block.index('const MC_BADGE'):self.block.index('const MC_WARN')])
         credits = (ROOT / 'CREDITS.md').read_text('utf-8')
         self.assertEqual(credits.count('Character glitches'), 2)
         self.assertEqual(credits.count('`engine/mmchar.py`'), 2)
@@ -404,7 +406,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('expcodes', head)
         self.assertIn('GPL-3.0', head)
         css = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
-        i = css.index('/* MY MODS: Character glitches')
+        i = css.index("/* EXPCODES' FORK: Character glitches")
         self.assertIn('expcodes', css[i:css.index('*/', i)])
         self.assertIn('.mc-ntile', css)
         self.assertNotIn('mm-refresh', css)
@@ -416,11 +418,10 @@ class Wiring(unittest.TestCase):
                'Hair colours', 'Keep it', 'Both', 'Not in the story', 'The save loads in as:',
                'The game may spawn that model, ignore it, refuse the save or crash. Only this one number changes.',
                'Search: tattoo, hair, jacket, a name, or type a hash', 'or any model name / hash', 'NPC hair and colour', '3 unique tattoos',
-               'Character glitch, put on (Lucia)', 'Character glitch, taken off (Jason)', 'Player model swap (My Mods)',
+               'Character glitch, put on (Lucia)', 'Character glitch, taken off (Jason)',
                'Character glitches are experimental: turn on Experimental options at the top of Wardrobe and gear first.',
                'Character glitches found no look of this character in this save that it can change, so nothing was put on. Play past the start of the Prologue, save in the game and download the save again.',
-               'Put any look piece on a character, or swap the player model:', '(Character glitches, My Mods)',
-               'Character glitches (My Mods), a feature by expcodes ported into Save Garage',
+               'Put any look piece on a character, or swap the player model:', '(Character glitches)',
                'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of her looks.',
                'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of his looks.',
                'A hairstyle or colour picked here takes the place of the one worn now. Pictures are Save Garage’s own 3D shots of the hair where it has one. Colours are close guesses from their names.']
@@ -433,11 +434,11 @@ class Wiring(unittest.TestCase):
         for s in templ:                                     # in the page with a number where {n} is
             self.assertTrue(re.search(re.escape(s).replace(r'\{0\}', '.+').replace(r'\{1\}', '.+').replace(r'\{2\}', '.+'), self.app.replace('${', '')), s)
         engine = (ROOT / 'engine' / 'mmchar.py').read_text('utf-8')
-        for s in ('My Mods character glitch (%s)', 'My Mods player model swap', '%d kits taken off'):
+        for s in ('Character glitch (%s)', "'Player model swap'", '%d kits taken off'):
             self.assertIn(s, engine)
         for lang in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text('utf-8'))
-            for s in new + templ + ['My Mods character glitch (Lucia)', 'My Mods character glitch (Jason)', 'My Mods player model swap', '{0} kits taken off']:
+            for s in new + templ + ['Character glitch (Lucia)', 'Character glitch (Jason)', '{0} kits taken off']:
                 self.assertTrue(d.get(s), (lang, s[:40]))
                 self.assertNotEqual(d[s], s, (lang, s[:40]))
                 self.assertNotIn('—', d[s], (lang, s[:40]))

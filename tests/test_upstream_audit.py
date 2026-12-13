@@ -12,10 +12,38 @@ spec.loader.exec_module(audit)
 
 def test_current_runtime_is_complete():
     report = audit.audit()
-    assert report['baselineFiles'] == 787
+    assert report['upstreamVersion'] == '1.60.1'
+    assert report['upstreamCommit'] == '4232e85db6fc4a2ecd35e8611f61f68902dd7c8b'
+    assert report['baselineFiles'] == 813
     assert report['unchangedFiles'] + report['reviewedChanges'] == report['baselineFiles']
     assert report['missingFiles'] == report['removedDefinitions'] == []
-    assert {'xbox_cloud.controller', 'xbox_cloud.uploads', 'xboxsave', 'vehiclefuel', 'vehicleunderglow'} <= set(report['engineModules'])
+    assert {'xbox_cloud.controller', 'xbox_cloud.uploads', 'xboxsave'} <= set(report['engineModules'])
+    assert {'buildpreset', 'mmhq', 'invslots', 'npcdress', 'removedsaves', 'sendtool', 'stdfds', 'pagecheck'} <= set(report['engineModules'])
+    assert {'engine/bodysliders.json', 'ui/appearance.js', 'ui/colour-vision.js', 'ui/i18n/zh-TW.json'} <= set(report['files'])
+    # A complete upstream tree alone does not guarantee the fork features ship.
+    fork_modules = {'afterhourslooks', 'bmxbuilddata', 'desktop_shell', 'desktop_startup',
+                    'streetbuilddata', 'streetbuilds', 'vehiclefuel', 'vehicleunderglow',
+                    'vehiclewheels', 'vehiclewheels_data', 'windows_lifecycle'}
+    assert {'engine/' + name + '.py' for name in fork_modules} <= set(report['addedFiles'])
+    assert fork_modules <= set(report['engineModules'])
+
+
+@pytest.mark.parametrize('source, frozen', [
+    ('engine/bodysliders.json', 'bodysliders.json'),
+    ('vendor/poc/templates/single-save.db', 'poc/templates/single-save.db'),
+])
+def test_frozen_data_must_be_complete_and_beside_its_module(tmp_path, source, frozen):
+    data = (ROOT / source).read_bytes()
+    report = {'files': {source: audit.digest(data, source)}}
+    # The source layout alone would silently disable sliders or break a frozen worker.
+    (tmp_path / source).parent.mkdir(parents=True)
+    (tmp_path / source).write_bytes(data)
+    with pytest.raises(AssertionError, match='Missing installed resource: ' + frozen):
+        audit.verify_bundle(tmp_path, None, report)
+    (tmp_path / frozen).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / frozen).write_bytes(b'{}')
+    with pytest.raises(AssertionError, match='Installed resource differs: ' + frozen):
+        audit.verify_bundle(tmp_path, None, report)
 
 
 def test_missing_upstream_resource_blocks_build():

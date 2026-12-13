@@ -56,7 +56,7 @@ class FakeGarlicSaves:
         self.made, self.sent, self.checked, self.results = 0, 0, [], 0
         self.lock = threading.Lock()
 
-    def __call__(self, args, timeout=320, key=True, data=None, stall=None, cwd=None):
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None, cwd=None):
         url = next(a for a in reversed(args) if a.startswith('http'))
         with self.lock:
             if args[:2] == ['-X', 'POST']:
@@ -663,7 +663,7 @@ STRINGS = ['Waiting in the GarlicSaves queue', 'Select Save Garage Pairing on th
            'place and carries on by itself.',
            'Save Garage waited in the GarlicSaves queue for as long as you let it, and GarlicSaves still didn’t get to it. '
            'GarlicSaves is overloaded. Nothing is wrong with your PS5 or your network.']
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 
 
 class Words(unittest.TestCase):

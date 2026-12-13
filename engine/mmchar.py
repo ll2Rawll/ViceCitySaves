@@ -1,8 +1,8 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-# Character glitches (My Mods), ported in 1.57.0 from expcodes' fork "Save Garage: My Mods edition"
+# Character glitches, ported in 1.57.0 from expcodes' fork
 # (https://github.com/expcodes/save-garage, engine/mmchar.py, GPL-3.0) with permission of the licence; credited in
 # CREDITS.md. Changed for Save Garage: the edit must say experimental (EXPERIMENTAL below), and the write is read back.
-"""Character glitches (My Mods, EXPERIMENTAL, not tested on a PS5): put any look kit on Lucia or Jason, take kits off,
+"""Character glitches (expcodes' fork, EXPERIMENTAL, not tested on a PS5): put any look kit on Lucia or Jason, take kits off,
 and swap the model the player loads in as.
 
 LOOK KITS
@@ -12,6 +12,14 @@ LOOK KITS
   the same kits in each of them, see storyhair.py); 'drop' takes kits with that KitName out of them. Nothing checks
   that the kit is the character's own: Jason's tattoos on Lucia, other characters' hair models, two hair styles at
   once. The game may drop or swap a kit it doesn't like on load (npcgarments.SWAPPED_LOOKS), or the look may glitch.
+  A hair colour is the exception (1.58.0): one added takes the place of the hair colour a look has (barber._kind
+  'colour'), as the barber does, rather than going in beside it. Two hair colours in every look made the Barber's
+  hair colour fail the whole save until 1.58.0 (Discord #support: "save_barber_layout / two_colours (record
+  3db5f65a)"), and which of two colours the game wears isn't known. The log's 'replaced' counts the colours taken out.
+  ONE BEARD (1.58.0, olireed on Discord, PS5: after adding a beard to Jason it couldn't be changed in the game): a beard
+  of Jason's (barber._kind 'beard') added takes the place of the beard a look has, the same way. Added beside it, both
+  stayed in every look: the game's barber changes one beard kit and the other stays on (likely, not tested on a PS5),
+  and the Barber here skipped such a look (two_beard) until 1.58.0, when a beard picked there leaves one.
   Saved-outfit slots (storyhair.OUTFIT_SLOTS) are never read or written.
 
 MODEL SWAP
@@ -48,6 +56,7 @@ PED, K_MODEL = 0xe528fe31, '$0x4e97df33'
 WHO = ('lucia', 'jason')
 HEX = re.compile(r'(?:0x)?([0-9a-fA-F]{8})')
 KIT_TXT = '{"$0x65121749":{"$data":"0x%08x"},"$0x3eaddcd7":{"$data":"0x%08x"}}'
+REPLACES = ('colour', 'beard')                    # kinds a kit added replaces in a look rather than going in beside (barber._kind)
 MAX_KITS = 4000                                    # one edit's adds or drops per character: more than every kit offered
 MODELS = (('player_lucia', 'Lucia'), ('player_jason', 'Jason'), ('player_story000_00', 'player_story000_00 (guess)'),
           ('player_story000_01', 'player_story000_01 (guess)'), ('cs_andy', 'Andy'), ('cs_valentina', 'Valentina'),
@@ -226,6 +235,12 @@ def catalogue():
     return [dict(x) for x in _catalogue()]
 
 
+def _kind(who, h):
+    """What a kit is to the Barber ('style', 'colour', ...), or None (barber.py, imported when first needed)."""
+    import barber
+    return barber._kind(who, h)
+
+
 def _norm(edit):
     """(plan {who: (add list, drop set)}, model or None) of an edit; refuses a malformed one, and any change without
     'experimental': True."""
@@ -266,14 +281,19 @@ def apply(b, edit):
             recs = _records(t, who)
             if not recs:
                 raise fl.FeatureError('glitch_no_looks', who)
-            added = dropped = 0
+            added = dropped = replaced = 0
+            # a hair colour added replaces the one there; (1.58.0) so does a beard of Jason's (ONE BEARD below)
+            swap = {k: {h for h in add if _kind(who, h) == k} for k in REPLACES}
             for slot, a, z, names, texts in sorted(recs, key=lambda r: -r[1]):     # from the end: offsets stay right
-                keep = [x for n, x in zip(names, texts) if n not in drop]
+                out = {n for n in names if n is not None and any(swap[k] and n not in swap[k] and _kind(who, n) == k
+                                                                 for k in REPLACES)}
+                keep = [x for n, x in zip(names, texts) if n not in drop and n not in out]
                 have = {n for n in names if n is not None and n not in drop}
                 new = [(KIT_TXT % (h, BASE)).encode() for h in dict.fromkeys(add) if h not in have]
                 if len(keep) == len(texts) and not new:
                     continue                                   # this record has it already: its bytes stay
                 dropped += len(texts) - len(keep)
+                replaced += sum(1 for n in names if n in out)
                 added += len(new)
                 arr = b'[' + b','.join(keep + new) + b']'
                 json.loads(arr)
@@ -282,10 +302,10 @@ def apply(b, edit):
             if not (added or dropped):
                 continue
             log.append({'what': FEATURE, 'feature': FEATURE, 'character': who,
-                        'label': 'My Mods character glitch (%s)' % P.NAME[who],
+                        'label': 'Character glitch (%s)' % P.NAME[who],
                         'from': '%d kits taken off' % dropped if dropped else '-',
                         'to': '; '.join(name(h) or '%08x' % h for h in add) or '-', 'records': len(recs),
-                        'added': added, 'dropped': dropped, 'experimental': True})
+                        'added': added, 'dropped': dropped, 'replaced': replaced, 'experimental': True})
         if log:
             sv.set_text(LOOKS, t)
     if model is not None:
@@ -293,7 +313,7 @@ def apply(b, edit):
         vs, ve, old = _model(pt)
         if old & 0xffffffff != model:
             sv.set_text(PED, pt[:vs] + b'%d' % model + pt[ve:])
-            log.append({'what': FEATURE, 'feature': FEATURE, 'label': 'My Mods player model swap',
+            log.append({'what': FEATURE, 'feature': FEATURE, 'label': 'Player model swap',
                         'from': _model_name(old & 0xffffffff) or '%08x' % (old & 0xffffffff),
                         'to': _model_name(model) or '%08x' % model, 'experimental': True})
         else:

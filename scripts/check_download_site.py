@@ -21,6 +21,10 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "website"
 PREFIX = "/ViceCitySaves/"
+REPOSITORY = "https://github.com/ll2Rawll/ViceCitySaves"
+APP = json.loads((ROOT / "VICECITYSAVES.json").read_text(encoding="utf-8"))
+VERSION = APP["version"]
+SOURCE_URL = f"{REPOSITORY}/archive/refs/tags/v{VERSION}.zip"
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -60,7 +64,14 @@ def check(axe=None):
             assert page.title() == "ViceCitySaves — Your city. Your rules."
             assert page.locator("h1").count() == 1
             download = page.locator(".button-download")
-            assert download.get_attribute("href") == "https://github.com/ll2Rawll/ViceCitySaves/releases/download/v0.8.4/ViceCitySaves-0.8.4-windows-x64-setup.exe"
+            installer = f"ViceCitySaves-{VERSION}-windows-x64-setup.exe"
+            assert download.get_attribute("href") == f"{REPOSITORY}/releases/download/v{VERSION}/{installer}"
+            assert f"v{VERSION}" in download.inner_text()
+            assert page.locator(".version-pill").inner_text() == f"v{VERSION}"
+            assert f"Save Garage {APP['upstreamVersion']}" in page.locator(".download-title").inner_text()
+            assert page.locator(".film-source").get_attribute("href") == SOURCE_URL
+            for selector in [".download-title .text-link", '.download-links a[href*="/releases/tag/"]']:
+                assert page.locator(selector).get_attribute("href") == f"{REPOSITORY}/releases/tag/v{VERSION}"
             assert "Python and dependencies are included" in page.locator(".setup-note").inner_text()
             assert page.locator("html").evaluate("e => e.classList.contains('motion-paused')")
             assert page.locator(".motion-toggle").is_disabled()
@@ -115,7 +126,8 @@ def check(axe=None):
                     assert page.locator(".install-instruction").is_hidden()
                     report["os_panels"].append(os)
                     continue
-                assert page.locator(".source-download").get_attribute("href").endswith("/v0.8.4.zip")
+                assert page.locator(".source-download").get_attribute("href") == SOURCE_URL
+                assert page.locator(".install-instruction code").inner_text() == f"ViceCitySaves-{VERSION}"
                 code = panel.locator("code").inner_text()
                 assert "requirements.txt" in code and "--open" in code
                 assert len(code.splitlines()) == 3

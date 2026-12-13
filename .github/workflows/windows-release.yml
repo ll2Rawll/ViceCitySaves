@@ -5,7 +5,7 @@ on:
   push:
     tags: ['v*']
   pull_request:
-    paths: ['engine/**', 'packaging/**', 'scripts/*windows*', 'tests/test_desktop_shell.py', '.github/workflows/windows-release.yml']
+    paths: ['engine/**', 'ui/**', 'vendor/**', 'VICECITYSAVES.json', 'packaging/**', 'scripts/*windows*', 'scripts/audit_upstream_engine.py', 'tests/test_desktop_shell.py', 'tests/test_upstream_audit.py', '.github/workflows/windows-release.yml']
 
 permissions:
   contents: read
@@ -41,6 +41,17 @@ jobs:
           python -m unittest discover -s tests -p test_vicecity_fork.py -v
           python -m unittest discover -s tests -p test_xboxsave.py -v
           python -m pytest tests/test_custom_ammo.py tests/test_edit_order.py tests/test_stash_bank_ammo.py tests/test_vicecity_vehicles.py tests/test_streetbuilds.py tests/test_bmxbuilds.py tests/test_afterhours_looks.py tests/test_vehicle_underglow.py tests/test_vehicle_fuel.py tests/test_garage_upgrades.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py tests/test_garage_carstudio_157.py tests/test_garage_studiolists_157.py tests/test_garage_studiomerge_157.py tests/test_garage_studioparity_157.py tests/test_garage_standout_pick_157.py tests/test_garage_trunks.py tests/test_garage_trunks_add_157.py tests/test_garage_trunks_exp_157.py tests/test_garage_mods_157.py tests/test_holopaint_157.py tests/test_garage_plates_157.py tests/test_garage_handling_157.py tests/test_encfirst_157.py tests/test_diskfull_157.py tests/test_diskfull2_157.py tests/test_queuewait_253.py -q
+      - name: Save Garage 1.58 through 1.60.1 regression checks
+        run: >-
+          python -m pytest -q
+          tests/test_bodysliders_158.py tests/test_bodysliders_1591.py
+          tests/test_bodysliders_tested_160.py tests/test_slidebeard_160.py
+          tests/test_frozen_data_160.py tests/test_blackpage_1595.py tests/test_zhtw_1591.py
+          tests/test_garage_unown_158.py tests/test_buildpreset_160.py tests/test_trunk16_160.py
+          tests/test_garagebugs_160.py tests/test_truckcode_160.py tests/test_garage_mods_160.py
+          tests/test_fork_garage_1601.py tests/test_fork_upgrade_1601.py
+          tests/test_pcport_1601.py tests/test_removesave_1601.py
+          tests/test_signinsave_1601.py tests/test_internalopen_1601.py
       - name: Xbox cloud and save delivery regression checks
         shell: python
         run: |

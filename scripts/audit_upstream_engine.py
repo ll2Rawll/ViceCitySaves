@@ -51,9 +51,10 @@ def engine_modules(root):
 def audit(root=ROOT):
     root = Path(root)
     policy = root / 'packaging' / 'upstream'
-    baseline = json.loads((policy / 'save-garage-1.57.0.json').read_text('utf-8'))
-    reviewed = json.loads((policy / 'reviewed-changes.json').read_text('utf-8'))
     metadata = json.loads((root / 'VICECITYSAVES.json').read_text('utf-8'))
+    baseline = json.loads((policy / f"save-garage-{metadata['upstreamVersion']}.json").read_text('utf-8'))
+    reviewed = json.loads((policy / 'reviewed-changes.json').read_text('utf-8'))
+    assert metadata['upstream'] == baseline['source']
     assert metadata['upstreamCommit'] == baseline['commit']
     assert metadata['upstreamVersion'] == baseline['version']
     errors, unchanged, modified, inventory = [], [], [], {}
@@ -102,16 +103,22 @@ def verify_bundle(bundle, executable, report):
     bundle = Path(bundle)
     count = 0
     for name, expected in report['files'].items():
-        if name.startswith(('ui/', 'vendor/', 'engine/workers/')):
-            relative = name
-        elif name.startswith('engine/xbox_cloud/windows/'):
-            relative = name.removeprefix('engine/')
+        if name.startswith('vendor/poc/templates/'):
+            # Both the source worker and the compiled worker resolve adjacent templates.
+            locations = (name, name.removeprefix('vendor/'))
+        elif name.startswith(('ui/', 'vendor/', 'engine/workers/')):
+            locations = (name,)
+        elif name.startswith('engine/') and not name.endswith('.py'):
+            # Frozen modules live directly under _MEIPASS. Include adjacent data
+            # (e.g. bodysliders.json) as well as nested Xbox broker resources.
+            locations = (name.removeprefix('engine/'),)
         else:
             continue
-        path = bundle / relative
-        assert path.is_file(), 'Missing installed resource: ' + relative
-        assert digest(path.read_bytes(), name) == expected, 'Installed resource differs: ' + relative
-        count += 1
+        for relative in locations:
+            path = bundle / relative
+            assert path.is_file(), 'Missing installed resource: ' + relative
+            assert digest(path.read_bytes(), name) == expected, 'Installed resource differs: ' + relative
+            count += 1
     from PyInstaller.archive.readers import CArchiveReader
     archive = CArchiveReader(str(executable))
     pyz_name = next(name for name in archive.toc if name.lower().endswith('.pyz'))

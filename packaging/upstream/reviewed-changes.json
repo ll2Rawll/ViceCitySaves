@@ -1,114 +1,118 @@
 {
   "engine/app.py": {
-    "sha256": "4873dd356c86449e6fea2d78133f52e4782c3c3db42ec2d8695ca14081b9c493",
+    "sha256": "b57eac340b5c7abde0bed31a330eb2e41f30a3c48fad16948d58e82c9cc72b47",
     "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained."
   },
   "engine/copyedits.py": {
-    "sha256": "3c2c4e07281471610ad1946865b113167508c069ae31bd02820b8a6f4936b9c0",
+    "sha256": "8c744f4e21c907407bc1c003247796e1922e270c14edd31f225cb2dbdc7b5f30",
     "reason": "BuckMe and explicit custom ammo counts preserved through copying edits."
   },
   "engine/garage.py": {
-    "sha256": "944fbacc283afa75f065c948b0acd4c2ba9fbf3048342860e1879c4e378de2d7",
-    "reason": "Fork vehicle builders, wheel safeguards, purple underglow and bulk fuel integration."
+    "sha256": "591cab1318aef3e5417f57f709c51e393f73d40e68314c080ad3dd8009776277",
+    "reason": "Fork vehicle builders, wheel safeguards, underglow and fuel supported alongside 1.60.1 studio edits and record repair."
   },
   "engine/main.py": {
-    "sha256": "eab4b78b2d978ef897e2541957aeaed5e87356ae7c5c725ace8aaff8cb1c614e",
-    "reason": "Packaged Windows desktop entry point; source and worker modes retained."
+    "sha256": "69c4d3caa5271b194358a99162fe5476ad3f27234fc31d38c414d426c3fecf63",
+    "reason": "Packaged Windows desktop entry point preserving startup repair, source and worker modes."
   },
   "engine/moddedlooks.py": {
     "sha256": "1f64a9db992c6ab4f319f208dd575449a5e9aa3b81fee35982b6b2a81541de04",
     "reason": "Fork After Hours saved outfit catalogue integration."
   },
   "engine/money.py": {
-    "sha256": "81a430b745ee133d51a86c07c729ee00d0e11886ee972a5c7a85bbbf3b2ff616",
+    "sha256": "13e376a993a822c892a8d88abed50951f941f6550108bcd404f86fa6a6feafda",
     "reason": "BuckMe reserve support; upstream money functions retained."
   },
   "engine/savedit.py": {
-    "sha256": "b261db11a702a68f75532a387307dccb5c07105515964f9d614d053051b460bf",
+    "sha256": "a8654b679d86454fb5479a053c47114b44debefe6110c0e1f2f65a57f621575e",
     "reason": "Explicit custom saved ammo counts; upstream normal refill retained. Named story setups combine existing save writers."
   },
   "engine/updater.py": {
-    "sha256": "56e5ecae0c7c8038c9ee43230706499679a3b7b607ad4b78df52ad43d9b2d190",
+    "sha256": "981f4092591f56bfef3bcdcf2729aee18125e79798e4b4b82edb9f05e64ce14a",
     "reason": "Fork updater isolation prevents installation of an official upstream binary over this app."
   },
   "engine/xbox_cloud/controller.py": {
-    "sha256": "34ad936d58e3edeb43405d395b7da43a8ec46a9244dbdc853c22872d78bf726a",
-    "reason": "Verified Xbox handoff receipts, read-only cloud check and interrupted-handoff recovery. Local story setup preparation checks the spare slot and preserves its replacement header."
+    "sha256": "0f7186e959abbe2c55fb2aeee94ae40467e6dd8895a21587330f081f3b2f1339",
+    "reason": "Cloud checks, handoff recovery and story setup staging integrated with 1.60.1 selective backup restores."
   },
   "engine/xbox_cloud/storage.py": {
-    "sha256": "c544a0f1d9d713c43c402ad349321b6dbf6e5b01c4d9b4eecbccd8958cdd33c4",
+    "sha256": "d99fd953596a5ba6f719c0ce295ac7262231788e619cba77ffbfbd9bbac1695c",
     "reason": "Recovery can explicitly mark an already-verified committed save on the existing release notification."
   },
   "engine/xbox_cloud/uploads.py": {
-    "sha256": "a09fbe7d613ccb55300cb4debb634ab9b76508e11e7c1734523e4ec100092e89",
+    "sha256": "7be133560ff26249d074211af7c770a80d43a19cd69a228af978a83edac047f4",
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "f1df8ed0e3fa40871ad5e28a5d48daff2c231541ac3f1cadfce40e3152a13a71",
-    "reason": "Fork layout and custom features integrated with all upstream 1.57 Studio operations; Xbox send action moves into the saved-edits bubble."
+    "sha256": "346d6259f23a1f81ea258d6a04ff988a05b3c548276554d783af7930dd4b78af",
+    "reason": "After Hours layout and fork features integrated with 1.60.1 Studio, wardrobe and desktop controls. Xbox sends remain in the saved-edits bubble."
   },
   "ui/garage3d.js": {
-    "sha256": "2a684b5d375cebd220ca57b5745ac891a2c6e4c29ad5ab0787453d13085820a0",
+    "sha256": "d5089f58c2b1cee2e5136a62b15bee512c0d24cf4ae75fd5e7e2c3efdb24a3bb",
     "reason": "Additional wheel-donor slot helper; upstream rendering retained."
   },
   "ui/i18n.js": {
-    "sha256": "57d7fb82d6ead2029527c4c3fa56fbf04345492f80b11e7ffcec6d8fd0ac0701",
+    "sha256": "8f164f44ba2f1ed17d76d20dc6aa580440d632e298e0f097eebfee1d064d227a",
     "reason": "Fork document title."
   },
   "ui/i18n/ar.json": {
-    "sha256": "3778518e56b0528948e0bfda972dc6dc3f72ed5d4afcfdd192ce0b9c69ad2b0c",
+    "sha256": "f9e120b446d5fd7feb12a1dba32560d36226b80bf5f0384545ccb4c5c99f891f",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/de.json": {
-    "sha256": "ae9ca13d20201da64e091ba5cc6bb0369e39df413db69ef9bf929ae0ceb8fa0c",
+    "sha256": "2b598908cc6c74cd502400110e8aaea8616082c73b4ec5bdedb057825d2217c9",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/es.json": {
-    "sha256": "176fe684139d1882accd6dd98d2d32206baa25844c23dc7cebe415abf0a660f2",
+    "sha256": "b069c3d796325368342d69d14f672ab856465c67449adaf0361f349d853958b2",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/fr.json": {
-    "sha256": "3284e4a0b4b432dd98937ad40c2a1044e898d771eca619e09c80b3129bbe420a",
+    "sha256": "d941c15dd8cb15c69563918ffd60b45bb7fbfbe00b4c88cfd4bae10133ae5ce3",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/it.json": {
-    "sha256": "1120cb0f94d3daa02f3fd455600dd0d25fdd71649bc8982a04316c84c05b578e",
+    "sha256": "a318f811b3828b048177d5758004045e86d2a5144e2bec665626c022d7bb8a96",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/ja.json": {
-    "sha256": "e3c58c61205d61501c13963fc18953140be6e3061fc48f181d36d4524e7f6fb4",
+    "sha256": "6802d6ec31361ce0d552c8a2d05ce549083d6ac54d006bc5aea15a7618f40f9b",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/ko.json": {
-    "sha256": "6b201f708476d78d3bdfe889c35947207a4e38622372b200f95a7328bb6d3570",
+    "sha256": "c7d704fe04d35208cf4b53b324a6a2fff248ea19a5c31aa8aa0935244ab6fda8",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/nl.json": {
-    "sha256": "729b6193b1adedf4bf3430637b4fdfe3e7b2b3dac1a26c0db1521d63e36d82df",
+    "sha256": "36d53195b40f32b4e28b44dbf5e319a3d6039a2b3de3ca3d123128b0ba63d97d",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/pl.json": {
-    "sha256": "0cbf6265e176f5c0ec4977309f44976616c3f4b4ecdeff3ec070b5911a2d2996",
+    "sha256": "838d446435b61d707584777a2cd64245d4f5b5a20dba969ae41b12d03aac23c6",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/pt-BR.json": {
-    "sha256": "87821350811478372ed6775bc0b9d40d547a799094cb4358ce65d953918a5c34",
+    "sha256": "5e866dba38c6772df1aceeb90cf6caed95cf9c3f3761a76795849dc9103db5fd",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/ru.json": {
-    "sha256": "d0075259014c49dc42ea7956916c3e53cc43a0a5c4f271b79c11dab24f817a0a",
+    "sha256": "7952580f958f74be81921dafbab1f31e400356c2606d4ddc53fcb8b3afb66858",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/tr.json": {
-    "sha256": "3dc274d45a216fc96fc9662e925972615db20f7092d5593296c3af58389c2844",
+    "sha256": "a7a20210b8fc05daad7414e820a0beb42ae8ec2066c8e153637cd3d8eca677c6",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/zh-CN.json": {
-    "sha256": "fc21301ef33c61e0bbdd0132ec2e7462d9a4bddf4a86565cfa0c864baa34ae84",
+    "sha256": "93b180f33cd49822efde9bf72c3d673846b8d446d859a4a43fe10fcfd83cf0e4",
+    "reason": "Fork collection labels and translated cloud-check guidance."
+  },
+  "ui/i18n/zh-TW.json": {
+    "sha256": "052de3b5b341aa5898eee3c34b6c9618597884bd63226d6ef3bcf919d05a2eff",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/index.html": {
-    "sha256": "c5304b605e0620bf3b48ec2121f0a149dae911965e7ce26cb9a82091e35c36f6",
+    "sha256": "ff5219451fce644e8194b9c21dab835243c0488fd9c70efd379a3dbc676b48f8",
     "reason": "Fork stylesheet and script entry points with upstream editor retained."
   },
   "ui/map3d/data.js": {
@@ -116,15 +120,15 @@
     "reason": "Trailing blank line removed; runtime content unchanged."
   },
   "ui/styles.css": {
-    "sha256": "12d754ce76ab27d137eee723e08622b35a594c315b32c66d7beec189ef4c6f5d",
+    "sha256": "bd97b3eb603749f262d1000cc251fd104e8036c27e014f1fc853c78500894db1",
     "reason": "Fork appearance and compact layout; upstream styles retained."
   },
   "ui/xbox-cloud.css": {
-    "sha256": "7955ab2c47bbaeccf5344edf4ccdd76892d8f62c976b1ebae4311c6e451b087d",
+    "sha256": "36d9792ae5f635f061a50ef3f7074d844cd7c1a3a670d77b35073b32ce932cec",
     "reason": "Layout for the story setup form and spare slot selector."
   },
   "ui/xbox-download.js": {
-    "sha256": "bcce290d3749cf65a02530533c7f9fb482cf9d6e9fe32d2542ff1e432be70dc0",
-    "reason": "Cloud handoff recovery, checked receipt, exact slot guidance and saved-bubble send action; no false console success claim. The Xbox operations panel stages named story setups in a separate manual slot."
+    "sha256": "00df2c1f176ef595b301933ead6b9651c326b35f376fe94523d805c2d413a5e1",
+    "reason": "Verified cloud handoff receipts, recovery, local story setups and saved-bubble sending alongside upstream backup selection and restore."
   }
 }

@@ -56,11 +56,11 @@ There are three routes, with different limits:
 |---|---|---|
 | Mod shop, normal parts | Parts/options listed for the receiving model, including shared rims and wheel-size options | Ordinary customization |
 | Mod shop → Parts from other cars | A checked donor part for a supported slot; mount/bone metadata grades compatibility | Bumpers, spoilers, body details and other catalogued swap slots |
-| Merge Cars / My Mods | Donor part words plus removal of the receiving car's parts in that slot | Broader experiments, including separate rim and tyre geometry |
+| Merge Cars | Donor part words plus removal of the receiving car's parts in that slot | Broader experiments, including separate rim and tyre geometry |
 
-The checked swap table covers 27 slots and 6,505 parts. “Fits” is a metadata judgment about slots/mounts, not proof that a player tested that combination. The broader My Mods route can write parts outside that table. It still refuses protected tracker/marker words, updates record checksums and preserves unrelated save sections.
+The checked swap table covers 27 slots and 6,505 parts. “Fits” is a metadata judgment about slots/mounts, not proof that a player tested that combination. The broader Merge Cars route can write parts outside that table. It still refuses protected tracker/marker words, updates record checksums and preserves unrelated save sections.
 
-The My Mods implementation was [ported from expcodes](https://github.com/NotHGM/save-garage/commit/3fda6e86c4f8871301e08aa240c7fbd3209f34ce). ViceCitySaves preserves that attribution and uses the inherited write path. The new wheel panel is navigation and catalogue selection, not a replacement save-format implementation.
+The Merge Cars implementation was [ported from expcodes](https://github.com/NotHGM/save-garage/commit/3fda6e86c4f8871301e08aa240c7fbd3209f34ce). ViceCitySaves preserves that attribution and uses the inherited write path. The new wheel panel is navigation and catalogue selection, not a replacement save-format implementation.
 
 ### Marshall wheels on another car
 

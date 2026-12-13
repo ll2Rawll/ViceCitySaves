@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Car Editor Studio, 1.57.0 STUDIO PARITY with expcodes' My Mods fork (github.com/expcodes/save-garage, my-mods branch:
+"""Car Editor Studio, 1.57.0 STUDIO PARITY with expcodes' fork (github.com/expcodes/save-garage, my-mods branch:
 stMerge, stMgPick, stFitUi, stFitClash, stChPut), fitted to Save Garage's own data (ui/studio/studio-cars.json and the
 3D assets manifest; nothing from the fork's separately downloaded car pack). Checked in Node.js on the page's own code,
 with the stubs of tests/test_garage_studiolists_157.py:
@@ -27,14 +27,14 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 
-PREFIX = SL.SCRIPT[:SL.SCRIPT.index("eval(take('  // ---- MY MODS: CAR EDITOR STUDIO'")]
+PREFIX = SL.SCRIPT[:SL.SCRIPT.index('eval(take("  // ---- EXPCODES\' FORK: CAR EDITOR STUDIO"')]
 PREFIX = PREFIX.replace("const pmGarage = () => ({aabbccdd: {}, '11223344': {}, '55667788': {}});",
                         "const pmGarage = () => ({aabbccdd: {mods: {}, configs: {}}, '11223344': {mods: {'0000000e': {slot: 'f00dbeef'}}, configs: {0: {parts: ['0000000e']}}}, '55667788': {mods: {}}});")
 PREFIX = PREFIX.replace("const geSource = () => ({gv: null});", "const geSource = c => (c.model === 'aabbccdd' ? {gv: {mods: {}, configs: {}}} : {gv: null});\nconst pmWords = (car, src, m) => ({put: [m.part], drop: ['0000000a']});")
 assert 'pmWords' in PREFIX and "f00dbeef" in PREFIX
 
 SCRIPT = PREFIX + r"""
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + take('  function geView(file, car, slots) {', '  function geSource(car) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + take('  function geView(file, car, slots) {', '  function geSource(car) {') + `
   const s = {file: 'f'}, X = gaIndex();
   SD.state = 'ok';
   SD.d = {format: 'save-garage-studio-cars/1', slots: {}, names: {'0000000e': 'Elegy bumper', '000000w1': 'Tyre width +0.1', '000000w2': 'Tyre width +0.2', '000000w3': 'Front tyre width +0.1'},
@@ -55,6 +55,18 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   stAct({dataset: {act: 'st-mg-cat', slot: 'bumper_f'}});
   h = stEditor(s, {}); assert.match(h, /data-act="st-mg-pick" data-m="11223344" data-slot="bumper_f" data-w="0000000e"><span class="st-opt-n" data-no-i18n>Elegy bumper<\\/span><span class="st-tag">Its factory part/);
   const n0 = ST.hist.length;
+  // ViceCitySaves: the same nonnative monster-wheel ID is blocked in both Studio renderers.
+  S.garage.f.wheelPolicy = {blockedParts: ['ff00000e'], nativeParts: {'11223344': ['ff00000e']}};
+  assert.equal(pmBlockedWheel('ff00000e', {model: '11223344'}), false);
+  assert.equal(pmBlockedWheel(0xff00000e, {model: '11223344'}), false);
+  for (const hq of [false, true]) {
+    ST.hqWay = hq;
+    stAct({dataset: {act: 'st-mg-pick', m: '11223344', slot: 'rims', w: hq ? String(0xff00000e) : 'ff00000e'}});
+    assert.equal(ST.hist.length, n0);
+    assert.match(ST.toast.text, /Xbox crash/);
+    assert.deepEqual(draft.mm, {});
+  }
+  ST.hqWay = false;
   stAct({dataset: {act: 'st-mg-pick', m: '11223344', slot: 'bumper_f', w: '0000000e'}, classList: {contains: () => false}, querySelector: () => ({textContent: 'Elegy bumper'})});
   assert.deepEqual(draft.mm['00000001'].f00dbeef, {from: '11223344', slot: 'f00dbeef', part: '0000000e', put: ['0000000e'], drop: ['0000000a'], mg: true});
   assert.equal(ST.hist.length, n0 + 1); assert.equal(ST.toast.text, 'Merged: Elegy bumper');
@@ -89,6 +101,23 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.equal(stFreshN(s, car), 1);
   stAct({dataset: {act: 'st-fresh'}});
   assert.deepEqual(draft.mm, {});
+  // A new vehicle has no record key yet. Its merge and glow are independent undo steps,
+  // and a Studio undo must leave its garage placement and the global refill intact.
+  draft.add.next = {spot: 'garage:2', record: 'donor'};
+  draft.refuelAll = true;
+  const added = {kind: 'add', id: 'a:next', a: draft.add.next};
+  const merge = {bumper: {part: '0000000e', put: ['0000000e'], drop: []}};
+  assert.ok(stChange(s, added, () => { added.a.mm = merge; }));
+  assert.ok(stChange(s, added, () => { added.a.purpleUnderglow = true; }));
+  stAct({dataset: {act: 'st-undo'}});
+  assert.deepEqual(added.a.mm, merge);
+  assert.equal(added.a.purpleUnderglow, undefined);
+  stAct({dataset: {act: 'st-undo'}});
+  assert.deepEqual(added.a, {spot: 'garage:2', record: 'donor'});
+  stAct({dataset: {act: 'st-redo'}}); stAct({dataset: {act: 'st-redo'}});
+  assert.deepEqual(added.a.mm, merge);
+  assert.equal(added.a.purpleUnderglow, true);
+  assert.equal(draft.refuelAll, true);
   console.log('ok');
 `);
 """
@@ -113,7 +142,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("['merge', 'Car Editor Studio', 'wrench'", self.app)
         self.assertIn("if ((sub === 'merge' || sub === 'studio') && !ST.on) { stOpen(S.ga.sub); gaRender(); return; }", self.app)
         self.assertIn("if (!ST.on) ST.from = ST_BACK.includes(sub) ? sub : 'mine';", self.app)
-        self.assertIn("['plate', 'Plate', 'tag'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']]", self.app)
+        self.assertIn("['plate', 'Plate', 'tag'], ['trunk', 'Trunk', 'trunk'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']]", self.app)   # 1.57.1: Trunk
 
     def test_not_drawn_merges_stay_out_of_the_3d_assembly(self):
         self.assertIn('!m.hidden && !m.gone && !m.nodraw', self.app)

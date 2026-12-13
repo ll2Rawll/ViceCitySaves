@@ -31,6 +31,16 @@ And the program the rules name is now this process's own image (GetModuleFileNam
 Microsoft Store Python, sys.executable is a launcher and the program that listens is another one. evaluate() also names
 the Save Garage rules that are there for another program path (a moved or older copy), so the page can say so.
 
+1.58.0 (lowgraphiics, a PC with only Windows Security, told another firewall was installed): productState is decoded
+as Windows defines it (the state bits are exactly on, so an expired product no longer counts; the owner bits say
+Microsoft for Windows' own firewall whatever its name), a product whose program is gone from disk is a leftover
+registration, a name with Windows or Microsoft in it is Windows' own, and a failed add is 'refused', never blamed on
+another firewall. The products left out are in thirdPartyIgnored, with why.
+
+1.60.0 (Discord: the PS5 never listed Save Garage, even on a phone hotspot, until the player turned "sharing" on):
+status() also reads each rule's Group, the same in every language, so evaluate() can tell whether Windows' Network
+discovery and File and printer sharing are on for private networks (sharing_off), for the Pair step to say so.
+
 All take run= (a function like subprocess.run) so the tests can mock Windows."""
 import base64
 import json
@@ -63,9 +73,12 @@ $o.rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True | ForEach-Obje
   $p = $ports[$_.InstanceID]; $a = $apps[$_.InstanceID]
   [ordered]@{name = [string]$_.DisplayName; action = [string]$_.Action; profile = [string]$_.Profile;
              protocol = [string]$p.Protocol; port = (@($p.LocalPort) -join ','); program = [string]$a.Program;
-             id = [string]$_.Name; group = [string]$_.DisplayGroup; source = [string]$_.PolicyStoreSource;
+             id = [string]$_.Name; group = [string]$_.DisplayGroup; grp = [string]$_.Group; source = [string]$_.PolicyStoreSource;
              sourceType = [string]$_.PolicyStoreSourceType} })
-$o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object { [ordered]@{name = [string]$_.displayName; state = [string]$_.productState} })
+$o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object {
+  $x = [Environment]::ExpandEnvironmentVariables([string]$_.pathToSignedProductExe)
+  [ordered]@{name = [string]$_.displayName; state = [string]$_.productState; exe = [string]$_.pathToSignedProductExe;
+             found = $(if ($x -match '^[A-Za-z]:\\') { [string](Test-Path -LiteralPath $x) } else { '' })} })
 $o.localRules = @(Get-NetFirewallProfile -PolicyStore ActiveStore | ForEach-Object { [ordered]@{name = [string]$_.Name; allow = [string]$_.AllowLocalFirewallRules} })
 $o.service = [string](Get-Service -Name mpssvc).Status
 $j = ConvertTo-Json -InputObject $o -Depth 4 -Compress
@@ -179,6 +192,15 @@ def _ours_elsewhere(rule, program):
     return name.startswith('Save Garage PS5') or base in OUR_PROGRAMS
 
 
+# 1.60.0 (Discord, a PS5 that never listed Save Garage, even on a phone hotspot, until the player turned "sharing" on):
+# Windows' Network discovery and File and printer sharing switches (Settings, Network & internet, Advanced network
+# settings, Advanced sharing settings) turn these built-in inbound rule groups on or off for a network profile. Their
+# Group is the same resource string in every language (DisplayGroup is translated). File and printer sharing has a
+# "Restrictive" group on newer Windows too, which counts as on.
+DISCOVERY_GROUPS = ('@firewallapi.dll,-32752',)
+SHARING_GROUPS = ('@firewallapi.dll,-28502', '@firewallapi.dll,-28672')
+BUILTIN_GROUP = '@firewallapi.dll,'
+
 # the profile each kind of network uses (Get-NetConnectionProfile's NetworkCategory)
 CATEGORY = {'public': 'Public', 'private': 'Private', 'domainauthenticated': 'Domain'}
 
@@ -197,32 +219,65 @@ def vendor_of(name):
     return ''
 
 
-def _state_enabled(state):
-    """Whether a Security Center product's firewall is actually on, from its productState. productState is a bitfield
-    whose middle byte is the on/off state; the 0x1000 bit is set only while the firewall is enabled. Windows keeps the
-    registration of a product that is switched off, snoozed, expired or improperly removed (an OEM McAfee trial, a
-    half-removed Kaspersky), and that stale entry still carries a displayName: naming it as an active firewall is the
-    1.56.0 false positive (a Malwarebytes-only PC told it had McAfee, a PC with no third-party AV told Kaspersky). A
-    blank or unreadable state counts as on, so detection isn't lost where Windows doesn't give a usable value."""
-    s = str(state or '').strip()
-    if not s:
-        return True
-    try:
-        v = int(s)
-    except ValueError:
+# productState, as Windows Security Center gives it (wscapi's WSC_SECURITY_PRODUCT_STATE and friends): bits 12-15 are the
+# product's state, bits 8-11 who owns it, bits 4-7 whether its definitions are up to date
+STATE_MASK, STATE_ON = 0xF000, 0x1000             # 0x0000 off, 0x1000 on, 0x2000 snoozed, 0x3000 expired
+OWNER_MASK, OWNER_MS = 0x0F00, 0x0100             # 0x0000 another vendor, 0x0100 Microsoft (Windows itself)
+# a firewall Windows itself provides, by a word in its name (as Windows writes it in any language: "Microsoft Defender
+# Firewall", "Pare-feu Windows Defender", "Брандмауэр Защитника Windows", "Microsoft Defender ファイアウォール")
+MS_WORDS = ('windows', 'microsoft')
+
+
+def _state_int(state):
+    """productState as a number (PowerShell gives it in decimal; hex is read too), or None when there is none."""
+    s = str(state if state is not None else '').strip()
+    for base in (10, 16):
         try:
-            v = int(s, 16)
+            return int(s, base)
         except ValueError:
-            return True
-    return bool(v & 0x1000)
+            pass
+    return None
+
+
+def _state_enabled(state):
+    """Whether a Security Center product is actually on, from its productState: its state bits are exactly ON. Windows
+    keeps the registration of a product that is switched off, snoozed, expired or improperly removed (an OEM McAfee
+    trial, a half-removed Kaspersky), and that entry still carries a displayName: naming it as an active firewall is the
+    1.56.0 false positive. Until 1.58.0 only the 0x1000 bit was tested, so an expired product (0x3000) read as on. A
+    blank or unreadable state can't show it is on, so it doesn't count (1.58.0)."""
+    v = _state_int(state)
+    return v is not None and v & STATE_MASK == STATE_ON
+
+
+def _is_microsoft(name, state=None, exe=''):
+    """Whether a Security Center product is Windows' own (Microsoft Defender Firewall, Defender for Endpoint): its
+    productState says Microsoft owns it, its name has Windows or Microsoft in it, or its program is Defender's."""
+    v = _state_int(state)
+    if v is not None and v & OWNER_MASK == OWNER_MS:
+        return True
+    if any(w in MS_WORDS for w in re.findall(r'[^\W_]+', str(name).lower())):
+        return True
+    e = str(exe or '').strip().strip('"').lower().replace('/', '\\')
+    return e.startswith('windowsdefender:') or '\\windows defender' in e     # Defender, Defender for Endpoint (Advanced Threat Protection)
 
 
 def _fw_product(entry):
-    """A Security Center FirewallProduct as (name, enabled). New shape: {'name', 'state'}. Old shape (and the tests'
-    plain strings, and any cached status from before 1.56.0): a bare name, taken as enabled since no state is known."""
+    """A Security Center FirewallProduct as {'name', 'state': 'on'|'off'|'microsoft'|'missing'}: 'on' only for another
+    vendor's firewall that Security Center reports as on and whose program is still on disk. New shape: {'name', 'state',
+    'exe', 'found'} from PS_STATUS ('found' is 'False' when the product's program is gone: a registration an uninstall
+    left behind). Old shape (the tests' plain strings, and any cached status from before 1.56.0): a bare name, taken as
+    on unless the name is Windows' own, since no state is known."""
     if isinstance(entry, dict):
-        return str(entry.get('name', '')), _state_enabled(entry.get('state'))
-    return str(entry), True
+        name, state, exe = str(entry.get('name') or '').strip(), entry.get('state'), entry.get('exe') or ''
+        if _is_microsoft(name, state, exe):
+            return {'name': name, 'state': 'microsoft'}
+        if not _state_enabled(state):
+            return {'name': name, 'state': 'off'}
+        if str(entry.get('found') or '').strip().lower() == 'false':
+            return {'name': name, 'state': 'missing'}
+        return {'name': name, 'state': 'on'}
+    name = str(entry).strip()
+    return {'name': name, 'state': 'microsoft' if _is_microsoft(name) else 'on'}
 
 
 def _source(rule):
@@ -245,11 +300,28 @@ def _is(rule, action):
     return str(rule.get('action', '')).lower() == action
 
 
+def sharing_off(rules, in_use, private_on, managed):
+    """1.60.0: which of Windows' Network discovery ('discovery') and File and printer sharing ('sharing') are off for
+    private networks: no enabled inbound allow rule of their group covers the Private profile. Said only when it can be
+    told for sure, else []: a network in use is Private or Public (a Public one is to be made Private, the page's
+    firewall_public card), Windows Firewall is on for private networks, no administrator's policy is in charge of the
+    rules (managed), and the rules came with their Group (some built-in group is among them, so a status without it
+    never reads as off). Read only, from the rules status() already reads: no administrator rights, nothing to run."""
+    if managed or not private_on or not in_use & {'Private', 'Public'}:
+        return []
+    grp = lambda r: str(r.get('grp') or '').strip().lower()
+    if not any(grp(r).startswith(BUILTIN_GROUP) for r in rules):
+        return []
+    on = lambda groups: any(grp(r) in groups and _is(r, 'allow') and _profile_ok(r.get('profile'), 'Private') for r in rules)
+    return [name for name, groups in (('discovery', DISCOVERY_GROUPS), ('sharing', SHARING_GROUPS)) if not on(groups)]
+
+
 def evaluate(raw, program):
     """The page's view of status()'s raw JSON: what is missing, which rules block, and what to tell the player.
     missing: ports with no allow rule on the Private profile. blocked: ports a block rule covers on the Private profile or
     on a profile a network uses now (a block rule wins over any allow rule). blockRules: those rules, by name.
-    publicMissing: when a network is Public, the ports with no allow rule on the Public profile."""
+    publicMissing: when a network is Public, the ports with no allow rule on the Public profile. sharingOff (1.60.0):
+    Network discovery and File and printer sharing, those of the two that are off for private networks (sharing_off)."""
     rules = [r for r in _as_list(raw.get('rules')) if isinstance(r, dict)]
     fw = {str(f.get('name', '')).lower(): str(f.get('enabled', '')) for f in _as_list(raw.get('firewall')) if isinstance(f, dict)}
     on = lambda prof: fw.get(prof.lower(), 'True').lower() != 'false'   # NotConfigured means the default, which is on
@@ -290,22 +362,28 @@ def evaluate(raw, program):
                        'ports': entry['ports']})
     # only firewalls Security Center reports as actually on: a switched-off, expired or half-removed product is still
     # listed but isn't in charge, so naming it would be the 1.56.0 false positive (McAfee/Kaspersky claimed when absent)
+    # 1.58.0 (lowgraphiics, a PC with only Windows Security): Windows' own firewall listed under a name without
+    # "Windows" in it (Microsoft Defender Firewall), an expired product and a registration whose program is gone are
+    # not another firewall either. The ones left out are kept, with why, for the card's details.
     products = [_fw_product(n) for n in _as_list(raw.get('thirdParty')) if n]
-    third = sorted({name for name, enabled in products if name and enabled and 'windows' not in name.lower()})
+    third = sorted({x['name'] for x in products if x['name'] and x['state'] == 'on'})
+    ignored = sorted({(x['name'], x['state']) for x in products if x['name'] and x['state'] != 'on'})
     # 1.56.0: an administrator's policy (group policy, Intune, Defender for Business) can say that only its own rules count:
     # AllowLocalFirewallRules False on the Private profile in the active store. Rules added here are then ignored.
     local = {str(x.get('name', '')).lower(): str(x.get('allow', '')) for x in _as_list(raw.get('localRules')) if isinstance(x, dict)}
     service = str(raw.get('service') or '')
     # Save Garage's rules (and python.exe rules) for another program path: they don't count, and the page says so
     elsewhere = sorted({str(r.get('program')).strip().strip('"') for r in rules if _ours_elsewhere(r, program)})
-    return {'supported': True, 'checked': True, 'firewallOn': firewall_on, 'program': str(program),
+    local_off = local.get('private', '').lower() == 'false'
+    return {'sharingOff': sharing_off(rules, in_use, firewall_on, local_off),'supported': True, 'checked': True, 'firewallOn': firewall_on, 'program': str(program),
             'needed': ['%s %d' % x for x in NEEDED], 'elsewhere': elsewhere,
-            'localRulesOff': local.get('private', '').lower() == 'false',
+            'localRulesOff': local_off,
             'serviceOff': bool(service) and service.lower() != 'running',
             'missing': missing, 'blocked': blocked, 'blockRules': listed,
             'needsRules': bool(missing or blocked),
             'public': public, 'publicMissing': public_missing,
-            'thirdParty': third, 'thirdPartyInfo': [{'name': n, 'vendor': vendor_of(n)} for n in third]}
+            'thirdParty': third, 'thirdPartyInfo': [{'name': n, 'vendor': vendor_of(n)} for n in third],
+            'thirdPartyIgnored': [{'name': n, 'why': w} for n, w in ignored]}
 
 
 def status(program=None, run=subprocess.run):
@@ -314,7 +392,7 @@ def status(program=None, run=subprocess.run):
         return {'supported': False}
     program = program or this_program()
     try:
-        out = run(['powershell', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_STATUS],
+        out = run([powershell_exe(), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_STATUS],
                   capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60, creationflags=NOWIN)
         raw = parse_status(out.stdout)
     except (OSError, subprocess.SubprocessError, ValueError):
@@ -340,8 +418,30 @@ def parse_status(stdout):
     return json.loads(text)
 
 
+# PowerShell ends a single-quoted string at any of these, not only at ' (secapp-160: a path or rule name with a ’ in it,
+# such as C:\Users\O’Brien, ended the string early, so the rules weren't added, and what followed it was read as code)
+PS_SINGLE_QUOTES = "'\u2018\u2019\u201a\u201b"
+
+
 def _ps_quote(s):
-    return "'" + str(s).replace("'", "''") + "'"
+    """s as a PowerShell single-quoted string: each quote character doubled, which PowerShell reads as that one character."""
+    return "'" + ''.join(c + c if c in PS_SINGLE_QUOTES else c for c in str(s)) + "'"
+
+
+def powershell_exe(name='powershell', inner=False):
+    """Windows PowerShell by its full path on Windows (secapp-160), so a powershell.exe in the current folder or next to
+    Python is never run in its place (Windows looks there first for a bare name); Sysnative from a 32-bit Python on
+    64-bit Windows, except for inner (the one PowerShell itself starts, which sees System32 as the 64-bit one).
+    Elsewhere, or when it isn't where Windows keeps it, the bare name as before."""
+    if os.name != 'nt':
+        return name
+    root = os.environ.get('SystemRoot') or r'C:\Windows'
+    tail = os.path.join('WindowsPowerShell', 'v1.0', 'powershell.exe')
+    for d in (['Sysnative'] if sys.maxsize <= 2 ** 32 and not inner else []) + ['System32']:
+        exe = os.path.join(root, d, tail)
+        if os.path.isfile(exe):
+            return exe
+    return name
 
 
 def _elevated(exe, args):
@@ -377,7 +477,7 @@ def elevate_command(program, private=True, public=False):
     """The elevated PowerShell for add_script, handed over as -EncodedCommand (UTF-16: any letter in the path survives,
     and there is no script file to write or tamper with)."""
     enc = base64.b64encode(add_script(program, private, public).encode('utf-16-le')).decode('ascii')
-    return _elevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
+    return _elevated(powershell_exe('powershell.exe', inner=True), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
 
 
 def disable_script(ids):
@@ -392,24 +492,13 @@ def disable_script(ids):
 def disable_command(ids):
     """The elevated PowerShell for disable_script(ids), handed over as -EncodedCommand (no script file to tamper with)."""
     enc = base64.b64encode(disable_script(ids).encode('utf-16-le')).decode('ascii')
-    return _elevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
+    return _elevated(powershell_exe('powershell.exe', inner=True), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
 
 
 def _powershell(command, run, timeout):
-    out = run(['powershell', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command],
+    out = run([powershell_exe(), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command],
               capture_output=True, text=True, timeout=timeout, creationflags=NOWIN)
     return out.returncode
-
-
-def manual_command(program, public=False):
-    """PowerShell that adds the two rules by hand, for an administrator PowerShell window (Run as administrator), with
-    Save Garage's own program path in it: what allow() does, for when it can't (1.56.0)."""
-    out = []
-    for profile, tcp, udp in (('Private', RULE_TCP, RULE_UDP),) + ((('Public', RULE_TCP_PUBLIC, RULE_UDP_PUBLIC),) if public else ()):
-        for name, proto, port in ((tcp, 'TCP', '1004-1005'), (udp, 'UDP', '1006')):
-            out.append("New-NetFirewallRule -DisplayName %s -Direction Inbound -Action Allow -Program %s -Profile %s "
-                       "-Protocol %s -LocalPort %s -RemoteAddress LocalSubnet" % (_ps_quote(name), _ps_quote(program), profile, proto, port))
-    return '\n'.join(out)
 
 
 # why allow() couldn't add the rules (1.56.0, 0enj: "the firewall rules couldn't be added" said nothing more), for the page:
@@ -421,7 +510,7 @@ def manual_command(program, public=False):
 #   policy      an administrator's policy says only its own firewall rules count, so rules added here are ignored
 #   service     the Windows Defender Firewall service isn't running, so Windows can't add rules
 #   refused     the elevated add ran and Windows refused the rules (New-NetFirewallRule failed)
-#   third_party another firewall is in charge and Windows Firewall didn't take the rules
+#   third_party Windows said yes, but the rules aren't there, and another vendor's firewall is on (Security Center)
 #   blocked     the rules were added, but a block rule still wins (the page lists it)
 #   unchecked   the rules may be there, but Windows didn't say (its status couldn't be read)
 #   program     Windows said yes, but the Save Garage rules it lists name another program path (a moved or older
@@ -432,14 +521,14 @@ FAIL_ELEVATION = 2                                # _elevated's exit code when S
 
 def allow(data_dir, program=None, run=subprocess.run, public=False, private=True):
     """Add the rules, elevated, after the player clicked for it: the two for private networks, and with public=True the
-    two for Public networks too. {'result': 'added'|'cancelled'|'failed', 'status': ..., 'manual': the PowerShell to do
-    it by hand, and on 'failed' 'reason': why (see above)}"""
+    two for Public networks too. {'result': 'added'|'cancelled'|'failed', 'status': ..., and on 'failed' 'reason': why
+    (see above)}. When it can't, the page shows the steps to add them by hand in Windows Security, in clicks: never a
+    command to paste (GitHub #345)"""
     if not supported() and run is subprocess.run:
         return {'result': 'failed', 'reason': 'powershell', 'status': {'supported': False}}
     program = program or this_program()
-    manual = manual_command(program, public)
     if '"' in program or '\n' in program or '\r' in program or not (private or public):
-        return {'result': 'failed', 'reason': 'path', 'status': status(program, run), 'manual': manual}
+        return {'result': 'failed', 'reason': 'path', 'status': status(program, run)}
     reason = None
     try:
         code = _powershell(elevate_command(program, private, public), run, 300)
@@ -453,14 +542,14 @@ def allow(data_dir, program=None, run=subprocess.run, public=False, private=True
         pass
     now = status(program, run)
     if code == CANCELLED:
-        return {'result': 'cancelled', 'status': now, 'manual': manual}
+        return {'result': 'cancelled', 'status': now}
     # status() reads the rules on this computer (the persistent store), so under a policy that ignores them the new rules
     # look present while Windows doesn't use them: that is no success
     ok = (now.get('checked') and not now.get('missing') and not now.get('blocked') and not (public and now.get('publicMissing'))
           and not now.get('localRulesOff'))
     if code == 0 and ok:
-        return {'result': 'added', 'status': now, 'manual': manual}
-    return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'status': now, 'manual': manual}
+        return {'result': 'added', 'status': now}
+    return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'code': code, 'status': now}
 
 
 def fail_reason(reason, code, now):
@@ -477,7 +566,9 @@ def fail_reason(reason, code, now):
     if not now.get('checked'):
         return 'unchecked'
     if code != 0:
-        return 'third_party' if now.get('thirdParty') else 'refused'
+        # the elevated add itself failed: that is Windows refusing the rules, whatever else is installed. Until 1.58.0
+        # this said another firewall was in charge whenever one was listed, which named one on a PC that has none
+        return 'refused'
     if now.get('blocked'):
         return 'blocked'
     if now.get('thirdParty'):

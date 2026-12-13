@@ -45,6 +45,50 @@ class Tee:
         self.stream.flush()
 
 
+SETUP_TAG = "[setup] "
+
+
+def setup_failed(op, exc, role, proto=None, port=None, address=None, path=None):
+    """GitHub #333 (1.58.0, Windows, PS5): the send tool ended with "PermissionError: [Errno 13] Permission denied" while
+    the app waited for the PS5, and the job's details said nothing of what was refused. Before an error ends the setup
+    (opening the log, a listener's socket, bind or listen), one line says what failed: the operation, the port or the
+    file, and the errno and Windows error, as JSON after SETUP_TAG. The app reads it (engine/app.py send_denied). The
+    error itself is raised as before."""
+    info = {"op": op, "role": role, "proto": proto, "port": port, "address": address, "path": path,
+            "type": type(exc).__name__, "errno": getattr(exc, "errno", None), "winerror": getattr(exc, "winerror", None),
+            "message": getattr(exc, "strerror", None) or str(exc)}
+    try:
+        print(SETUP_TAG + json.dumps({k: v for k, v in info.items() if v is not None}), flush=True)
+    except Exception:
+        pass                                    # the line is a note: it never hides the error it is about
+
+
+def listen_socket(family, kind, address, port, role, ipv6_only=False, reuse=True):
+    """A socket bound to (address, port), listening when it is TCP. A step that fails is said first (setup_failed), then
+    raised; the socket is closed then."""
+    proto = "tcp" if kind == socket.SOCK_STREAM else "udp"
+    op = "socket"
+    sock = None
+    try:
+        sock = socket.socket(family, kind)
+        op = "setsockopt"
+        if reuse:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if ipv6_only:
+            sock.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        op = "bind"
+        sock.bind((address, port))
+        if kind == socket.SOCK_STREAM:
+            op = "listen"
+            sock.listen(1)
+    except OSError as exc:
+        if sock is not None:
+            sock.close()
+        setup_failed(op, exc, role, proto, port, address)
+        raise
+    return sock
+
+
 COMMAND_STATE = {"lock": threading.Lock(), "active": False, "sequence": 0}
 POWER_EVENT = threading.Event()
 
@@ -216,7 +260,20 @@ def srch_response():
     )
 
 
-def advertise(sock, console_ip):
+def send_past_resets(sock, data, address):
+    """sock.sendto, past ConnectionResetError: on Windows an ICMP "port unreachable" for an earlier datagram (the
+    console's answer to an announcement on a port it doesn't search from) is reported on the socket's next send or
+    receive as WSAECONNRESET, which would end advertise()'s round or discovery_server itself; macOS and Linux don't
+    report it on a socket that isn't connected. Tried once more, then left."""
+    for _ in range(2):
+        try:
+            sock.sendto(data, address)
+            return
+        except ConnectionResetError:
+            continue
+
+
+def advertise(sock, console_ip, after=0.0):
     """Keep answering without waiting for a SRCH.
 
     On Wi-Fi (seen on macOS) the console's broadcast SRCH often does not
@@ -224,8 +281,22 @@ def advertise(sock, console_ip):
     answers keep coming.  So: once a SRCH has shown the console's port, repeat
     the answer to it every second; before that, send the answer to every port
     the console could be searching from.
+
+    after (DT_ANNOUNCE_AFTER, Windows, GitHub #333): start only when no SRCH
+    from the console has arrived in that many seconds; a console whose search
+    gets here first is answered as before, by discovery_server alone.  The
+    answers leave by the route toward the console: the adapter whose network
+    has the PS5, also beside Hyper-V, VMware or VPN adapters.
     """
     rounds = 0
+    if after > 0:
+        until = time.monotonic() + after
+        while time.monotonic() < until:
+            time.sleep(min(1.0, max(0.0, until - time.monotonic())))
+            if LAST_SEARCH[0] and LAST_SEARCH[0][0] == console_ip:
+                return
+        print(f"[ddp] no search from the PS5 in {after:g} s: announcing Save Garage to {console_ip} "
+              f"from {local_ipv4_toward(console_ip) or 'this computer'}", flush=True)
     while True:
         time.sleep(1.0)
         if BUSY.is_set():
@@ -233,14 +304,14 @@ def advertise(sock, console_ip):
         address, seen = LAST_SEARCH
         try:
             if address and address[0] == console_ip and time.monotonic() - seen < 60:
-                sock.sendto(srch_response(), address)
+                send_past_resets(sock, srch_response(), address)
                 continue
             rounds += 1
             if rounds % 2:
                 continue
             response = srch_response()
             for port in range(49152, 65536):
-                sock.sendto(response, (console_ip, port))
+                send_past_resets(sock, response, (console_ip, port))
                 if port % 512 == 0:
                     time.sleep(0.002)
         except OSError as exc:
@@ -248,14 +319,211 @@ def advertise(sock, console_ip):
                 print(f"[ddp] advertise: {exc}", flush=True)
 
 
+def announce_delay():
+    """DT_ANNOUNCE_AFTER: the seconds advertise() waits for the console's own search first (0: none, as on a Mac)."""
+    try:
+        return min(600.0, max(0.0, float(os.environ.get("DT_ANNOUNCE_AFTER") or 0)))
+    except ValueError:
+        return 0.0
+
+
+# Linux (linuxsend-160, Discord, 1.59.5): "The PS5 finds Save Garage at the download part but won't find it at the send
+# back part", on two Linux PCs, while Windows on the same network and PS5 sends back. Nothing in the search listener
+# changed from 1.58.0 to 1.59.5 (UDP 1006 on 0.0.0.0 with SO_REUSEADDR, as before), and the 1.59.5 Linux build answers a
+# broadcast search; a download only sends to the PS5 (no inbound packet), a send-back needs the PS5's search broadcast
+# to come in. So the job's details now say what the listener had: the addresses it listens on, the route toward the
+# PS5, any other socket on the same UDP port (which can take the search), the firewall service, and whether any search
+# from the PS5, or any datagram at all, arrived. Lines only: on Linux, nothing is answered or sent differently.
+SEARCH_SEEN = {"console": 0, "other": 0, "others": set()}      # datagrams on the search port: from the PS5, from others
+QUIET_MARKS = (30.0, 120.0)         # seconds after the start at which a quiet search port is said (search_watch)
+REPORT_TAG = "[ddp] search port"    # the lines the app keeps for the job's details (engine/app.py listener_note)
+# Linux names of container, VM and VPN adapters, listed after the others (a PS5 is never behind them)
+VIRTUAL_ADAPTERS = ("docker", "br-", "virbr", "veth", "vmnet", "vboxnet", "lxcbr", "lxdbr", "podman", "cni", "tun", "tap",
+                    "wg", "tailscale", "zt")
+REPORT_ADDRESSES = 8                # this computer's addresses named at most (docker and VM bridges can be dozens)
+
+
+def listener_report_wanted(platform=None):
+    """The search port's report (listener_report, search_watch): on a Linux computer only; Windows, a Mac and a phone
+    (netifs_wanted: Android's Python can say linux, and its send-back announces itself) are as before."""
+    if platform is None:
+        return sys.platform.startswith("linux") and not netifs_wanted()
+    return platform.startswith("linux")
+
+
+def interface_ipv4s():
+    """[(interface name, IPv4)] of this computer, loopback left out; [] when psutil (or netifs on a phone) can't say."""
+    try:
+        if netifs_wanted():
+            import netifs
+            rows = {name: [a.address for a in items if a.family == socket.AF_INET]
+                    for name, items in netifs.addresses().items()}
+        else:
+            import psutil
+            rows = {name: [a.address for a in items if a.family == socket.AF_INET]
+                    for name, items in psutil.net_if_addrs().items()}
+    except (ImportError, OSError, ValueError):
+        return []
+    found = [(name, ip) for name, ips in rows.items() for ip in ips if not ip.startswith("127.")]
+    return sorted(found, key=lambda row: (row[0].startswith(VIRTUAL_ADAPTERS), row[0], row[1]))
+
+
+def proc_udp_sockets(port, tables=("/proc/net/udp", "/proc/net/udp6")):
+    """Linux: the inodes of every UDP socket bound to `port` on this computer (any address), from /proc/net/udp and
+    /proc/net/udp6, which every user can read. [] when they can't be read."""
+    found = []
+    for table in tables:
+        try:
+            with open(table) as rows:
+                next(rows, None)
+                for row in rows:
+                    cols = row.split()
+                    if len(cols) > 9 and int(cols[1].rsplit(":", 1)[1], 16) == port:
+                        found.append(int(cols[9]))
+        except (OSError, ValueError, IndexError):
+            continue
+    return found
+
+
+def socket_owners(inodes, proc="/proc"):
+    """Linux: {inode: 'pid <n> <program>'} for the sockets in `inodes` held by a process this user can look into."""
+    wanted = {f"socket:[{inode}]": inode for inode in inodes}
+    owners = {}
+    try:
+        pids = [p for p in os.listdir(proc) if p.isdigit()]
+    except OSError:
+        return owners
+    for pid in pids:
+        fds = os.path.join(proc, pid, "fd")
+        try:
+            names = os.listdir(fds)
+        except OSError:
+            continue
+        for fd in names:
+            try:
+                inode = wanted.get(os.readlink(os.path.join(fds, fd)))
+            except OSError:
+                continue
+            if inode is not None and inode not in owners:
+                try:
+                    with open(os.path.join(proc, pid, "comm")) as comm:
+                        name = comm.read().strip()
+                except OSError:
+                    name = "?"
+                owners[inode] = f"pid {pid} {name}"
+    return owners
+
+
+# Linux firewall programs a normal user can see running (their /proc/<pid>/comm), as named in the report
+FIREWALL_PROGRAMS = {"firewalld": "firewalld", "opensnitchd": "OpenSnitch",
+                     "portmaster-core": "Portmaster", "portmaster": "Portmaster"}
+
+
+def firewall_state(ufw_conf="/etc/ufw/ufw.conf", proc="/proc"):
+    """Linux: the firewalls that are on, as far as a normal user can tell: ufw (ENABLED=yes in its settings, which every
+    user can read) and the firewall programs running (FIREWALL_PROGRAMS), or 'none of ufw, firewalld, OpenSnitch or
+    Portmaster on'. Their rules need root to read, so they aren't asked for; no program is started (a packaged build's
+    libraries could make a system program fail, and a wrong 'off' here would mislead)."""
+    found = []
+    try:
+        with open(ufw_conf) as conf:
+            if any(line.split("#", 1)[0].strip().replace(" ", "").lower() == "enabled=yes" for line in conf):
+                found.append("ufw on")
+    except OSError:
+        pass
+    try:
+        pids = [p for p in os.listdir(proc) if p.isdigit()]
+    except OSError:
+        pids = []
+    for pid in pids:
+        try:
+            with open(os.path.join(proc, pid, "comm")) as comm:
+                name = FIREWALL_PROGRAMS.get(comm.read().strip())
+        except OSError:
+            continue
+        if name and f"{name} running" not in found:
+            found.append(f"{name} running")
+    return ", ".join(found) or "none of ufw, firewalld, OpenSnitch or Portmaster on"
+
+
+def listener_report(sock, port, address, console_ip, platform=None):
+    """The lines that say what the search listener has (see SEARCH_SEEN's note), [] off Linux."""
+    if not listener_report_wanted(platform):
+        return []
+    found = interface_ipv4s()
+    here = ", ".join(f"{ip} ({name})" for name, ip in found[:REPORT_ADDRESSES]) or "unknown"
+    if len(found) > REPORT_ADDRESSES:
+        here += f" and {len(found) - REPORT_ADDRESSES} more"
+    lines = [f"{REPORT_TAG} UDP {port} open on {address} (every address of this computer); this computer: {here}"]
+    if console_ip:
+        toward = local_ipv4_toward(console_ip)
+        names = [name for name, ip in found if ip == toward]
+        lines.append(f"{REPORT_TAG}: the route toward the PS5 at {console_ip} leaves from "
+                     + (f"{toward}{f' ({names[0]})' if names else ''}" if toward else "no address (no route)"))
+    try:
+        mine = os.fstat(sock.fileno()).st_ino
+    except (OSError, TypeError, ValueError, AttributeError):
+        mine = None
+    others = [inode for inode in proc_udp_sockets(port) if inode != mine]
+    if others:
+        owners = socket_owners(others)
+        who = ", ".join(owners.get(inode, "a program of another user") for inode in others)
+        lines.append(f"{REPORT_TAG}: {len(others)} more socket{'s' if len(others) != 1 else ''} on UDP {port} "
+                     f"on this computer ({who}): the PS5's search can go to it instead")
+    wall = firewall_state()
+    lines.append(f"{REPORT_TAG}: firewall: {wall}" + ("" if wall.startswith("none of") else
+                 f" (it has to let the PS5 in on UDP {port} and TCP {COMMAND_PORT} and {DATA_PORT})"))
+    return lines
+
+
+def note_search(sender, console_ip):
+    """Count a datagram on the search port, from the PS5 (console_ip; any sender when it isn't known) or another device."""
+    if not console_ip or sender == console_ip:
+        SEARCH_SEEN["console"] += 1
+    else:
+        SEARCH_SEEN["other"] += 1
+        if len(SEARCH_SEEN["others"]) < 8:
+            SEARCH_SEEN["others"].add(sender)
+
+
+def quiet_line(port, console_ip, seconds):
+    """The search port's line when nothing came from the PS5 in `seconds`, or None when something did."""
+    if SEARCH_SEEN["console"]:
+        return None
+    who = f"the PS5 at {console_ip}" if console_ip else "any device"
+    other = SEARCH_SEEN["other"]
+    from_others = (f"{other} datagram{'s' if other != 1 else ''} from other devices "
+                   f"({', '.join(sorted(SEARCH_SEEN['others']))})" if other else "nothing from any other device either")
+    return f"{REPORT_TAG}: nothing from {who} on UDP {port} in {seconds:g} s; {from_others}"
+
+
+def search_watch(port, console_ip, marks=QUIET_MARKS, sleep=time.sleep):
+    """Say at each mark (seconds after the start) that the PS5's search hasn't come, until it does."""
+    start = time.monotonic()
+    for mark in marks:
+        sleep(max(0.0, start + mark - time.monotonic()))
+        line = quiet_line(port, console_ip, mark)
+        if line is None:
+            return
+        print(line, flush=True)
+
+
 def discovery_server(port, ipv6=False):
     global DATA_ADDRESS
     family = socket.AF_INET6 if ipv6 else socket.AF_INET
-    sock = socket.socket(family, socket.SOCK_DGRAM)
-    if sys.platform != "darwin":   # macOS: plain bind, the state every Mac send-back was verified in
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("::" if ipv6 else "0.0.0.0", port))
+    # macOS: plain bind, the state every Mac send-back was verified in
+    bind_address = "::" if ipv6 else "0.0.0.0"
+    sock = listen_socket(family, socket.SOCK_DGRAM, bind_address, port, "discovery",
+                         reuse=sys.platform != "darwin")
     print(f"[ddp] listening on UDP {port}", flush=True)
+    watched = os.environ.get("DT_CONSOLE_HOST", "")     # the PS5 the send is for, named in the details only
+    if listener_report_wanted():
+        try:
+            for line in listener_report(sock, port, bind_address, watched):
+                print(line, flush=True)
+        except Exception as exc:                        # a report, never the reason the listener stops
+            print(f"{REPORT_TAG}: no report ({type(exc).__name__})", flush=True)
+        threading.Thread(target=search_watch, args=(port, watched), daemon=True).start()
     console_ip = os.environ.get("DT_CONSOLE_IP", "")
     if console_ip and not ipv6:
         # Announcing without waiting for a search (a Mac on Wi-Fi, or a phone that can't listen on UDP 1006): the
@@ -267,10 +535,14 @@ def discovery_server(port, ipv6=False):
                 DATA_ADDRESS = mapped
                 print(f"[ddp] advertising data address {detected} (route toward {console_ip}), data port {DATA_PORT}",
                       flush=True)
-        threading.Thread(target=advertise, args=(sock, console_ip), daemon=True).start()
+        threading.Thread(target=advertise, args=(sock, console_ip, announce_delay()), daemon=True).start()
     while True:
-        data, address = sock.recvfrom(4096)
+        try:
+            data, address = sock.recvfrom(4096)
+        except ConnectionResetError:    # Windows: an announcement's "port unreachable" (send_past_resets)
+            continue
         command = data.split(b" ", 1)[0]
+        note_search(address[0], watched)
         print(f"[ddp] {address[0]}: {command.decode(errors='replace')}", flush=True)
         if command not in (b"SRCH", b"LAUNCH4"):
             continue
@@ -297,7 +569,7 @@ def discovery_server(port, ipv6=False):
                 b"host-network:0\n"
                 b"host-address:" + DATA_ADDRESS.hex().encode() + b"\n"
             )
-        sock.sendto(response, address)
+        send_past_resets(sock, response, address)
 
 
 # A console that sends 01000000 at bytes 52-55 of its power request (0x91/0x93) reads the newer console-info layout and
@@ -1054,16 +1326,8 @@ def serve_data(client, oracle_host, oracle_port):
 
 
 def open_data_listener(family, bind_address, args):
-    listener = socket.socket(family, socket.SOCK_STREAM)
-    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    try:
-        if family == socket.AF_INET6:
-            listener.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
-        listener.bind((bind_address, DATA_PORT))
-    except OSError:
-        listener.close()
-        raise
-    listener.listen(1)
+    listener = listen_socket(family, socket.SOCK_STREAM, bind_address, DATA_PORT, "data",
+                             ipv6_only=family == socket.AF_INET6)
     threading.Thread(target=data_server, args=(listener, args.oracle_host, args.oracle_port), daemon=True).start()
     return listener
 
@@ -1109,7 +1373,12 @@ def main():
     print(f"[oracle] deriving command and data keys via {args.oracle_host}:{args.oracle_port}", flush=True)
     family = socket.AF_INET6 if args.ipv6 else socket.AF_INET
     bind_address = "::" if args.ipv6 else "0.0.0.0"
-    sys.stdout = Tee(os.environ.get("DT_LOG", "dt.txt"))
+    log_path = os.environ.get("DT_LOG", "dt.txt")
+    try:
+        sys.stdout = Tee(log_path)
+    except OSError as exc:
+        setup_failed("open", exc, "log", path=os.path.abspath(log_path))
+        raise
     sys.stderr = sys.stdout
     threading.Thread(target=interactive_console, daemon=True).start()
 
@@ -1125,10 +1394,7 @@ def main():
             print("[compat] IPv6 data listener ready", flush=True)
         DATA_REACHED["listener"] = ipv6_listener
 
-    listener = socket.socket(family, socket.SOCK_STREAM)
-    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    listener.bind((bind_address, args.port))
-    listener.listen(1)
+    listener = listen_socket(family, socket.SOCK_STREAM, bind_address, args.port, "command")
     threading.Thread(target=discovery_server, args=(args.discovery_port, args.ipv6), daemon=True).start()
     print(f"[tcp] source listening on {args.port}; select {HOST_NAME.decode()} on the PS5", flush=True)
     address_attempts = {}

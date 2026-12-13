@@ -10,7 +10,7 @@ docker/nginx.conf).
   and says why if savegarage.dev refuses it. After a failure the engine waits before asking again; Try again after a
   refusal asks at once (at most every 30 s).
 - Another assets address (config.json, for testing) never asks for a grant.
-- Every state has the page's words, in all 13 languages."""
+- Every state has the page's words, in all 14 languages."""
 import base64
 import email.message
 import hashlib
@@ -311,7 +311,7 @@ class Page(unittest.TestCase):
             for code, d in LANGS.items():
                 self.assertIn(text, d, '%s: %s' % (code, text[:50]))
                 self.assertNotIn('\u2014', d[text])
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
 
     def test_the_page_words_a_refusal_by_the_gate_and_renews(self):
         self.assertIn("const gated = G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors'));", JS)
@@ -320,7 +320,7 @@ class Page(unittest.TestCase):
         self.assertIn("r = await api('/api/models3d' + renew);", JS)
         self.assertIn("u.pathname.replace(/\\/g\\/[^/]+\\//, '/')", JS)    # the grant isn't shown in a failure's detail
         self.assertIn('async function m3dRenew()', JS)
-        self.assertIn("if (S.models3d && !force) { m3dRenew(); return; }", JS)
+        self.assertIn("if (!m3dRefused(S.models3d) || Date.now() - (S.models3d.error.at || 0) < M3D_REASK) { m3dRenew(); return; }", JS)   # 1.58.0
         self.assertIn("models3d: () => { m3dRenew(); return S.models3d || null; }", JS)
         self.assertNotIn('setInterval', JS)                    # no timer: checked when the page reaches for 3D
         self.assertIn("if (S.models3d === M) { S.models3d = {...r, manifest}; M3X = null; }", JS)

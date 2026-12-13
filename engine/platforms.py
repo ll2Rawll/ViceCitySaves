@@ -204,6 +204,9 @@ def zip_members(data):
         z = zipfile.ZipFile(io.BytesIO(data))
         infos = z.infolist()
     except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, ValueError, EOFError) as e:
+        # a zip that starts as one but has no end (its list of files comes last): a download that didn't finish
+        if data[:4] == b'PK\x03\x04' and data.rfind(b'PK\x05\x06') < 0:
+            raise PlatformError('file_partial', 'a zip cut short: %s' % str(e)[:100])
         raise PlatformError('platform_bad_zip', str(e)[:120])
     if len(infos) > MAX_ENTRIES:
         raise PlatformError('platform_bad_zip', '%d entries' % len(infos))
@@ -382,13 +385,16 @@ def profile_summary(profile):
 
 
 # ---------------------------------------------------------------- what an upload is
-SLOT_NAME_RE = re.compile(r'(SARC[0-9]{4}|memory\.dat)(?:\.[A-Za-z0-9]{1,8})?', re.I)
+# a decrypted save's name, with what a browser or a copy adds to it (1.57.1: SARC0000.download, "SARC0000 1",
+# SARC0000_1_1, "memory (1).dat") and an extension (SARC0007.bin)
+SLOT_NAME_RE = re.compile(r'(?:(SARC[0-9]{4})%s|(memory)%s\.dat%s)(?:\.[A-Za-z0-9]{1,12})?'
+                          % (X.COPY_SUFFIX, X.COPY_SUFFIX, X.COPY_SUFFIX), re.I)
 
 
 def _jsav_name(name):
     """The local-file name (SARC0001, memory.dat) a decrypted file's name gives, or None."""
     m = SLOT_NAME_RE.fullmatch((name or '').replace('\\', '/').rsplit('/', 1)[-1])
-    return _canon_save(m.group(1)) if m else None
+    return None if not m else 'memory.dat' if m.group(2) else _canon_save(m.group(1))
 
 
 def _canon_save(name):
@@ -429,7 +435,49 @@ def _xbox_picks(default):
     return [default] + [p for p in XBOX_FORMAT if p != default] + [PCPORT]
 
 
+# 1.58.0 (Discord thread 1580834813580021770, Xbox): a player looking for an older save opened files of an Xbox download's
+# folder (xbox-cloud/downloads/<time>, or a send's backup): numbered folders and files (containers/0001,
+# containers/0015, atoms/0000.bin), and got "That file can't be opened here". What isn't a save there (a Save Game
+# Header, a manifest.raw.json, a settings container, backup.json) now says what it is: xbox_download_part, whose card
+# says the numbers are the cloud's containers, one per save slot, not backups of different times, and points to Restore
+# an older save. Only a file (or zip) that would have been refused anyway, and only by the names Save Garage gives.
+XBOX_KEPT_FILES = {'backup.json', 'container-index.json', 'title_metadata.json', 'workspace.json', 'manifest.raw.json',
+                   'placed.json', 'sent.json', 'plan.json', 'journal.json'}
+XBOX_KEPT_DIRS = {'containers', 'atoms', 'editable', 'before-upload', 'after-upload', 'xbox-cloud'}
+_XBOX_KEPT_PART = re.compile(r'[0-9]{4}\.bin|[0-9]{4}-save game (data|header)|[0-9]{4}-sarc[0-9]{4},savedgame'
+                             r'|[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}_[0-9]{6}')
+XBOX_KEPT_WHY = {'xbox_header_blob_only', 'platform_json_only', 'xbox_not_a_save', 'platform_no_saves', 'xbox_not_story',
+                 'file_web_page', 'xbox_unknown_version', 'xbox_unknown_flags'}
+
+
+def xbox_kept_part(name, data=b''):
+    """Whether name (a file's name, or a folder's path), or a zip's members, are what Save Garage writes in an Xbox
+    download or backup folder."""
+    paths = [str(name or '')]
+    if data[:4] in (b'PK\x03\x04', b'PK\x05\x06'):
+        try:
+            paths += ['/'.join(p) for p, _ in zip_members(data)[1]]
+        except (X.XboxSaveError, ValueError, OSError):
+            pass
+    for path in paths:
+        parts = [p for p in path.replace('\\', '/').split('/') if p]
+        if any(p.lower() in XBOX_KEPT_DIRS or _XBOX_KEPT_PART.fullmatch(p.lower()) for p in parts[:-1]):
+            return True
+        if parts and (parts[-1].lower() in XBOX_KEPT_FILES or _XBOX_KEPT_PART.fullmatch(parts[-1].lower())):
+            return True
+    return False
+
+
 def inspect(name, data):
+    """inspect_upload(name, data), and when what it says can't be opened is a part of an Xbox download or backup Save
+    Garage made (xbox_kept_part, 1.58.0): why xbox_download_part, and 'whyBefore' the code it had."""
+    out = inspect_upload(name, data)
+    if not out['supported'] and out.get('why') in XBOX_KEPT_WHY and xbox_kept_part(name, bytes(data)):
+        out['whyBefore'], out['why'] = out['why'], 'xbox_download_part'
+    return out
+
+
+def inspect_upload(name, data):
     """What an upload is, without the key values: {'kind', 'platform', 'platforms', 'saves': [...], ...}. kind: jsav
     (a decrypted PS5 save), asav (a container: PS5, or Xbox format), slayer (a GarlicSaves chives.dat), xbox-zip (Save
     Game Data and Save Game Header blobs), profile (a VIctory profile zip), backup (a title-folder backup), ps5-zip (a
@@ -465,12 +513,16 @@ def inspect(name, data):
 def _inspect_file(name, data):
     guess = _hint(name)
     base = (name or '').replace('\\', '/').rsplit('/', 1)[-1]
+    if data[:4] == b'JSAV' and X.jsav_cut_short(data):
+        raise PlatformError('file_partial', 'a JSAV that ends before its index says')
     if data[:4] == b'JSAV':
         n = _jsav_name(name)
         save = {'slot': X.AUTOSAVE_SLOT if n == 'memory.dat' else n, 'name': n, 'title': None, 'time': None, 'percent': None,
                 'autosave': n == 'memory.dat', 'version': None, 'encrypted': False, 'supported': n is not None,
                 'why': None if n else 'platform_jsav_name'}
         return {'kind': 'jsav', 'platform': 'ps5', 'platforms': ['ps5'], 'saves': [save]}
+    if data[:4] == b'ASAV' and len(data) < X.HDR:
+        raise PlatformError('file_partial', 'an ASAV header cut short: %d bytes' % len(data))
     if data[:4] == b'ASAV':
         h = X.parse_header(data)
         if base == X.BLOB_DATA:
@@ -479,18 +531,33 @@ def _inspect_file(name, data):
             guess = 'victory'                          # a VIctory or Whiplash slot's data file
         platform = _platform_of_version(h.version, guess)
         return {'kind': 'asav', 'platform': platform, 'platforms': ['ps5'] if platform == 'ps5' else _xbox_picks(platform),
-                'saves': [_save_of_header(h, len(data))]}
+                'saves': [_cut_short(_save_of_header(h, len(data)))]}
     if data.startswith(b'SLAYER1\0'):
         inner = X.unwrap_slayer(data)
         if inner is None:
             raise PlatformError('xbox_not_a_save', 'a chives.dat without a save in it')
         h = X.parse_header(inner)
-        return {'kind': 'slayer', 'platform': 'ps5', 'platforms': ['ps5'], 'saves': [_save_of_header(h, len(inner))]}
+        return {'kind': 'slayer', 'platform': 'ps5', 'platforms': ['ps5'],
+                'saves': [_cut_short(_save_of_header(h, len(inner)))]}
     if len(data) == X.SGH_SIZE and struct.unpack_from('<I', data, 0)[0] == X.SGH_VERSION:
         raise PlatformError('xbox_header_blob_only', 'the Save Game Header, not the save')
-    if data[:1] == b'{' or data[:3] == b'\xef\xbb\xbf':
+    if data[:1] == b'{' or data[:4] == b'\xef\xbb\xbf{':
         raise PlatformError('platform_json_only', 'save data as text, without the JSAV around it')
-    raise PlatformError('xbox_not_a_save', 'not a GTA VI save Save Garage knows')
+    # 1.57.1: what it is instead, by its contents (xboxsave.not_a_save): an encrypted PS5 save image goes to Open an
+    # encrypted save, under the name its own name still gives (sdimg_SAVEDATASARC0001 (1) is sdimg_SAVEDATASARC0001)
+    why = X.not_a_save(data, name)
+    if why == 'file_ps5_image':
+        image = encsave.loose_image(name)
+        return {'kind': 'enc-image', 'platform': 'ps5', 'platforms': ['ps5'], 'saves': [], 'why': why,
+                'images': [image] if image else []}
+    raise PlatformError(why, 'not a GTA VI save Save Garage knows')
+
+
+def _cut_short(save):
+    """A single file's save the header says is longer than the file: a download that didn't finish (1.57.1)."""
+    if save.get('why') == 'xbox_truncated':
+        save['why'] = 'file_partial'
+    return save
 
 
 def _inspect_zip(name, data):
