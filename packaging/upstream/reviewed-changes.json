@@ -44,7 +44,7 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "346d6259f23a1f81ea258d6a04ff988a05b3c548276554d783af7930dd4b78af",
+    "sha256": "732acb6afb26b6eb05493a4a47f5df49db99da4691b9d501f45e613e1872dd98",
     "reason": "After Hours layout and fork features integrated with 1.60.1 Studio, wardrobe and desktop controls. Xbox sends remain in the saved-edits bubble."
   },
   "ui/garage3d.js": {

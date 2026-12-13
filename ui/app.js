@@ -22992,6 +22992,9 @@
     const E = S.ga.ge;
     if (!E.want && gpAuto() && !GE.viewer) E.want = true;
     if (GE.el && GE.el.parentNode !== host) host.append(GE.el);
+    // The viewer keeps its last scene while loading. Hide it until it belongs to the selected car,
+    // including when its files are unavailable. Visibility keeps the canvas measurable for resize.
+    if (GE.el) GE.el.style.visibility = GE.key.startsWith(E.sel + '|') ? '' : 'hidden';
     if (!E.want) return;
     const s = slotOf(S.slot), G = s && S.garage[s.file];
     if (!G) return;

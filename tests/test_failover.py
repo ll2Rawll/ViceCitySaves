@@ -440,9 +440,14 @@ class SaveQueueFailover(unittest.TestCase):
             router = self.make(b)
             data = self.encrypt('slot%d' % i, router=router)
             self.assertIn(data, (G_IMAGE, B_IMAGE))
-            time.sleep(0.02)
+            # The losing service discards its private file on its own thread. Wait
+            # for that cleanup instead of assuming the scheduler runs it in 20 ms.
+            deadline = time.monotonic() + 2
+            while self.leftovers() and time.monotonic() < deadline:
+                time.sleep(0.01)
             self.assertEqual(sorted(p for p in os.listdir(self.out) if p.startswith('slot%d' % i) or p.startswith('.slot%d' % i)),
                              ['slot%d' % i])
+            self.assertEqual((self.out / ('slot%d' % i)).read_bytes(), data)
         self.assertEqual(self.leftovers(), [])
 
     def test_each_save_gets_its_own_result(self):

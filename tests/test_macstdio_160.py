@@ -294,8 +294,12 @@ class SourceTests(unittest.TestCase):
 
     def test_main_repairs_first(self):
         src = (ENGINE / 'main.py').read_text('utf-8')
-        block = src[src.index("if __name__ == '__main__':"):]
+        # The Windows launcher's startup guard wraps run(), including worker mode.
+        entry = src.index("if __name__ == '__main__':")
+        self.assertIn('try:\n        run()', src[entry:])
+        block = src[src.index('def run():'):entry]
         self.assertLess(block.index('stdfds.repair()'), block.index('_fix_stdio()'))
+        self.assertLess(block.index('_fix_stdio()'), block.index('runpy.run_module('))
 
     def test_run_tool_and_spawn_give_every_stream(self):
         import app

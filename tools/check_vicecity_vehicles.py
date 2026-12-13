@@ -52,6 +52,7 @@ def main():
         source.write_bytes(original)
         browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1050})
+        page.add_init_script("localStorage.setItem('sg.studio.hd', '0'); localStorage.setItem('sg-3d-quality', 'simple')")
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('dialog', lambda d: d.accept())  # confirmations concern only this synthetic test file

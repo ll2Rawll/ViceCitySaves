@@ -85,6 +85,8 @@ def main():
         expect(page.locator('.st')).to_be_visible()
         expect(page.locator('.st-car')).to_have_count(3)
         expect(page.locator('[data-act="ge-3d"][data-do="left"]')).to_be_enabled(timeout=90000)
+        canvas = page.locator('.st-stage .m3d-canvas')
+        expect(canvas).to_be_visible()
         page.locator('[data-act="ge-3d"][data-do="left"]').click()
         page.locator('[data-act="ge-3d"][data-do="reset"]').click()
         page.locator('[data-act="st-tips-ok"]').click()
@@ -150,6 +152,10 @@ def main():
         page.locator('.st-car:visible').click()
         page.locator('[data-act="st-cat"][data-cat="lights"]').click()
         page.locator('[data-ga-glow]').check()
+        if args.assets and not (args.assets / 'garage' / '2189d250' / 'body.glb').is_file():
+            # When a model cannot load, the last car must not be displayed under the new label.
+            expect(page.locator('.st-msg.is-err')).to_be_visible(timeout=30000)
+            expect(canvas).to_be_hidden()
         search.fill('')
         expect(page.locator('.st-car:visible')).to_have_count(3)
         for width, height in ((1920, 1080), (1440, 900), (1280, 720), (1024, 768), (768, 1024), (390, 844), (320, 740)):
