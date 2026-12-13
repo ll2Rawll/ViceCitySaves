@@ -1,8 +1,9 @@
-"""Self-contained Windows build. Run from the repository with PyInstaller."""
+"""Freeze the private service and its workers. Cargo builds the desktop host."""
 import json
+import subprocess
 import sys
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_submodules, collect_data_files, copy_metadata
+from PyInstaller.utils.hooks import collect_submodules, copy_metadata
 
 root = Path(SPECPATH).parents[1]
 paths = [str(root / name) for name in ('engine', 'engine/workers', 'vendor')]
@@ -17,10 +18,10 @@ version_file.write_text('''VSVersionInfo(
                    OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
   kids=[StringFileInfo([StringTable('040904B0', [
     StringStruct('CompanyName', 'ViceCitySaves contributors'),
-    StringStruct('FileDescription', 'ViceCitySaves'),
+    StringStruct('FileDescription', 'ViceCitySaves save engine'),
     StringStruct('FileVersion', %r), StringStruct('ProductVersion', %r),
     StringStruct('ProductName', 'ViceCitySaves'),
-    StringStruct('OriginalFilename', 'ViceCitySaves.exe'),
+    StringStruct('OriginalFilename', 'ViceCityEngine.exe'),
     StringStruct('LegalCopyright', 'GPL-3.0; see LICENSE, NOTICE and CREDITS.md')
   ])]), VarFileInfo([VarStruct('Translation', [1033, 1200])])])
 ''' % (version_tuple, version_tuple, version, version), encoding='utf-8')
@@ -31,7 +32,6 @@ modules = sorted(p.stem for p in (root / 'engine').glob('*.py') if p.stem != 'ma
 modules += collect_submodules('xbox_cloud')
 modules += collect_submodules('poc')
 modules += sorted(p.stem for p in (root / 'engine' / 'workers').glob('*.py'))
-modules += ['webview.platforms.winforms', 'webview.platforms.edgechromium', 'clr', 'pythonnet']
 data = [(str(root / name), name) for name in ('ui', 'vendor')]
 # charlooks opens this table relative to its frozen module, at the bundle root.
 data += [(str(root / 'engine' / 'bodysliders.json'), '.')]
@@ -42,19 +42,27 @@ data += [(str(root / 'engine' / 'workers'), 'engine/workers'),
 data += [(str(root / name), '.') for name in
          ('VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'README.md')]
 data += [(str(root / 'build_out' / 'engine-audit.json'), '.')]
-data += collect_data_files('webview')
-for dependency in ('pywebview', 'pythonnet', 'clr_loader', 'proxy_tools', 'bottle',
-                   'typing_extensions', 'cryptography', 'psutil', 'cffi', 'pycparser'):
+data += [(str(root / 'desktop' / 'THIRD-PARTY-NOTICES.txt'), 'licenses/desktop')]
+rust_docs = Path(subprocess.check_output(['rustc', '--print', 'sysroot'], encoding='utf-8').strip()) / 'share/doc/rust'
+data += [(str(rust_docs / 'COPYRIGHT-library.html'), 'licenses/desktop/rust'),
+         (str(rust_docs / 'licenses'), 'licenses/desktop/rust/licenses')]
+for dependency in ('cryptography', 'psutil', 'cffi', 'pycparser'):
     data += copy_metadata(dependency)
 python_license = Path(sys.base_prefix) / 'LICENSE.txt'
 if python_license.exists():
     data += [(str(python_license), 'licenses/python')]
+# Keep all audited engine modules, including the dormant legacy shell. Never
+# collect its GUI dependencies, even in a build environment used for 1.1.1.
 a = Analysis([str(root / 'engine' / 'main.py')], pathex=paths,
              binaries=[], datas=data, hiddenimports=modules, hookspath=[],
-             hooksconfig={}, runtime_hooks=[], excludes=[], noarchive=False)
+             hooksconfig={}, runtime_hooks=[str(Path(SPECPATH) / 'engine_mode.py')],
+             excludes=['webview', 'clr', 'pythonnet', 'clr_loader', 'proxy_tools', 'bottle'],
+             noarchive=False)
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='ViceCitySaves',
+# The Rust host uses CREATE_NO_WINDOW. Keep the engine's stdin lifeline and
+# redirected stdout/stderr available for service logs and --mod workers.
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='ViceCityEngine',
           debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
-          console=False, icon=str(root / 'assets' / 'vicecitysaves.ico'),
+          console=True, icon=str(root / 'assets' / 'vicecitysaves.ico'),
           version=str(version_file), contents_directory='app')
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='ViceCitySaves')

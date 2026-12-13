@@ -19,6 +19,46 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_host(exe, desktop):
+    """Check the installed PE, including the identity of the Cargo build used by CI."""
+    import pefile
+
+    checksum = hashlib.sha256(exe.read_bytes()).hexdigest()
+    if desktop is not None:
+        assert hashlib.sha256(desktop.read_bytes()).hexdigest() == checksum, 'Installed host differs from Cargo output'
+    with pefile.PE(str(exe), fast_load=True) as pe:
+        assert pe.FILE_HEADER.Machine == pefile.MACHINE_TYPE['IMAGE_FILE_MACHINE_AMD64']
+        assert pe.OPTIONAL_HEADER.Subsystem == pefile.SUBSYSTEM_TYPE['IMAGE_SUBSYSTEM_WINDOWS_GUI']
+        clr = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR']]
+        assert not clr.VirtualAddress and not clr.Size, 'Managed executable installed as the native host'
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])
+        descriptions = {table.entries.get(b'FileDescription') for info in pe.FileInfo for item in info
+                        for table in getattr(item, 'StringTable', [])}
+        assert b'ViceCitySaves (Rust desktop)' in descriptions, 'Unexpected desktop version resource'
+    return {'executable': exe.name, 'sha256': checksum, 'bytes': exe.stat().st_size,
+            'cargoOutputVerified': desktop is not None}
+
+
+def check_legacy_upgrade(setup, bundle, engine):
+    """Simulate the previous install layout in the disposable test directory."""
+    engine.unlink()
+    metadata = bundle / 'VICECITYSAVES.json'
+    current = metadata.read_bytes()
+    metadata.write_text(json.dumps({**json.loads(current), 'version': '1.1.1'}), encoding='utf-8')
+    stale = [bundle / name for name in (
+        'webview/lib/Microsoft.Web.WebView2.Core.dll', 'pythonnet/runtime/Python.Runtime.dll',
+        'clr_loader/ffi/dlls/amd64/ClrLoader.dll', 'pywebview-6.2.1.dist-info/METADATA')]
+    unrelated = bundle / 'webview/keep.txt'
+    for path in [*stale, unrelated]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'upgrade probe')
+    setup()
+    assert engine.is_file() and metadata.read_bytes() == current
+    assert not any(path.exists() for path in stale), 'Old desktop files survived upgrade'
+    assert unrelated.read_bytes() == b'upgrade probe', 'Upgrade removed an unrelated file'
+    unrelated.unlink()
+
+
 def check_coast(request, audit):
     """Fetch the design through the installed service as well as checking disk files."""
     from audit_ui_controls import COAST
@@ -131,7 +171,7 @@ def check_custom_ammo(request):
             'Bundled UI includes the Custom amount controls; no in-game cap bypass claimed']
 
 
-def check(installer):
+def check(installer, desktop=None):
     if sys.platform != 'win32':
         raise SystemExit('This check must run on Windows against the real setup executable.')
     metadata = json.loads((ROOT / 'VICECITYSAVES.json').read_text(encoding='utf-8'))
@@ -161,19 +201,24 @@ def check(installer):
         try:
             setup()
             exe = install / 'ViceCitySaves.exe'
-            assert exe.is_file()
+            engine = install / 'ViceCityEngine.exe'
+            assert exe.is_file() and engine.is_file()
+            report['desktop'] = check_host(exe, desktop)
             bundle = install / 'app'
+            for obsolete in ('webview', 'pythonnet', 'clr_loader'):
+                assert not (bundle / obsolete).exists(), 'Obsolete desktop dependency: ' + obsolete
+            report['checks'].append('Native x64 Rust GUI and separate engine installed without the previous managed shell')
             from audit_upstream_engine import audit, verify_bundle
             engine_audit = audit()
             bundled_audit = json.loads((bundle / 'engine-audit.json').read_text('utf-8'))
             assert bundled_audit == engine_audit, 'Installed audit does not match this source build'
-            report['engineAudit'] = verify_bundle(bundle, exe, engine_audit)
+            report['engineAudit'] = verify_bundle(bundle, engine, engine_audit)
             report['engineAudit'].update(upstreamCommit=engine_audit['upstreamCommit'],
                                        baselineFiles=engine_audit['baselineFiles'],
                                        reviewedChanges=engine_audit['reviewedChanges'])
             report['checks'].append('Every upstream runtime file accounted for; all engine modules and runtime assets present in installed package')
             for path in ['VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'ui/index.html',
-                         'ui/app.js', 'vendor', 'engine/workers',
+                         'ui/app.js', 'vendor', 'engine/workers', 'licenses/desktop/THIRD-PARTY-NOTICES.txt',
                          'xbox_cloud/windows/native_storage_broker.ps1']:
                 assert (bundle / path).exists(), path
             assert not list(install.rglob('relay.token')), 'Official upstream credentials must not ship.'
@@ -278,13 +323,19 @@ def check(installer):
             assert process.wait(timeout=20) == 0
             process = None
             from check_windows_desktop import check_desktop
-            report['checks'].extend(check_desktop(exe, base, env, version))
+            checks, metrics = check_desktop(exe, base, env, version)
+            report['checks'].extend(checks)
+            report['desktop'].update(metrics)
             setup()
-            assert marker.read_text(encoding='utf-8').startswith('Keep user data')
+            assert exe.is_file() and engine.is_file() and marker.read_text(encoding='utf-8').startswith('Keep user data')
             report['checks'].append('Reinstallation preserves existing user data')
+            check_legacy_upgrade(setup, bundle, engine)
+            assert check_host(exe, desktop)['sha256'] == report['desktop']['sha256']
+            assert marker.read_text(encoding='utf-8').startswith('Keep user data')
+            report['checks'].append('Simulated 1.1.1 upgrade removes old desktop libraries and keeps unrelated files')
             subprocess.run([str(install / 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'],
                            env=env, check=True, timeout=120)
-            assert not exe.exists()
+            assert not exe.exists() and not engine.exists()
             assert marker.exists() and (data / 'config.json').exists()
             report['checks'].append('Uninstall removes the app and preserves user files and settings')
         finally:
@@ -304,4 +355,6 @@ def check(installer):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--installer', required=True, type=Path)
-    check(parser.parse_args().installer)
+    parser.add_argument('--desktop', type=Path, help='Cargo-built host to compare against the installed executable')
+    args = parser.parse_args()
+    check(args.installer, args.desktop)

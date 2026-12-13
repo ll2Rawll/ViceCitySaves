@@ -5,7 +5,24 @@ on:
   push:
     tags: ['v*']
   pull_request:
-    paths: ['engine/**', 'ui/**', 'vendor/**', 'VICECITYSAVES.json', 'packaging/**', 'scripts/*windows*', 'scripts/audit_upstream_engine.py', 'scripts/audit_ui_controls.py', 'tests/test_desktop_shell.py', 'tests/test_upstream_audit.py', 'tests/test_ui_controls.py', '.github/workflows/windows-release.yml']
+    paths:
+      - 'desktop/**'
+      - 'assets/vicecitysaves.ico'
+      - 'engine/**'
+      - 'ui/**'
+      - 'vendor/**'
+      - 'VICECITYSAVES.json'
+      - 'packaging/**'
+      - 'scripts/*windows*'
+      - 'scripts/desktop_notices.py'
+      - 'scripts/audit_upstream_engine.py'
+      - 'scripts/audit_ui_controls.py'
+      - 'tests/test_windows_launcher.py'
+      - 'tests/test_desktop_shell.py'
+      - 'tests/test_rust_desktop.py'
+      - 'tests/test_upstream_audit.py'
+      - 'tests/test_ui_controls.py'
+      - '.github/workflows/windows-release.yml'
 
 permissions:
   contents: read
@@ -13,7 +30,10 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 35
+    env:
+      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
     permissions:
       contents: write
     steps:
@@ -23,27 +43,49 @@ jobs:
           python-version: '3.12.10'
           architecture: x64
           cache: pip
-          cache-dependency-path: packaging/windows/requirements.txt
+          cache-dependency-path: packaging/windows/*requirements.txt
       - name: Install build dependencies
         run: python -m pip install -r packaging/windows/requirements.txt -r packaging/windows/test-requirements.txt
+      - name: Set up stable Rust for Windows x64
+        run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt --no-self-update
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('desktop/Cargo.lock') }}
       - name: Check version
         shell: python
         run: |
-          import json, os, re
+          import json, os, re, tomllib
           version = json.load(open('VICECITYSAVES.json'))['version']
           assert re.fullmatch(r'\d+\.\d+\.\d+', version)
+          assert tomllib.load(open('desktop/Cargo.toml', 'rb'))['package']['version'] == version
           if os.environ['GITHUB_REF_TYPE'] == 'tag':
               assert os.environ['GITHUB_REF_NAME'] == 'v' + version
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path desktop/Cargo.toml --all --check
+      - name: Check Windows desktop targets
+        run: cargo check --release --locked --manifest-path desktop/Cargo.toml --all-targets
+      - name: Test Windows desktop and source engine integration
+        run: cargo test --release --locked --manifest-path desktop/Cargo.toml -- --include-ignored
+      - name: Verify desktop and engine packaging
+        run: python -m pytest -q tests/test_rust_desktop.py
       - name: Editor controls, startup and accessibility checks
         run: >-
           python -m pytest -q tests/test_ui_controls.py tests/test_boot_check_157.py
           tests/test_appearance.py tests/test_colourvision.py tests/test_teleport.py::Page
       - name: Launcher and save-engine regression checks
+        shell: cmd
         run: |
           python -m unittest discover -s tests -p test_windows_launcher.py -v
+          if errorlevel 1 exit /b 1
           python -m unittest discover -s tests -p test_desktop_shell.py -v
+          if errorlevel 1 exit /b 1
           python -m unittest discover -s tests -p test_vicecity_fork.py -v
+          if errorlevel 1 exit /b 1
           python -m unittest discover -s tests -p test_xboxsave.py -v
+          if errorlevel 1 exit /b 1
           python -m pytest tests/test_custom_ammo.py tests/test_edit_order.py tests/test_stash_bank_ammo.py tests/test_vicecity_vehicles.py tests/test_streetbuilds.py tests/test_bmxbuilds.py tests/test_afterhours_looks.py tests/test_vehicle_underglow.py tests/test_vehicle_fuel.py tests/test_garage_upgrades.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py tests/test_garage_carstudio_157.py tests/test_garage_studiolists_157.py tests/test_garage_studiomerge_157.py tests/test_garage_studioparity_157.py tests/test_garage_standout_pick_157.py tests/test_garage_trunks.py tests/test_garage_trunks_add_157.py tests/test_garage_trunks_exp_157.py tests/test_garage_mods_157.py tests/test_holopaint_157.py tests/test_garage_plates_157.py tests/test_garage_handling_157.py tests/test_encfirst_157.py tests/test_diskfull_157.py tests/test_diskfull2_157.py tests/test_queuewait_253.py -q
       - name: Save Garage 1.58 through 1.60.1 regression checks
         run: >-
@@ -90,7 +132,7 @@ jobs:
           path: build_out/release/*
           if-no-files-found: error
       - name: Attach verified installer to a draft release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}

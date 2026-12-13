@@ -46,6 +46,8 @@ Filename: "{app}\ViceCitySaves.exe"; Description: "Open ViceCitySaves"; Flags: n
 ; from %LOCALAPPDATA%\ViceCitySaves.
 
 [Code]
+#include "legacy-host.iss"
+
 function HasWebView2: Boolean;
 var
   Version: String;
@@ -62,6 +64,7 @@ var
   ExitCode: Integer;
 begin
   Result := '';
+  UpgradingLegacyHost := IsLegacyInstall;
   if not HasWebView2 then begin
     WizardForm.StatusLabel.Caption := 'Setting up the ViceCitySaves app window...';
     ExtractTemporaryFile('MicrosoftEdgeWebview2Setup.exe');

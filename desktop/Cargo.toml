@@ -1,0 +1,48 @@
+[package]
+name = "vicecitysaves-desktop"
+version = "1.2.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+license-file = "../LICENSE"
+
+[[bin]]
+name = "ViceCitySaves"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+url = "2.5"
+getrandom = "0.3"
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "=0.39.1"
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Foundation",
+    "System",
+    "Win32_System_WinRT",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+strip = "debuginfo"
+lto = "thin"
+codegen-units = 1

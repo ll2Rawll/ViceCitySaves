@@ -4,23 +4,96 @@ CDP is enabled only by the test process's WebView2 environment variable. The
 shipping app does not set a debugging port or enable developer tools.
 """
 import ctypes
-import json
-import os
+import re
 import socket
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from ctypes import wintypes
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def wait_js(page, expression, timeout=30):
+    """Poll in the page's execution context without eval(), which the editor CSP blocks."""
+    cdp = page.context.new_cdp_session(page)
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            result = cdp.send('Runtime.evaluate', {'expression': expression, 'returnByValue': True, 'awaitPromise': True})
+            assert 'exceptionDetails' not in result, result.get('exceptionDetails')
+            if result['result'].get('value'):
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutError('Desktop page condition was not reached: ' + expression)
+            time.sleep(0.2)
+    finally:
+        cdp.detach()
+
+
+def runtime_modules(paths):
+    """Return Python and CLR runtime DLLs, ignoring native WebView2 and OS libraries."""
+    names = {PureWindowsPath(p).name.lower() for p in paths}
+    return {name for name in names if re.fullmatch(r'python\d*t?(_d)?\.dll', name)
+            or name in ('python.runtime.dll', 'clr.dll', 'coreclr.dll', 'mscorwks.dll', 'clrjit.dll')}
+
+
+def process_metrics(exe, host, engine):
+    """Verify the window and interpreter are separate processes in this installation."""
+    import psutil
+
+    assert Path(host.exe()) == exe and Path(engine.exe()) == exe.with_name('ViceCityEngine.exe')
+    assert engine.ppid() == host.pid
+    assert '--no-browser' in engine.cmdline()
+    instances = {p.pid for p in psutil.process_iter(['exe'])
+                 if p.info['exe'] and Path(p.info['exe']) in (exe, exe.with_name('ViceCityEngine.exe'))}
+    assert instances == {host.pid, engine.pid}, 'Expected one host and one engine in this installation'
+    host_modules = [m.path for m in host.memory_maps()]
+    assert host_modules and not runtime_modules(host_modules), 'Desktop process loaded Python or .NET'
+    assert runtime_modules(m.path for m in engine.memory_maps()), 'Missing bundled interpreter in the engine'
+    renderers = 0
+    for child in host.children(recursive=True):
+        try:
+            if child.name().lower() == 'msedgewebview2.exe':
+                renderers += 1
+        except psutil.NoSuchProcess:
+            continue
+    assert renderers, 'No embedded WebView2 process in the desktop process tree'
+    return {'hostProcesses': 1, 'engineProcesses': 1, 'webView2Processes': renderers,
+            'hostWorkingSetBytes': host.memory_info().rss, 'engineWorkingSetBytes': engine.memory_info().rss,
+            'hostPythonOrClrModules': sorted(runtime_modules(host_modules))}
+
+
+def reload_with_native_assets(page):
+    """Check a real WebView2 subresource, since fetch() intentionally uses the engine."""
+    asset = '/coast/coast.js'
+    with page.expect_response(lambda response: urlsplit(response.url).path == asset
+                              and response.request.resource_type == 'script') as loaded:
+        document = page.reload()
+    assert document.ok and 'x-vicecitysaves-asset' not in document.headers
+    script = loaded.value
+    assert script.ok and script.headers.get('x-vicecitysaves-asset') == 'embedded'
+    assert script.headers['content-type'].split(';')[0] == 'text/javascript'
+    assert script.headers['x-content-type-options'] == 'nosniff'
+    assert script.headers['cross-origin-resource-policy'] == 'same-origin'
+    assert script.headers['cache-control'] == 'no-store'
+    assert script.body() == (ROOT / 'ui' / asset.lstrip('/')).read_bytes(), 'Rust served stale UI bytes'
+    assert page.evaluate("""async url => {
+        const response = await fetch(url, {cache: 'no-store'});
+        return response.ok && !response.headers.has('x-vicecitysaves-asset');
+    }""", script.url), 'Explicit editor requests should use the authenticated engine'
 
 
 def check_coast_start(page):
     """Verify WebView2 can render the packaged design, including local art and CSS."""
     from audit_ui_controls import COAST
     from playwright.sync_api import expect
-    page.wait_for_function("document.readyState === 'complete' && document.fonts.status === 'loaded'")
+    wait_js(page, "document.readyState === 'complete' && document.fonts.status === 'loaded'")
     assets = page.evaluate("""async () => {
         const root = document.documentElement;
         const image = document.querySelector('img[src="coast/bay.webp"]');
@@ -49,10 +122,33 @@ def check_coast_start(page):
         expect(image).to_have_attribute('src', path)
         assert image.evaluate("async el => { await el.decode(); return el.naturalWidth; }") > 0
 
+    # Observe the actual transitions at the scene change. Sampling a fixed
+    # number of milliseconds later misses short animations on slow runners.
+    page.emulate_media(reduced_motion='no-preference')
+    expect(page.locator('html')).to_have_attribute('data-motion', 'full')
+    transitions = page.evaluate_handle("""() => {
+        const samples = {};
+        const root = document.documentElement;
+        const observer = new MutationObserver(() => {
+            samples[root.dataset.scene] = document.getAnimations().map(a => a.id);
+            if (root.dataset.scene === 'midnight') observer.disconnect();
+        });
+        observer.observe(root, {attributes: true, attributeFilter: ['data-scene']});
+        return samples;
+    }""")
     motion = page.locator('#coast-motion')
     for name in ('daybreak', 'midnight'):
         page.locator(f'[data-coast-scene="{name}"]').click()
         verify_scene(name, f'coast/{name}.webp')
+    samples = transitions.json_value()
+    transitions.dispose()
+    assert {'coast-scene', 'coast-light', 'coast-ray'} <= set(samples['daybreak']), samples
+    assert {'coast-scene', 'coast-light', 'coast-star'} <= set(samples['midnight']), samples
+    page.emulate_media(reduced_motion='reduce')
+    expect(page.locator('html')).to_have_attribute('data-motion', 'off')
+    expect(page.locator('.coast-previous')).to_have_count(0)
+    page.emulate_media(reduced_motion='no-preference')
+    expect(page.locator('html')).to_have_attribute('data-motion', 'full')
     motion.click()
     page.locator('[data-coast-mode=off]').click()
     expect(page.locator('html')).to_have_attribute('data-motion', 'off')
@@ -66,7 +162,7 @@ def check_coast_start(page):
     page.locator('#ap-pill').click()
     page.locator('label[for="ap-size-200"]').click()
     page.keyboard.press('Escape')
-    page.reload()
+    reload_with_native_assets(page)
     page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
     expect(page.locator('html')).to_have_attribute('data-text-size', '200')
     assert page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") >= 32
@@ -130,16 +226,104 @@ def check_editor_controls(page, cash):
     return field
 
 
+def connect_webview(playwright, process, debug_port):
+    from playwright.sync_api import Error
+
+    deadline = time.monotonic() + 90
+    while True:
+        assert process.poll() is None, 'Desktop process stopped before its window loaded.'
+        try:
+            browser = playwright.chromium.connect_over_cdp(f'http://127.0.0.1:{debug_port}', timeout=2500)
+            break
+        except Error:
+            if time.monotonic() > deadline:
+                raise TimeoutError('Embedded WebView2 did not start.')
+            time.sleep(0.2)
+    context = browser.contexts[0]
+    # Playwright's CDP attachment enables allowAndName downloads, which
+    # bypasses WebView2's DownloadStarting/Save As handler and silently
+    # writes UUID-named files. Restore normal app behavior before export.
+    browser.new_browser_cdp_session().send('Browser.setDownloadBehavior', {'behavior': 'default'})
+    page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
+    wait_js(page, "typeof window.ViceCityDesktop?.hasUnsavedChanges === 'function'", timeout=45)
+    # Windows starts with the console chooser. No account or console is connected.
+    page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
+    page.locator('[data-sgpm-choice="xbox"]').wait_for(timeout=30000)
+    page.locator('.sgpm-local[data-act="open-local-pick"]').wait_for(timeout=30000)
+    wait_js(page, "!document.hidden && document.readyState === 'complete' && document.fonts.status === 'loaded'")
+    return page
+
+
+def check_private_session(page):
+    origin = page.evaluate('location.origin')
+    assert urlsplit(origin).hostname == '127.0.0.1'
+    assert page.evaluate("!location.search && !document.cookie.includes('sg_session_')")
+    cookies = page.context.cookies(origin)
+    name = f'sg_session_{urlsplit(origin).port}'
+    assert any(c['name'] == name and c['httpOnly'] and c['sameSite'] == 'Strict' for c in cookies)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        opener.open(origin + '/api/state', timeout=5)
+    except urllib.error.HTTPError as error:
+        assert error.code == 403
+    else:
+        raise AssertionError('Private desktop API accepted a request without its session cookie.')
+
+
+def check_export(page, pid, source, sample):
+    import money
+    from pywinauto import Desktop
+
+    def save_as(target, cancel):
+        page.locator('#pending [data-act="local-export"]').click()
+        dialog = Desktop(backend='win32').window(title='Save As', class_name='#32770', process=pid)
+        dialog.wait('visible', timeout=20)
+        dialog.set_focus()
+        dialog.child_window(control_id=1001, class_name='Edit').set_edit_text(str(target))
+        # The common dialog can ignore synthetic BM_CLICK while its filename
+        # control is updating. Use a real foreground click.
+        dialog.child_window(control_id=2 if cancel else 1, class_name='Button').click_input()
+        dialog.wait_not('visible', timeout=15)
+
+    expected = bytes(page.evaluate("""async () => {
+        const state = await (await fetch('/api/state')).json();
+        const query = new URLSearchParams({selectionId: state.selectionId});
+        const response = await fetch('/api/local-file?' + query);
+        if (!response.ok) throw new Error('Could not read engine export');
+        return Array.from(new Uint8Array(await response.arrayBuffer()));
+    }"""))
+    cancelled = source.with_name('cancelled-SARC0003')
+    exported = source.with_name('native-export-é-SARC0003')
+    save_as(cancelled, cancel=True)
+    assert not cancelled.exists() and source.read_bytes() == sample
+    save_as(exported, cancel=False)
+    # WebView2 can create the destination before completing the download.
+    deadline = time.monotonic() + 20
+    while True:
+        try:
+            if exported.read_bytes() == expected:
+                break
+        except (FileNotFoundError, PermissionError):
+            pass
+        if time.monotonic() > deadline:
+            raise AssertionError('Native Save As did not write the exact engine export.')
+        time.sleep(0.2)
+    assert not cancelled.exists()
+    assert next(item for item in money.scan(exported.read_bytes())['items'] if item['kind'] == 'cash')['value'] == 501
+    assert source.read_bytes() == sample
+
+
 def check_desktop(exe, base, env, version):
     import psutil
     from PIL import ImageGrab
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
     from pywinauto import Desktop
 
-    root = Path(__file__).resolve().parents[1]
+    output = ROOT / 'build_out' / 'release'
     user32 = ctypes.WinDLL('user32', use_last_error=True)
     user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
     user32.FindWindowW.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
     user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
     user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 
@@ -157,192 +341,165 @@ def check_desktop(exe, base, env, version):
                 pass
         return result
 
-    before_browsers = browser_pids()
+    def screenshot(page, hwnd, name):
+        # Let pending entry animations finish, without pausing the UI or
+        # depending on the machine completing them in a fixed number of frames.
+        wait_js(page, """document.fonts.status === 'loaded' &&
+            document.getAnimations().every(a => a.playState !== 'running' ||
+                !Number.isFinite(a.effect.getComputedTiming().endTime))""")
+        rect = wintypes.RECT()
+        assert user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom)).save(output / name)
+
+    def confirm_close(hwnd, pid, cancel):
+        assert user32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+        confirmation = Desktop(backend='win32').window(title='Unsaved changes', class_name='#32770', process=pid)
+        confirmation.wait('visible', timeout=10)
+        confirmation.set_focus()
+        confirmation.child_window(control_id=2 if cancel else 1, class_name='Button').click_input()
+        confirmation.wait_not('visible', timeout=10)
+
     native_env = dict(env)
     native_env.pop('SAVEGARAGE_NO_BROWSER', None)
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 0))
-        debug_port = sock.getsockname()[1]
-    native_env['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = f'--remote-debugging-port={debug_port}'
-    process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
-    checks = []
-    engine = None
-    try:
+
+    @contextmanager
+    def launch():
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            debug_port = sock.getsockname()[1]
+        native_env['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = f'--remote-debugging-port={debug_port}'
         with sync_playwright() as playwright:
-            deadline = time.monotonic() + 90
-            while True:
-                assert process.poll() is None, 'Desktop process stopped before its window loaded.'
-                try:
-                    browser = playwright.chromium.connect_over_cdp(f'http://127.0.0.1:{debug_port}', timeout=2500)
-                    break
-                except Exception:
-                    if time.monotonic() > deadline:
-                        raise TimeoutError('Embedded WebView2 did not start.')
-                    time.sleep(0.5)
-            context = browser.contexts[0]
-            # Playwright's CDP attachment enables allowAndName downloads, which
-            # bypasses WebView2's DownloadStarting/Save As handler and silently
-            # writes UUID-named files. Restore normal app behavior before export.
-            browser.new_browser_cdp_session().send('Browser.setDownloadBehavior', {'behavior': 'default'})
-            page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
-            cdp = context.new_cdp_session(page)
-
-            def evaluate(expression, *args):
-                if args:
-                    expression = '(' + expression + ')(' + json.dumps(args[0]) + ')'
-                result = cdp.send('Runtime.evaluate', {'expression': expression, 'returnByValue': True, 'awaitPromise': True, 'userGesture': True})
-                assert 'exceptionDetails' not in result, result.get('exceptionDetails')
-                return result['result'].get('value')
-
-            def wait_js(expression, timeout=30):
-                deadline = time.monotonic() + timeout
-                while not evaluate(expression):
-                    if time.monotonic() > deadline:
-                        raise TimeoutError('Desktop page condition was not reached.')
-                    time.sleep(0.2)
-
-            wait_js('Boolean(window.ViceCityDesktop)', timeout=45)
-            # Windows starts with the console chooser. Choose the ordinary local
-            # file route; no console/account connection is made by this test.
-            page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
-            page.locator('[data-sgpm-choice="xbox"]').wait_for(timeout=30000)
-            page.locator('.sgpm-local[data-act="open-local-pick"]').wait_for(timeout=30000)
-            checks.append('The Windows console chooser also offers opening a save directly from this computer')
-            page.locator('[data-sgpm-choice="playstation"]').click()
-            page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
-            page.wait_for_timeout(1000)  # let the console chooser's exit animation finish
-            state = evaluate("fetch('/api/state').then(r=>r.json())")
-            assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
-            assert state['shell'] == 'windows/1.0'
-            hwnd = user32.FindWindowW(None, 'ViceCitySaves')
-            assert hwnd, 'Native ViceCitySaves window not found.'
-            rect = wintypes.RECT()
-            assert user32.GetWindowRect(hwnd, ctypes.byref(rect))
-            ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom)).save(root / 'build_out/release/windows-desktop.png')
-            assert not (browser_pids() - before_browsers), 'The app opened an external browser.'
-            checks.append('Dedicated ViceCitySaves window renders the editor without launching a browser')
-
-            check_coast_start(page)
-            checks.append('WebView2 decodes all three waterfront scenes and retains scene, motion, 200% text and interface sound settings after reload')
-            origin = evaluate('location.origin')
-            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            children = set()
+            started = time.perf_counter()
+            process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
             try:
-                opener.open(origin + '/api/state', timeout=5)
-            except urllib.error.HTTPError as error:
-                assert error.code == 403
-            else:
-                raise AssertionError('Private desktop API accepted a request without its session cookie.')
-            checks.append('Private desktop API rejects requests outside its authenticated window')
-
-            engines = owned_engines(process.pid)
-            assert len(engines) == 1
-            engine = engines[0]
-            subprocess.run([str(exe)], cwd=base, env=native_env, timeout=30, check=True)
-            assert engine.is_running() and process.poll() is None
-            assert len(owned_engines(process.pid)) == 1
-            checks.append('Second launch activates the existing app instead of starting another engine')
-
-            sys.path.insert(0, str(root / 'tests'))
-            from test_platforms import money_jsav
-            import money
-            sample = money_jsav()
-            source = base / 'SARC0003'
-            source.write_bytes(sample)
-            # Exercise the editor's real file input and platform detection.
-            page.locator('.vc-open-save[data-act="open-local-pick"]').click()
-            page.locator('input[data-local-open]').first.set_input_files(str(source))
-            wait_js("fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)")
-            cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
-            money_input = check_editor_controls(page, cash)
-            wait_js("fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')")
-            checks.append('The dashboard and editor index expose every original section. Review and Save apply the cash edit')
-            exported = base / 'native-export-SARC0003'
-            page.locator('#pending [data-act="local-export"]').click()
-            # Common Win32 dialogs are owned by the form. UI Automation nests
-            # them under the form instead of exposing a Desktop-level window.
-            dialog = Desktop(backend='win32').window(title='Save As', class_name='#32770', process=process.pid)
-            dialog.wait('visible', timeout=20)
-            dialog.set_focus()
-            dialog.child_window(control_id=1001, class_name='Edit').set_edit_text(str(exported))
-            # The Windows common dialog can ignore synthetic BM_CLICK while
-            # its filename control is updating. Use a real foreground click.
-            dialog.child_window(control_id=1, class_name='Button').click_input()
-            dialog.wait_not('visible', timeout=15)
-            deadline = time.monotonic() + 15
-            while not exported.exists() and time.monotonic() < deadline:
-                time.sleep(0.2)
-            assert exported.exists(), 'Native Save As did not write the export.'
-            assert next(item for item in money.scan(exported.read_bytes())['items'] if item['kind'] == 'cash')['value'] == 501
-            assert source.read_bytes() == sample
-            checks.append('Embedded file import, save edit and native Save As export preserve the original file')
-
-            # The engine keeps original values alongside applied edits. Pick a
-            # value different from both the original 500 and saved 501; adding
-            # one to the original would merely reproduce the already-saved edit.
-            money_input.fill('777')
-            wait_js('window.ViceCityDesktop.hasUnsavedChanges()')
-            user32.PostMessageW(hwnd, 0x0010, 0, 0)
-            confirmation = Desktop(backend='win32').window(title='Unsaved changes', class_name='#32770', process=process.pid)
-            confirmation.wait('visible', timeout=10)
-            confirmation.set_focus()
-            confirmation.child_window(control_id=2, class_name='Button').click_input()
-            confirmation.wait_not('visible', timeout=10)
-            assert process.poll() is None
-            money_input.fill('501')
-            wait_js('!window.ViceCityDesktop.hasUnsavedChanges()')
-            checks.append('Native close warns about unsaved edits; Cancel keeps the editor open')
-
-            user32.PostMessageW(hwnd, 0x0010, 0, 0)  # normal title-bar close
-            assert process.wait(timeout=20) == 0
-            engine.wait(timeout=10)
-            checks.append('Closing the native window ends its owned editor service')
-    except Exception:
-        ImageGrab.grab().save(root / 'build_out/release/windows-failure.png')
-        print('Completed desktop checks:', checks)
-        print('Visible desktop windows:', [(w.window_text(), w.process_id()) for w in Desktop(backend='win32').windows(visible_only=True)])
-        raise
-    finally:
-        try:
-            children = psutil.Process(process.pid).children(recursive=True)
-        except psutil.NoSuchProcess:
-            children = []
-        if process.poll() is None:
-            process.kill()
-            process.wait(timeout=10)
-        if engine is not None:
-            try:
+                page = connect_webview(playwright, process, debug_port)
+                ready_ms = round((time.perf_counter() - started) * 1000)
+                hwnd = user32.FindWindowW(None, 'ViceCitySaves')
+                owner = wintypes.DWORD()
+                assert hwnd and user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+                assert owner.value == process.pid, 'The native window must belong to the Rust host'
+                engines = owned_engines(process.pid)
+                assert len(engines) == 1
+                engine = engines[0]
+                # Capture the process tree before the parent exits. It is no
+                # longer discoverable from the parent PID after a normal close.
+                children.update(psutil.Process(process.pid).children(recursive=True))
+                assert engine in children
+                yield page, hwnd, process, engine, ready_ms
+                assert process.poll() is not None
                 engine.wait(timeout=10)
-            except psutil.TimeoutExpired:
-                engine.kill()
-                raise AssertionError('Desktop process left its engine running.')
-        _, alive = psutil.wait_procs(children, timeout=10)
-        for child in alive:
-            child.kill()
-        assert not alive, 'Desktop process left an embedded renderer running.'
-    # Verify forced host termination independently of normal window cleanup.
-    process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
-    engine = None
-    try:
-        deadline = time.monotonic() + 45
-        while time.monotonic() < deadline:
-            assert process.poll() is None
-            candidates = owned_engines(process.pid)
-            if candidates and user32.FindWindowW(None, 'ViceCitySaves'):
-                engine = candidates[0]
-                break
-            time.sleep(0.3)
-        assert engine is not None
-        children = psutil.Process(process.pid).children(recursive=True)
+            except Exception:
+                ImageGrab.grab().save(output / 'windows-failure.png')
+                print('Completed desktop checks:', checks)
+                print('Visible desktop windows:', [(w.window_text(), w.process_id())
+                      for w in Desktop(backend='win32').windows(visible_only=True)])
+                raise
+            finally:
+                if process.poll() is None:
+                    try:
+                        children.update(psutil.Process(process.pid).children(recursive=True))
+                    except psutil.NoSuchProcess:
+                        pass
+                    process.kill()
+                    process.wait(timeout=10)
+                _, alive = psutil.wait_procs(children, timeout=10)
+                for child in alive:
+                    child.kill()
+                assert not alive, 'Desktop process left a service or renderer running.'
+
+    before_browsers = browser_pids()
+    checks = []
+    with launch() as (page, hwnd, process, engine, ready_ms):
+        metrics = process_metrics(exe, psutil.Process(process.pid), engine)
+        metrics['launchToChooserMs'] = ready_ms
+        checks.append('One native window host without Python or CLR owns a separate engine and embedded WebView2')
+        checks.append('The Windows console chooser also offers opening a save directly from this computer')
+        screenshot(page, hwnd, 'windows-chooser.png')
+        page.locator('[data-sgpm-choice="playstation"]').click()
+        page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
+        state = page.evaluate("fetch('/api/state').then(r=>r.json())")
+        assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
+        assert state['shell'] == 'windows/1.0'
+        screenshot(page, hwnd, 'windows-desktop.png')
+        assert not (browser_pids() - before_browsers), 'The app opened an external browser.'
+        checks.append('Dedicated ViceCitySaves window renders the editor without launching a browser')
+
+        check_coast_start(page)
+        checks.append('WebView2 decodes all three waterfront scenes and retains scene, motion, 200% text and interface sound settings after reload')
+        checks.append('Rust serves the original Coast script byte-for-byte. Scene transitions and lights respect reduced motion')
+        check_private_session(page)
+        checks.append('Private desktop API rejects requests outside its authenticated window')
+
+        subprocess.run([str(exe)], cwd=base, env=native_env, timeout=30, check=True)
+        assert engine.is_running() and process.poll() is None
+        assert owned_engines(process.pid) == [engine]
+        process_metrics(exe, psutil.Process(process.pid), engine)
+        checks.append('Second launch activates the existing app instead of starting another engine')
+
+        sys.path[:0] = [str(ROOT / 'tests'), str(ROOT / 'engine')]
+        import money
+        from test_platforms import money_jsav
+        sample = money_jsav()
+        source = base / 'SARC0003'
+        source.write_bytes(sample)
+        # Exercise the editor's real file input and platform detection.
+        page.locator('.vc-open-save[data-act="open-local-pick"]').click()
+        page.locator('input[data-local-open]').first.set_input_files(str(source))
+        wait_js(page, "fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)")
+        cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
+        money_input = check_editor_controls(page, cash)
+        wait_js(page, "fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')")
+        screenshot(page, hwnd, 'windows-editor.png')
+        checks.append('The dashboard and editor index expose every original section. Review and Save apply the cash edit')
+        check_export(page, process.pid, source, sample)
+        checks.append('Cancel writes no file. Native Save As writes the exact engine output and preserves the original file')
+
+        # The engine keeps original values alongside applied edits. Pick a
+        # value different from both the original 500 and saved 501.
+        money_input.fill('777')
+        wait_js(page, 'window.ViceCityDesktop.hasUnsavedChanges()')
+        confirm_close(hwnd, process.pid, cancel=True)
+        assert process.poll() is None and engine.is_running()
+        expect(money_input).to_have_value('777')
+        assert page.evaluate('window.ViceCityDesktop.hasUnsavedChanges()')
+        money_input.fill('501')
+        wait_js(page, '!window.ViceCityDesktop.hasUnsavedChanges()')
+        checks.append('Native close warns about unsaved edits. Cancel keeps the draft and editor open')
+
+        page.locator('#coast-motion').click()
+        page.locator('[data-coast-mode=subtle]').click()
+        expect(page.locator('html')).to_have_attribute('data-motion', 'subtle')
+        assert user32.PostMessageW(hwnd, 0x0010, 0, 0)  # normal title-bar close
+        assert process.wait(timeout=20) == 0
+    checks.append('Closing the native window ends its owned editor service and renderer')
+
+    with launch() as (page, hwnd, process, engine, ready_ms):
+        metrics['relaunchToChooserMs'] = ready_ms
+        page.emulate_media(reduced_motion='no-preference')
+        expect(page.locator('html')).to_have_attribute('data-motion', 'subtle')
+        assert page.evaluate("localStorage.getItem('save-garage-platform') === null")
+        page.locator('#coast-motion').click()
+        page.locator('[data-coast-mode=off]').click()
+        page.reload()
+        expect(page.locator('html')).to_have_attribute('data-motion', 'off')
+        checks.append('Motion preference survives a restart and remains editable. Console selection stays session-local')
+        page.locator('.sgpm-local[data-act="open-local-pick"]').click()
+        page.locator('input[data-local-open]').first.set_input_files(str(source))
+        page.locator('#task-money').click()
+        field = page.locator(f'input[data-edit="money"][data-inv="{cash["inv"]}"][data-idx="{cash["idx"]}"]')
+        expect(field).to_have_value(str(cash['value']))
+        field.fill('777')
+        wait_js(page, 'window.ViceCityDesktop.hasUnsavedChanges()')
+        confirm_close(hwnd, process.pid, cancel=False)
+        assert process.wait(timeout=20) == 0
+        assert source.read_bytes() == sample
+    checks.append('Confirming an unsaved close discards the draft without modifying the source')
+
+    # Stop a fully initialized host independently of normal window cleanup.
+    with launch() as (page, hwnd, process, engine, _):
+        process_metrics(exe, psutil.Process(process.pid), engine)
         process.kill()
         process.wait(timeout=10)
-        engine.wait(timeout=10)
-        _, alive = psutil.wait_procs(children, timeout=10)
-        assert not alive, 'Forced close left a desktop child process running.'
-        checks.append('Forced desktop termination ends the editor and embedded renderer processes')
-    finally:
-        if process.poll() is None:
-            process.kill()
-            process.wait(timeout=10)
-        if engine is not None and engine.is_running():
-            engine.kill()
-    return checks
+    checks.append('Forced desktop termination ends the editor and embedded renderer processes')
+    return checks, metrics
