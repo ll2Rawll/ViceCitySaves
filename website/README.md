@@ -6,10 +6,10 @@ The Night Editorial layout pairs a dark green workspace with warm ivory type, co
 
 Motion is transform-based, and the OS reduced-motion setting takes precedence over the site control. No autoplay audio, tracking, remote scripts or save uploads.
 
-The After Hours showcase runs for 88.2 seconds at 1080 × 1920 and 60 fps.
-The MP4 contains the full owner-supplied track, synthetic-save captures and
-3D previews. The player waits for a user action and offers native controls,
-a poster, optional English feature captions, a download and a text guide.
+The Impulse desktop trailer runs for 48 seconds at 2560 × 1440 and 60 fps.
+It features editor captures with demo saves, 3D previews and an original score.
+The widescreen player waits for a user action and offers native controls,
+a poster, optional English captions, a download and a text guide.
 Run `python tools/trailer/check_site.py` to test playback and seeking.
 
 ## Run locally
@@ -54,4 +54,4 @@ The browser check is `python scripts/check_download_site.py` from the repository
 
 ### Desktop preview
 
-The Save Studio tour links to `assets/desktop-1.1.1.mp4`, a silent 1440 × 900, 60 fps recording of the local editor with synthetic save files and simulated character levels. It opens only on request. The separate 1080p showcase stays in its original player.
+The Save Studio tour links to `assets/desktop-1.1.1.mp4`, a silent 1440 × 900, 60 fps recording of the local editor with synthetic save files and simulated character levels. It opens only on request. The Impulse trailer has its own player at `#trailer`.

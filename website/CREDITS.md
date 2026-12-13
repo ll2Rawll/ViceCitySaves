@@ -280,13 +280,10 @@ against [DurtyFree's GTA VI data dumps](https://github.com/DurtyFree/gta-vi-data
 at `d8c6bc8dfaa7c1456336f5fdaf74aca85a457e13`. These values are metadata references,
 not custom handling or invincibility edits. See [the collection audit](docs/STREET-BUILDS-AUDIT.md).
 
-## After Hours trailer
+## Impulse trailer
 
-The full showcase uses the ViceCitySaves interface with synthetic demo saves.
-Rockstar Games / Take-Two Interactive own the original game models and artwork.
+Impulse features ViceCitySaves desktop captures with synthetic demo saves.
+The original game models and artwork are © Rockstar Games / Take-Two Interactive.
 The model export and viewer are from Save Garage by NotHGM. The film uses
-Anton, Yellowtail, Barlow Condensed and Onest.
-
-The project owner supplied the full soundtrack. Its title and creator have
-not been independently identified. No authorship or GPL license is claimed
-for the recording.
+Archivo, Onest and DejaVu Sans Mono. The instrumental “Causeway” and interface
+sounds were created for the trailer.

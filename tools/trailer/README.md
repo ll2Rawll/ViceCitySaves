@@ -1,12 +1,13 @@
-# ViceCitySaves — After Hours
+# ViceCitySaves — Impulse
 
-## Current website showcase
+## Current website trailer
 
-The live 1080 × 1920 MP4 runs for 88.2 seconds at 60 fps. Run
-`python tools/trailer/verify.py --audio <track>` with the full soundtrack to
-verify the 5,292 frames and audio. Run `python tools/trailer/check_site.py`
-to check the player, download, poster and 24 caption cues. Pass
-`--url https://ll2rawll.github.io/ViceCitySaves/` to check the live site.
+The 2560 × 1440 desktop trailer runs for 48 seconds at 60 fps.
+Run `python tools/trailer/verify.py` to check all 2,880 frames, audio format
+and progressive playback. Add `--audio /path/to/mix.wav` to compare the AAC
+audio with the original Impulse mix. Run `python tools/trailer/check_site.py`
+to check the widescreen player, download, poster and 14 English caption cues.
+Pass `--url https://ll2rawll.github.io/ViceCitySaves/` to check the live site.
 
 ## Original trailer archive
 
