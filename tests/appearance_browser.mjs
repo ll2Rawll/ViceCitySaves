@@ -39,7 +39,12 @@ const STATE = {
   queueWait: {on: true, minutes: 30, default: 30}, saveLine: {on: false, available: false, forced: false, needsQueueWait: false},
 };
 
-const browser = await chromium.launch(process.env.SG_CHROMIUM ? { executablePath: process.env.SG_CHROMIUM } : {});
+// Paint full tiles for the pixel-for-pixel comparisons. A partial repaint can round
+// antialiasing differently on the same curved border after an image finishes loading.
+const browser = await chromium.launch({
+  executablePath: process.env.SG_CHROMIUM || undefined,
+  args: ['--disable-partial-raster'],
+});
 const errors = [];
 const watch = pg => {
   pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
