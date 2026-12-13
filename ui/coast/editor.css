@@ -99,7 +99,6 @@
   grid-template-columns:36px minmax(0,1fr) 14px; grid-template-areas:"ic t go" "ic d go" ". s .";
   padding:16px; min-width:0; min-height:0; border:0; border-radius:inherit; overflow-wrap:anywhere;
   background:transparent; color:var(--coast-text); color-scheme:inherit; --sg-focus:inherit; box-shadow:none;
-  transition:background-color 150ms var(--coast-ease);
 }
 #main .coast-directory .hub-grid .task:not(:has(.task-s)) { grid-template-areas:"ic t go" "ic d go"; }
 #main .coast-directory .hub-grid .task:is(:hover,:focus-visible) { background:var(--coast-raised); transform:none; }
@@ -330,4 +329,103 @@ body[data-vc-view=edit] #main :is(h2,h3,h4,summary,legend,label,.name,button,str
 @media print {
   .vc-editor-layout { display:block; }
   .vc-editor-layout > .edit-nav { display:none; }
+}
+
+/* Local shortcuts share the directory heading. A single scrollable row keeps
+   the task cards close at hand even with every shortcut selected. */
+.coast-hub-controls {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:10px 16px; margin-block-end:14px;
+}
+.coast-hub-controls .hub-h { margin:0; }
+.coast-hub-controls button:not(.btn) {
+  display:flex; align-items:center; gap:8px; min-height:40px; padding:8px 12px;
+  max-width:100%; border:1px solid var(--coast-line); border-radius:10px;
+  background:var(--coast-panel); color:var(--coast-text);
+  text-align:start; font:550 .875rem/1.3 var(--sg-font-text);
+}
+.coast-hub-controls button span { min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+.coast-hub-controls button .icon { width:17px; height:17px; color:var(--coast-muted); }
+.coast-hub-controls button.coast-fav-toggle {
+  min-height:36px; padding:6px 10px; background:transparent; font-size:.825rem;
+}
+.coast-hub-controls .coast-fav-toggle .icon:first-child { color:var(--coast-warm); }
+.coast-hub-controls .coast-fav-toggle .icon:last-child { width:14px; height:14px; }
+.coast-hub-controls .coast-fav-toggle[aria-expanded=true] .icon:last-child { transform:rotate(180deg); }
+#coast-fav-picker {
+  flex:1 1 100%; min-width:0; padding:14px; border-radius:16px;
+  border:1px solid var(--coast-line); background:var(--coast-well);
+}
+#coast-fav-label { margin:0 0 12px; color:var(--coast-muted); font-size:.875rem; line-height:1.45; }
+.coast-fav-options { display:grid; gap:7px; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+.coast-fav-options button .icon:last-child { margin-inline-start:auto; opacity:0; }
+.coast-fav-options button[aria-pressed=true] .icon:last-child { opacity:1; }
+#coast-fav-picker .btn { display:flex; margin:12px 0 0; margin-inline-start:auto; }
+.coast-shortcuts:empty { display:none; }
+.coast-shortcuts:not(:empty):not([hidden]) {
+  display:flex; flex:1 1 100%; gap:8px; min-width:0; overflow-x:auto;
+  padding:5px; margin:-5px; scroll-padding-inline:5px; overscroll-behavior-inline:contain;
+}
+.coast-hub-controls .coast-shortcuts button { flex:none; }
+.coast-hub-controls .coast-shortcuts .icon { color:var(--coast-accent); }
+.coast-hub-controls button:is([aria-expanded=true],[aria-pressed=true]) {
+  background:var(--coast-tint); border-color:var(--coast-accent);
+}
+.coast-hub-controls button[aria-pressed=true] .icon { color:var(--coast-accent); }
+.coast-hub-controls button:not(.btn):is(:hover,:focus-visible) {
+  border-color:var(--coast-accent); color:var(--coast-accent);
+}
+.vc-editor-layout .round .coast-fav-mark {
+  width:13px; height:13px; margin-inline-start:auto; color:var(--coast-warm); order:2;
+}
+.vc-editor-layout .round:has(.coast-fav-mark) .tag { order:3; margin-inline-start:0; }
+:root[data-cv=high-contrast] .coast-fav-options { gap:12px; }
+@media(max-width:680px) {
+  .coast-fav-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); }
+  .coast-fav-options button:not(.btn) { padding-inline:8px; gap:6px; }
+}
+@media(pointer:coarse) {
+  #main .coast-hub-controls button { min-height:44px; }
+}
+@media(forced-colors:active) {
+  .coast-hub-controls button[aria-pressed=true] { border-color:Highlight; }
+}
+
+/* A quiet lift on the tool itself, with the destination arrow following the
+   reading direction. Text, badges and the surrounding grid stay still. */
+.coast-directory .task:is(:hover,:focus-visible) .task-go { color:var(--coast-accent); }
+.coast-directory .task:not(.is-fix):is(:hover,:focus-visible) .task-ic {
+  background:var(--coast-accent); color:var(--coast-on-accent);
+}
+.coast-directory .task.is-fix:is(:hover,:focus-visible) .task-ic { border-color:currentColor; }
+.coast-edit-board .char:hover .char-art img { transform:none; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion=off]) #main .coast-directory .hub-grid .task {
+    transition:background-color .15s var(--coast-ease);
+  }
+  :root:not([data-motion=off]) .coast-hub-controls button:not(.btn) {
+    transition:color .15s ease, background-color .15s ease, border-color .15s ease;
+  }
+  :root:not([data-motion=off]) .coast-fav-toggle .icon:last-child,
+  :root:not([data-motion=off]) .coast-directory .task-go {
+    transition:transform .22s var(--coast-ease);
+  }
+  :root:not([data-motion=off]) .coast-directory .task-ic {
+    transition:transform .22s var(--coast-ease), color .15s ease, background-color .15s ease;
+  }
+  :root[data-motion=full] .coast-directory .task:is(:hover,:focus-visible) .task-ic {
+    transform:translateY(-2px) scale(1.04);
+  }
+  :root[data-motion=full] .coast-directory .task:is(:hover,:focus-visible) .task-go {
+    transform:translateX(3px);
+  }
+  :root[data-motion=full][dir=rtl] .coast-directory .task:is(:hover,:focus-visible) .task-go {
+    transform:translateX(-3px);
+  }
+  :root[data-motion=full] .coast-edit-board .char:is(:hover,:focus-within) .char-art img { transform:scale(1.04); }
+  :root[data-motion=full] :is(.coast-directory .chip-btn, .coast-shortcuts button, .edit-nav .round .disc) .icon {
+    transition:transform .22s var(--coast-ease);
+  }
+  :root[data-motion=full] :is(.coast-directory .chip-btn, .coast-shortcuts button):is(:hover,:focus-visible) .icon,
+  :root[data-motion=full] .edit-nav .round:is(:hover,:focus-visible) .disc .icon { transform:scale(1.12); }
 }

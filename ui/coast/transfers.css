@@ -14,7 +14,7 @@
 #main .sgpm-platforms { grid-column: span 2; gap: var(--tf-gap); margin: 0; align-items: stretch; }
 #main .sgpm-other { display: contents; }
 #main .sgpm-choice {
-  --tf-ink: color-mix(in srgb, var(--coast-accent) 38%, var(--coast-text));
+  --tf-ink: color-mix(in srgb, #579aff 58%, var(--coast-text));
   position: relative;
   isolation: isolate;
   display: flex;
@@ -32,24 +32,43 @@
   box-shadow: none;
   text-align: start;
   white-space: normal;
-  transition: border-color .2s var(--coast-ease), background-color .2s var(--coast-ease);
+  transition: none;
 }
+#main .sgpm-choice::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .38;
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--tf-ink) 17%, transparent) 1px, transparent 1.5px) 0 0 / 13px 13px,
+    radial-gradient(ellipse at 30% 15%, color-mix(in srgb, var(--tf-ink) 20%, transparent), transparent 70%);
+  mask-image: radial-gradient(ellipse 95% 70% at 0% 0%, black 10%, transparent);
+}
+[dir=rtl] #main .sgpm-choice::before { scale: -1 1; }
 #main .sgpm-choice[data-sgpm-choice="xbox"] { --tf-ink: var(--coast-accent); }
 #main .sgpm-choice.sgpm-local { --tf-ink: var(--coast-warm); }
 #main .sgpm-choice > .icon { color: var(--tf-ink); }
 #main .sgpm-choice:has(.tf-machine) > .icon { display: none; }
 .tf-machine {
   flex: none;
-  width: clamp(78px, 7.7vw, 116px);
+  width: clamp(94px, 9.6vw, 144px);
   height: auto;
-  margin-block: -6px 6px;
+  margin-block: -7px 3px;
   margin-inline-start: -12px;
   color: var(--tf-ink);
+  overflow: visible;
+  pointer-events: none;
 }
-.tf-machine .tf-shadow { fill: currentColor; opacity: .09; stroke: none; }
-.tf-machine .tf-side { fill: color-mix(in srgb, currentColor 7%, var(--coast-well)); }
-.tf-machine .tf-face { fill: color-mix(in srgb, currentColor 17%, var(--coast-panel)); }
-.tf-machine .tf-solid { fill: var(--coast-panel); }
+.tf-machine .tf-shadow { fill: currentColor; opacity: .13; }
+.tf-machine .tf-led { opacity: 0; filter: drop-shadow(0 0 3px currentColor); }
+.tf-machine :is(.tf-body, .tf-pad, .tf-plus, .tf-shadow, .tf-cover, .tf-sheets) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tf-machine .tf-cover { transform-origin: left bottom; }
 .tf-forward {
   position: absolute;
   inset-block-start: clamp(18px, 1.6vw, 26px);
@@ -60,7 +79,7 @@
   color: var(--tf-ink);
   background: color-mix(in srgb, var(--tf-ink) 9%, transparent);
   border-radius: 50%;
-  transition: color .18s, background-color .18s;
+  pointer-events: none;
 }
 [dir="rtl"] .tf-forward { scale: -1 1; }
 #main .sgpm-name {
@@ -78,9 +97,29 @@
   background-color: color-mix(in srgb, var(--tf-ink) 4%, var(--coast-panel));
 }
 #main .sgpm-choice:is(:hover, :focus-visible) .tf-forward { color: var(--coast-well); background: var(--tf-ink); }
-@media (prefers-reduced-motion:no-preference) and (hover:hover) {
-  .tf-machine { transition: translate .24s var(--coast-ease); }
-  .sgpm-choice:hover .tf-machine { translate: 0 -3px; }
+#main .sgpm-choice:is(:hover, :focus-visible)::before,
+#main .sgpm-choice:is(:hover, :focus-visible) .tf-led { opacity: 1; }
+:root[data-cv=high-contrast] #main .sgpm-choice { --tf-ink: var(--coast-text); }
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion=off]) #main .sgpm-choice {
+    transition: border-color .2s ease, background-color .2s ease, scale .18s var(--coast-ease);
+  }
+  :root:not([data-motion=off]) .sgpm-choice .tf-forward { transition: color .18s, background-color .18s; }
+  :root:not([data-motion=off]) .sgpm-choice::before,
+  :root:not([data-motion=off]) .sgpm-choice .tf-led { transition: opacity .25s ease; }
+  :root[data-motion=full] .sgpm-choice :is(.tf-body, .tf-shadow, .tf-forward path, .tf-cover) {
+    transition: transform .35s var(--coast-ease);
+  }
+  :root[data-motion=full] .sgpm-choice :is(.tf-pad, .tf-plus, .tf-sheets) {
+    transition: transform .46s cubic-bezier(.2, 1.45, .35, 1);
+  }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-body { transform: translateY(-3px); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-pad { transform: translate(5px, -6px) rotate(9deg) scale(1.1); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-shadow { transform: scale(.88, .75); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-sheets { transform: translate(-3px, -10px) rotate(-5deg); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-cover { transform: skewX(-7deg) scaleY(.86); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-plus { transform: translate(6px, -2px) rotate(90deg) scale(1.1); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-forward path { transform: translateX(2px); }
 }
 @media (max-width: 52rem) {
   #main > .sgpm, #main > .sgpm:has(.sgpm-local), #main .sgpm-platforms { grid-template-columns: minmax(0, 1fr); }
@@ -202,6 +241,7 @@
 #main .local-recent .dl-del { width: 38px; height: 38px; min-width: 38px; min-height: 38px; padding: 6px; border-radius: 8px; }
 #main .local-recent .dl-card .dl-tags { gap: 5px; }
 #main .local-recent .dl-text { font-size: .91rem; }
+#main .local-recent .dl-text > .when { text-wrap: balance; }
 #main :is(.local-recent, .sgxb-kept) .tf-search {
   display: flex;
   align-items: center;
@@ -239,6 +279,93 @@
   font-size: .95rem;
 }
 #main .tf-search output { margin-inline-start: auto; color: var(--coast-muted); font-variant-numeric: tabular-nums; font-size: .9rem; }
+#main .tf-search label:focus-within .icon { color: var(--coast-accent); }
+#main .tf-layout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  background: var(--coast-well);
+  border-radius: 11px;
+  border: 1px solid var(--coast-line);
+}
+#main .tf-layout button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0;
+  color: var(--coast-muted);
+}
+#main .tf-layout .icon { width: 19px; height: 19px; }
+#main .tf-layout button:hover { color: var(--coast-text); }
+#main .tf-layout button[aria-pressed=true] { color: var(--coast-accent); }
+#main .tf-layout::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  inset-block: 3px;
+  width: 40px;
+  border-radius: 8px;
+  box-sizing: border-box;
+  background: var(--coast-tint);
+  border: 1px solid var(--coast-accent);
+}
+#main [data-tf-view=grid] .tf-layout::before { transform: translateX(100%); }
+[dir=rtl] #main [data-tf-view=grid] .tf-layout::before { transform: translateX(-100%); }
+/* Preserve the DOM and tab order. In cards, stack the secondary controls on
+   the outside so that the date, console and slot name don't lose their space. */
+#main [data-tf-view=grid] .dl-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 10px;
+}
+#main [data-tf-view=grid] .dl-list:has(.dl-slots:not(:empty)) { align-items: start; }
+#main [data-tf-view=grid] .dl-row {
+  grid-template-columns: minmax(0,1fr) 38px;
+  grid-template-rows: repeat(2, minmax(42px, 1fr));
+  gap: 0 6px;
+  padding: 6px;
+  background: linear-gradient(125deg, var(--coast-tint), transparent 85%), var(--coast-well);
+}
+#main [data-tf-view=grid] .dl-card {
+  grid-row: 1 / 3;
+  align-self: stretch;
+  gap: 8px;
+  padding: 9px;
+}
+#main [data-tf-view=grid] .dl-card > .icon { display: none; }
+#main [data-tf-view=grid] .dl-text { gap: 6px; }
+#main [data-tf-view=grid] .dl-title { color: var(--coast-text); font-weight: 620; }
+#main [data-tf-view=grid] :is(.dl-tag,.dl-title,.dl-text) { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+#main [data-tf-view=grid] .dl-slots { min-width: 0; padding-inline: 6px; }
+#main [data-tf-view=grid] .dl-slots .save { min-width: 0; max-width: 100%; }
+@media (forced-colors: active) {
+  #main .tf-layout button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+#main .local-recent .dl-row:has(.dl-card:focus-visible, .dl-card:hover:enabled),
+#main .local-recent .dl-row:has(+ .dl-slots:not(:empty)),
+#main .local-picker .file-pick:has(.file-btn:focus-within, .file-btn:hover) { border-color: var(--coast-accent); }
+#main .local-recent .dl-row:has(+ .dl-slots:not(:empty)) .porthole,
+#main .local-picker .file-pick:has(.file-btn:focus-within, .file-btn:hover) > .porthole {
+  background: var(--coast-accent);
+  color: var(--coast-on-accent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-motion=full] #main .tf-layout::before { transition: transform .23s var(--coast-ease); }
+  :root:not([data-motion=off]) .local-picker :is(.dl-row,.file-pick,.porthole,.tf-layout button),
+  :root:not([data-motion=off]) .sgxb-page :is(.sgxb-kept-save,.sgxb-toggles label) {
+    transition: border-color .2s, color .2s, background-color .2s;
+  }
+  :root[data-motion=full] .local-picker :is(.dl-card .porthole,.file-pick > .porthole) .icon {
+    transition: transform .32s var(--coast-ease);
+  }
+  :root[data-motion=full] .local-picker .dl-card:is(:hover,:focus-visible):enabled .porthole .icon { transform: translateY(-2px) scale(1.08); }
+  :root[data-motion=full] .local-picker .file-pick:has(.file-btn:focus-within, .file-btn:hover) > .porthole .icon { transform: rotate(-8deg) scale(1.09); }
+}
 #main :is(.local-recent .dl-more, .local-recent .dl-list > li, .sgxb-kept-item)[hidden] { display: none !important; }
 @media (min-width: 64rem) {
   #main .vc-connection-inner { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 24px; }
@@ -248,11 +375,14 @@
   #main .local-picker > .send-have ~ .file-pick:has([data-local-open]) { grid-column: 2; grid-row: 2; align-self: stretch; }
 }
 @media (max-width: 40rem) {
+  #main .local-recent .tf-search label { flex: 1 1 100%; }
+  #main .local-recent .tf-search output { margin-inline: 0 auto; }
   #main .local-picker .file-pick { grid-template-columns: minmax(0, 1fr); }
   #main .local-picker .file-pick > .porthole, #main .local-recent .dl-card .porthole, #main .local-recent .dl-card > .icon { display: none; }
   #main .local-picker .fp-acts { grid-column: 1; }
   #main .local-recent .dl-row { gap: 2px; padding-inline-end: 4px; }
   #main .local-recent .dl-card { padding: 10px 7px; }
+  #main .local-recent .dl-row .dl-card { grid-template-columns: minmax(0, 1fr); }
   #main .local-recent .dl-text, #main .local-recent .dl-title { white-space: normal; overflow-wrap: anywhere; }
   #main .local-recent .dl-tag { white-space: normal; }
 }
@@ -438,6 +568,33 @@
 #main .st3-body .review > li { gap: 12px; padding-block: 10px; }
 #main .st3-body .review > li > span { white-space: normal; overflow-wrap: anywhere; }
 #main .st3-body .send-prep.ready { border-inline-start: 3px solid var(--coast-accent); }
+#main .st3-body [data-job] .bar.fixed > span {
+  transform-origin: left center;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--coast-accent) 62%, var(--coast-text)), var(--coast-accent));
+  box-shadow: none;
+}
+[dir=rtl] #main .st3-body [data-job] .bar.fixed > span { transform-origin: right center; }
+#main .st3-body [data-job] .stages { gap: 5px 8px; flex-direction: column; align-items: start; }
+#main .st3-body [data-job] .stages li {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+#main .st3-body [data-job] .stages li::before { flex: none; }
+#main .st3-body [data-job] .stages .m { flex: none; max-width: 40%; }
+@media (min-width: 62rem) {
+  :root:not([data-text-size]) #main .st3-body [data-job] .stages { flex-flow: row nowrap; align-items: stretch; }
+  :root:not([data-text-size]) #main .st3-body [data-job] .stages li { flex: 1 1 auto; }
+}
+#main .st3-body [data-job] .stages [aria-current=step] {
+  font-weight: 600;
+  color: var(--coast-text);
+  background: var(--coast-tint);
+  box-shadow: inset 0 0 0 1px var(--coast-accent);
+}
 #main .st3-body .own-fields, #main .st3-body .st3-steps .check { min-width: 0; }
 @media (max-width: 40rem) {
   #main .st3-body .st3-steps > .how > li:not(:last-child)::after { display: none; }

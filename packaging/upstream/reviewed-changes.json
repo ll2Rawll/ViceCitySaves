@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "d834eb7108335a20c14164906e7c51c2ac03d933376871aaba5b59b6006fbd07",
-    "reason": "Coast workspace, entry page, responsive section index, compact garage and retained ViceCitySaves features on 1.60.1. Xbox actions stay in the saved-edits tray."
+    "sha256": "830be43930bb5eab22aab7eb867db8a60ca484eb182350e2f1de831a2d95f289",
+    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.60.1. Xbox actions stay in the saved-edits tray."
   },
   "ui/garage3d.js": {
     "sha256": "d5089f58c2b1cee2e5136a62b15bee512c0d24cf4ae75fd5e7e2c3efdb24a3bb",
@@ -112,8 +112,8 @@
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/index.html": {
-    "sha256": "d1f957155582f1561a3b23066422a0bbacfbcc1d972a07984f10ac33f53ea8a0",
-    "reason": "Coast header, interface sound switch, local assets, styles and script entry points. Upstream app and editor modules retained."
+    "sha256": "6e3fab73860ae2629d8d644dfdf39c9662c501210e8d4d819a96811754840916",
+    "reason": "Coast header, motion preferences and interface sound switch, local assets, styles and script entry points. Upstream app and editor modules retained."
   },
   "ui/map3d/data.js": {
     "sha256": "4b0bc523c493d00204952164ed9c4274b3defe4c1a7b2466b5bc9b2c523dabdb",

@@ -48,14 +48,16 @@
           document.querySelector('main .vc-open-save, main .sgpm-local')?.click();
         }
       });
-      dialog.addEventListener('close', () => returnFocus?.focus({preventScroll:true}));
+      dialog.addEventListener('close', () => {
+        if (!dialog.open && document.activeElement === document.body) returnFocus?.focus({preventScroll:true});
+      });
     }
     returnFocus = document.activeElement;
     dialog.innerHTML = `<button type="button" class="vc-dialog-close" data-vc-dialog-close aria-label="Close">${icon('x')}</button><span class="vc-dialog-icon">${icon(content.icon)}</span><span class="vc-eyebrow">${content.label}</span><h2 id="vc-dialog-title">${content.title}</h2><p>${content.copy}</p><ul>${content.items.map(item => `<li>${icon('check')}<span>${item}</span></li>`).join('')}</ul><p class="vc-dialog-note">${content.note}</p><button type="button" class="vc-open-save vc-dialog-action" ${isPreview ? 'data-vc-dialog-close' : 'data-vc-dialog-start'}>${icon(isPreview ? 'check' : 'upload')}<span>${isPreview ? 'Got it. Back to the studio.' : 'Open a save to get started'}</span>${icon('arrow-right')}</button>`;
     dialog.showModal();
   }
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-vc-home]')) { document.querySelector('#vc-welcome-h')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'center'}); }
+    if (event.target.closest('[data-vc-home]')) { document.querySelector('#vc-welcome-h')?.scrollIntoView({behavior:window.CoastFX?.enabled() ? 'smooth' : 'instant',block:'center'}); }
     const feature = event.target.closest('[data-vc-feature]');
     if (feature && features[feature.dataset.vcFeature]) openDialog(features[feature.dataset.vcFeature]);
     if (event.target.closest('[data-vc-preview-open]')) openDialog({icon:'save',label:'YOUR PRIVATE SAVE STUDIO',title:'Make it personal.',copy:'Your save belongs on your computer. This preview lets you explore the new studio without uploading personal files.',items:['Download the ViceCitySaves source from this chat','Run it locally and choose Open a save','Use the same home network for PS5 transfers'],note:'The local app uses the original Save Garage engine. PS5, Xbox, VIctory and Whiplash support retains its existing requirements and experimental labels.'}, true);
@@ -64,7 +66,7 @@
       if (sheet) {
         sheet.open = true;
         sheet.querySelector('summary').focus({preventScroll:true});
-        sheet.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
+        sheet.scrollIntoView({behavior:window.CoastFX?.enabled() ? 'smooth' : 'instant',block:'start'});
       }
     }
     if (event.target.closest('[data-vc-capabilities]')) {
@@ -72,7 +74,7 @@
       if (!caps) return;
       caps.open = true;
       caps.querySelector('summary').focus({preventScroll:true});
-      caps.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
+      caps.scrollIntoView({behavior:window.CoastFX?.enabled() ? 'smooth' : 'instant',block:'start'});
     }
   });
 })();

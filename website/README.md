@@ -42,7 +42,7 @@ Run the publisher without `--push` to preview the source tree. It requires the s
 
 ## Release downloads
 
-The primary download is the `v1.0.0` Windows setup executable, which opens a dedicated desktop window and bundles Python and dependencies. Setup installs WebView2 automatically when needed. Windows instructions use three setup steps; macOS and Linux retain source ZIP links and terminal commands. The copy-commands control only appears for source setup. When preparing a release, match the editor version and upstream version in `VICECITYSAVES.json`. Update the version labels, download links, setup folder names and release notes together. Do not relabel source archives as native installers.
+The primary download is the `v1.1.0` Windows setup executable, which opens a dedicated desktop window and bundles Python and dependencies. Setup installs WebView2 automatically when needed. Windows instructions use three setup steps; macOS and Linux retain source ZIP links and terminal commands. The copy-commands control only appears for source setup. When preparing a release, match the editor version and upstream version in `VICECITYSAVES.json`. Update the version labels, download links, setup folder names and release notes together. Do not relabel source archives as native installers.
 
 ## Credits & checks
 

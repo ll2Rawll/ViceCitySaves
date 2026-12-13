@@ -13,9 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / 'packaging' / 'ui-controls.json'
 STYLES = ('base', 'shell', 'editor', 'wardrobe', 'tools', 'garage', 'transfers', 'motion')
-COAST = {f'coast/{name}.css' for name in STYLES} | {
-    'coast/coast.js', 'coast/transfers.js', 'coast/bay.webp', 'coast/mark.svg',
-}
+SCRIPTS = ('coast', 'skyline', 'editor', 'garage', 'wardrobe', 'tools', 'transfers')
+SCENES = ('bay', 'midnight', 'daybreak')
+COAST = ({f'coast/{name}.css' for name in STYLES} | {f'coast/{name}.js' for name in SCRIPTS}
+         | {f'coast/{name}.webp' for name in SCENES} | {'coast/mark.svg'})
 
 
 def baseline():
@@ -99,15 +100,22 @@ def compare(expected, current):
 
 
 def check_assets(ui):
-    html = (ui / 'index.html').read_text('utf-8')
+    html = re.sub(r'<!--.*?-->', '', (ui / 'index.html').read_text('utf-8'), flags=re.S)
     if not re.search(r'<html\b[^>]*\bdata-design="coast"', html):
         raise ValueError('Missing Coast design marker')
     # Double-quoted relative URLs also enable pagecheck and server cache versioning.
-    linked = re.findall(r'<(?:script|link)\b[^>]*?\b(?:src|href)="(coast/[^"?#]+\.(?:css|js))"', html)
+    styles = re.findall(r'<link\b[^>]*?\shref="(coast/[^"?#]+\.css)"', html)
+    scripts = re.findall(r'(<script\b[^>]*?\ssrc="(coast/[^"?#]+\.js)"[^>]*>)', html)
+    linked = styles + [name for tag, name in scripts]
     for name in sorted(COAST):
         path = ui / name
         if not path.is_file() or not path.stat().st_size:
             raise ValueError('Missing or empty Coast resource: ' + name)
+        if path.suffix == '.webp':
+            with path.open('rb') as stream:
+                header = stream.read(12)
+            if header[:4] != b'RIFF' or header[8:12] != b'WEBP':
+                raise ValueError('Invalid Coast WebP: ' + name)
         if path.suffix in ('.css', '.js'):
             if linked.count(name) != 1:
                 raise ValueError('Expected one local reference to ' + name)
@@ -116,12 +124,14 @@ def check_assets(ui):
                 raise ValueError('Placeholder Coast resource: ' + name)
             if path.suffix == '.js' and re.search(r'''<[^>]+\son[a-z]+=["']''', source):
                 raise ValueError('Inline event handler blocked by the editor policy: ' + name)
-    styles = [name for name in linked if name.endswith('.css')]
     if styles[0] != 'coast/base.css' or styles[-1] != 'coast/motion.css':
         raise ValueError('Load Coast base styles first and motion styles last')
-    image = (ui / 'coast/bay.webp').read_bytes()
-    if image[:4] != b'RIFF' or image[8:12] != b'WEBP':
-        raise ValueError('Invalid Coast WebP')
+    # The feature scripts register handlers with window.CoastFX as soon as they run.
+    if scripts[0][1] != 'coast/coast.js':
+        raise ValueError('Load coast/coast.js before the Coast feature scripts')
+    for tag, name in scripts:
+        if not re.search(r'\sdefer\b', tag) or re.search(r'\sasync\b', tag):
+            raise ValueError('Load Coast scripts in order with defer: ' + name)
 
 
 def audit(ui=ROOT / 'ui'):

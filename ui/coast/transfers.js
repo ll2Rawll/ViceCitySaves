@@ -4,52 +4,143 @@
   const main = document.getElementById('main');
   if (!main) return;
 
-  // Small isometric studies, drawn in the active palette. Keep the original text,
-  // risk labels and controls in charge of keyboard, narration and platform choice.
+  const fx = window.CoastFX;
+  // Decorative only. The native buttons still own choice, focus and narration.
+  // Separate the controllers, files and lights so each can move independently.
   const drawings = {
     playstation: `
-      <ellipse class="tf-shadow" cx="62" cy="77" rx="38" ry="7"/>
-      <path class="tf-side" d="M42 17 72 7l10 6-7 13 2 37-20 12-17-6q-5-24 2-52Z"/>
-      <path class="tf-face" d="M34 12 67 4q-7 33 3 58L39 75Q30 42 34 12Z"/>
-      <path d="M34 12q7 8 14 7L78 9m-39 66 10 4 27-13M33 39l32-10"/>
-      <path class="tf-face" d="M48 19 80 9Q72 38 81 66L49 80Q43 49 48 19Z"/>
-      <path d="M46 45l31-11M52 62v8m4-10v4m-3-40 9-3"/>
-      <g transform="translate(65 54) rotate(-12)">
-        <path class="tf-solid" d="M4 8Q9 0 16 4l9 1q10-6 13 5l2 12q-1 7-6 4l-7-7H15l-7 6q-8 4-7-4Z"/>
-        <path d="M8 11h6m-3-3v6m18-4h.5m4 2h.5m-3-5h.5M15 16h.5m9 0h.5"/>
+      <defs>
+        <linearGradient id="tf-shell" x2=".85" y2="1">
+          <stop stop-color="#fff"/><stop offset=".5" stop-color="#dee9ff"/><stop offset="1" stop-color="#7c9dcf"/>
+        </linearGradient>
+        <linearGradient id="tf-edge" x2="0" y2="1">
+          <stop stop-color="#70caff"/><stop offset="1" stop-color="#495ffa"/>
+        </linearGradient>
+      </defs>
+      <g class="tf-body">
+        <ellipse fill="#060d25" cx="58" cy="77" rx="30" ry="6"/>
+        <path fill="#8faedd" stroke="#deeeff" d="M27 15 63 3q-7 34 3 57L33 77q-8-28-6-62Z"/>
+        <path fill="#142447" d="M28 16 63 4l22 11-8 51-29 15-16-5q-7-33-4-60Z"/>
+        <path fill="#080e22" d="M29 17q8 7 16 7l-1 51-11-5q-6-29-4-53Z"/>
+        <path stroke="#5275b0" stroke-width="2.6" stroke-dasharray=".1 4" d="m40 20 25-9"/>
+        <path stroke="url(#tf-edge)" stroke-width="2.8" d="M29 18q-1 28 5 53m10-48q-4 26 3 52"/>
+        <path class="tf-led" stroke="#b4fbff" stroke-width="1.8" d="M29 18q-1 28 5 53m10-48q-4 26 3 52"/>
+        <path stroke="#f3faff" stroke-width="2" d="M27 15Q25 47 33 77"/>
+        <path fill="url(#tf-shell)" stroke="#eff8ff" d="M45 22 86 8q-8 26 0 57L48 81q-8-31-3-59Z"/>
+        <path stroke="#5f7eaf" stroke-width="1.4" d="m43 47 38-14"/>
+        <path stroke="#fff" d="M47 24q-4 26 2 55"/>
+        <path stroke="#98aee1" stroke-width="1.6" d="m35 46 .5 3m1 4 .5 3"/>
+      </g>
+      <g class="tf-pad">
+        <g transform="translate(70 53) rotate(-10 27 16)">
+          <path fill="url(#tf-shell)" stroke="#e8f4ff" d="M4 9Q7 0 16 4h21q10-4 13 6l3 16q0 9-6 6L36 22H17L7 32q-7 4-6-5Z"/>
+          <path fill="#101b31" d="M11 19h5l3-8h15l3 8h5l6 12-10-8H15L5 31Z"/>
+          <path fill="#efefff" stroke="#3276e5" d="M17 5h19l-3 8H20Z"/>
+          <g stroke="#0d1830" stroke-width="2.4"><path d="M8 13h7m-3.5-3.5v7"/><path d="M39 13h.1m6 0h.1m-3-3h.1m0 6h.1"/></g>
+          <g fill="#101b31" stroke="#667ba4"><circle cx="20" cy="19" r="3.6"/><circle cx="33" cy="19" r="3.6"/></g>
+        </g>
       </g>`,
     xbox: `
-      <ellipse class="tf-shadow" cx="61" cy="77" rx="43" ry="7"/>
-      <path class="tf-side" d="M29 17 61 5l26 11v49L54 80 29 68Z"/>
-      <path class="tf-face" d="M29 17 55 29v51L29 68Z"/>
-      <path d="M55 29 87 16M36 39v20m0 4v1m13 4v1m18-36 13-5m-13 10 13-5"/>
-      <circle cx="48" cy="34" r="2.3"/>
-      <path class="tf-face" d="M29 17 61 5l26 11L55 29Z"/>
-      <g stroke-width="2.4" stroke-dasharray=".1 4.6">
-        <path d="m40 17 22-8m-17 10 22-8m-17 10 22-8m-17 10 22-8"/>
+      <defs>
+        <linearGradient id="tf-carbon" x2=".8" y2="1">
+          <stop stop-color="#386064"/><stop offset=".46" stop-color="#1e3543"/><stop offset="1" stop-color="#0c1626"/>
+        </linearGradient>
+        <linearGradient id="tf-vent" x2=".5" y2="1">
+          <stop stop-color="#174246"/><stop offset=".6" stop-color="#31a97c"/><stop offset="1" stop-color="#80f6ad"/>
+        </linearGradient>
+      </defs>
+      <g class="tf-body">
+        <path fill="#0c1f2b" stroke="#328b7d" d="M28 18 61 5l34 13v49L62 82 28 68Z"/>
+        <path fill="url(#tf-carbon)" stroke="#62bca6" d="M28 18 62 31v51L28 68Z"/>
+        <path fill="url(#tf-vent)" stroke="#60dab7" d="M28 18 61 5l34 13-33 13Z"/>
+        <path class="tf-led" fill="#86ffc5" d="M30 18 61 6l32 12-31 12Z"/>
+        <path stroke="#10212c" stroke-width="3.2" stroke-dasharray=".1 4.45"
+          d="m35 18 26-10m-22 11.6 26-10m-22 11.6 26-10m-22 11.6 26-10m-22 11.6 26-10m-22 11.6 26-10m-22 11.6 26-10"/>
+        <path stroke="#060d18" stroke-width="2.4" d="M36 42v19m0 5v.1m19 5v.1"/>
+        <path stroke="#69b2aa" d="M34.5 42v19m16 7 4 1"/>
+        <circle cx="54" cy="36" r="3.6" fill="#c0faef"/>
+        <circle class="tf-led" cx="54" cy="36" r="5" fill="#58ffac"/>
+        <path stroke="#172730" stroke-width="1.15" d="m51.6 34 4.7 4m0-4-4.7 4"/>
       </g>
-      <g transform="translate(64 52) rotate(-8)">
-        <path class="tf-solid" d="M5 8Q8 1 17 4h9q10-4 13 5l3 13q0 8-6 6l-9-8H15l-7 7q-8 4-7-5Z"/>
-        <circle cx="11" cy="10" r="2.4"/><circle cx="26" cy="15" r="2.4"/>
-        <path d="M14 16h6m-3-3v6m13-9h.5m4 2h.5m-3-5h.5"/>
+      <g class="tf-pad">
+        <g transform="translate(72 54) rotate(-8 27 16)">
+          <path fill="url(#tf-carbon)" stroke="#8ce8cf" d="M4 10Q7 0 17 4h19q11-4 14 6l3 17q0 9-7 6l-9-9H16l-9 9q-8 3-6-7Z"/>
+          <g fill="#0d1827" stroke="#6e989d"><circle cx="12" cy="12" r="4"/><circle cx="32" cy="19" r="4"/></g>
+          <path stroke="#071222" stroke-width="3.2" d="M16 20h7m-3.5-3.5v7"/>
+          <circle cx="26" cy="8" r="2" fill="#d0fff5"/>
+          <circle cx="38" cy="12" r="1.6" fill="#6ecaff"/><circle cx="45" cy="12" r="1.6" fill="#ff8e91"/>
+          <circle cx="41.5" cy="8.5" r="1.6" fill="#ffce78"/><circle cx="41.5" cy="15.5" r="1.6" fill="#6cf0a8"/>
+        </g>
       </g>`,
     local: `
-      <ellipse class="tf-shadow" cx="60" cy="76" rx="45" ry="7"/>
-      <path class="tf-side" d="m25 63-5-35 24-9 10 4 35-12 3 43-52 20Z"/>
-      <path class="tf-face" d="m33 28 30-13 11 5 3 29-42 16Z"/>
-      <path class="tf-solid" d="m40 34 39-17 8 5 2 28-44 20Z"/>
-      <path d="m48 36 23-10m-22 15 19-8"/>
-      <path class="tf-face" d="m37 75 9-29 51-22q5-1 4 4L92 58 39 79l-14-8-4-36 6-2Z"/>
-      <path d="m37 75 2 4m-13-45 12 5 8 7m10 4 15-6M55 55l8-3"/>
-      <circle class="tf-solid" cx="86" cy="64" r="13"/><path d="M80 64h12m-6-6v12"/>`
+      <defs>
+        <linearGradient id="tf-folder" x1=".3" y1="0" x2=".6" y2=".96">
+          <stop stop-color="#ffce80"/><stop offset=".54" stop-color="#fc986c"/><stop offset="1" stop-color="#e96858"/>
+        </linearGradient>
+      </defs>
+      <path fill="#bd4c3a" stroke="#f6885c" d="M34 80 19 32q-1-4 4-6l22-8 11 4 35-12q4-1 5 3l7 33Z"/>
+      <g class="tf-sheets">
+        <path fill="#a9c6ed" d="m27 32 50-18 11 37-51 19Z"/>
+        <path fill="#fff3dc" d="m35 38 59-20 5 40-53 17Z"/>
+        <path stroke="#947280" stroke-width="2" d="m47 40 29-10m-28 15 21-7"/>
+      </g>
+      <path fill="#eb7353" d="m20 29 15 8 10 11-9 33-5-2Z"/>
+      <g class="tf-cover">
+        <path fill="url(#tf-folder)" stroke="#ffbe83" d="m35 80 9-30q1-4 6-6l61-20q5-2 4 4l-10 32q-1 3-5 4L40 83q-6 2-5-3Z"/>
+        <path stroke="#fff3c1" stroke-width="2" d="m48 49 62-21"/>
+        <path stroke="#b44741" stroke-width="2" d="m54 57 17-6m-18 11 9-3"/>
+      </g>
+      <g class="tf-plus">
+        <circle fill="#46263b" stroke="#ffdaaf" stroke-width="1.8" cx="97" cy="65" r="16"/>
+        <path stroke="#ffe6b9" stroke-width="3" d="M90 65h14m-7-7v14"/>
+      </g>`
   };
   function illustrate(button, model) {
     if (!button || button.querySelector('.tf-machine')) return;
     button.insertAdjacentHTML('afterbegin', `
-      <svg class="tf-machine" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="tf-machine" viewBox="0 0 140 94" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <ellipse class="tf-shadow" cx="70" cy="79" rx="55" ry="8"/>
         ${drawings[model]}
       </svg>
       <svg class="tf-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`);
+  }
+
+  // Keep the first few rows in sequence. Long histories remain immediately usable.
+  function reveal(nodes) {
+    if (!fx.enabled()) return;
+    const full = fx.full();
+    let i = 0;
+    for (const node of nodes) {
+      fx.play(node, [
+        {opacity: .65, transform: full ? 'translateY(8px)' : 'none'},
+        {opacity: 1, transform: 'none'}
+      ], {id: 'coast-transfer-in', duration: 310, delay: i * 40, fill: 'backwards'});
+      if (++i === 6) break;
+    }
+  }
+
+  // A session-only view preference. Both layouts use the same grouped entries,
+  // file buttons and confirmation handlers, even while a search is active.
+  let layout = 'list';
+  function layoutSwitch(bar, box) {
+    const picker = document.createElement('div');
+    picker.className = 'tf-layout';
+    picker.innerHTML = `
+      <button type="button" data-tf-layout="list" aria-label="List" title="List"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+      <button type="button" data-tf-layout="grid" aria-label="Grid" title="Grid"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></button>`;
+    const sync = () => {
+      box.dataset.tfView = layout;
+      for (const button of picker.children) button.setAttribute('aria-pressed', String(button.dataset.tfLayout === layout));
+    };
+    sync();
+    picker.addEventListener('click', event => {
+      const value = event.target.closest('button')?.dataset.tfLayout;
+      if (!value || value === layout) return;
+      layout = value;
+      sync();
+      if (fx.enabled()) reveal(box.querySelectorAll(':scope > .dl-list > li:not([hidden]), .dl-more[open] .dl-list > li:not([hidden])'));
+    });
+    bar.append(picker);
   }
 
   const normal = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
@@ -63,6 +154,7 @@
       </label><output data-no-i18n aria-live="polite"></output>`;
     const input = bar.querySelector('input');
     const count = bar.querySelector('output');
+    if (!backups) layoutSwitch(bar, list);
     const folds = new Map();
     const update = () => {
       const words = normal(input.value).trim().split(/\s+/);
@@ -96,16 +188,62 @@
     if (backups) return {key: entries[0].dataset.keptId, input};
   }
 
-  // Both app renderers replace the children of main on navigation. Observe just
-  // that boundary, plus the async library response, never the editor's subtree.
-  let priorBackups;
+  fx.after('[data-act=open-local-pick], [data-keep=localPick] > summary', () => {
+    if (main.querySelector('[data-keep=localPick][open]')) return;
+    return () => reveal(main.querySelectorAll('[data-keep=localPick][open] .file-pick'));
+  });
+  fx.after('.local-recent .dl-more > summary', button => () => {
+    const group = button.parentElement;
+    if (group?.open) reveal(group.querySelectorAll('.dl-list > li:not([hidden])'));
+  });
+  fx.after('.local-recent [data-act=choose-backup]', button => {
+    const slots = button.closest('li')?.querySelector('[data-backup-slots]');
+    if (slots && fx.enabled()) updates.observe(slots, {childList: true});
+  });
+
+  // The engine replaces the job markup on every timing change. Use stage
+  // position rather than translated text or elapsed time to recognise a step.
+  const progress = new Map();
+  function updateJob(box) {
+    const stage = box.querySelector('.stages [aria-current=step]');
+    const key = box.dataset.job;
+    if (!stage) { progress.delete(key); return; }
+    const step = Array.prototype.indexOf.call(stage.parentElement.children, stage);
+    const bar = box.querySelector('.bar.fixed > span');
+    // An ETA is an estimate. Only interpolate successive reported file totals.
+    const width = bar && !box.querySelector('.eta') ? parseFloat(bar.style.width) : null;
+    const prior = progress.get(key);
+    progress.set(key, {step, width});
+    if (!fx.enabled()) return;
+    if (prior?.step !== step) reveal([stage]);
+    else if (prior.width != null && width > prior.width) {
+      fx.play(bar, [{transform: 'scaleX(' + prior.width / width + ')'}, {transform: 'scaleX(1)'}],
+        {id: 'coast-transfer-progress', duration: 260});
+    }
+  }
+  // Only observe the renderer boundaries, never the whole editor or logs.
+  let priorBackups, lastView, verified = false, hasPlacement = false;
+  const updates = new MutationObserver(records => {
+    for (const record of records) {
+      const box = record.target;
+      if (box.hasAttribute('data-job')) updateJob(box);
+      else if ([...record.removedNodes].some(node => node.classList?.contains('loading'))) {
+        reveal(box.querySelectorAll('.save'));
+      }
+    }
+  });
   const library = new MutationObserver(([record]) => decorateLibrary(record.target));
   function decorateLibrary(box) {
     if (!box.querySelector('.tf-search')) addSearch(box, box, false);
   }
   function mount() {
     library.disconnect();
-    if (!['connect','download','xbox-download','xbox-operations'].includes(document.body.dataset.vcView)) {
+    updates.disconnect();
+    const view = document.body.dataset.vcView;
+    const changed = lastView !== view;
+    lastView = view;
+    if (changed) { progress.clear(); verified = false; hasPlacement = false; }
+    if (!['connect','pair','download','send','xbox-connect','xbox-download','xbox-operations','xbox-send'].includes(view)) {
       priorBackups = undefined;
       return;
     }
@@ -114,6 +252,18 @@
       illustrate(choice.querySelector('[data-sgpm-choice="playstation"]'), 'playstation');
       illustrate(choice.querySelector('[data-sgpm-choice="xbox"]'), 'xbox');
       illustrate(choice.querySelector('.sgpm-local'), 'local');
+      if (changed) reveal(choice.querySelectorAll('.sgpm-choice'));
+    }
+    if (changed) reveal(main.querySelectorAll('.st3-steps > .how > li, .sgxb-about li, .sgxb-saves > .save'));
+    const receipt = main.querySelector('.sgxb-status--done');
+    if (receipt && !verified) reveal([receipt]);
+    verified = !!receipt;
+    const placement = main.querySelector('.sgxb-place .sgxb-replace');
+    if (placement && !hasPlacement) reveal([placement]);
+    hasPlacement = !!placement;
+    for (const job of main.querySelectorAll('.st3-body [data-job]')) {
+      updateJob(job);
+      updates.observe(job, {childList: true});
     }
     const box = main.querySelector('[data-local-recent]');
     if (box) {
@@ -121,6 +271,7 @@
       // this before the asynchronous library response creates focusable rows.
       const found = box.parentElement.querySelector(':scope > [data-found]');
       if (found && !box.hasAttribute('data-filled')) found.after(box);
+      if (found) updates.observe(found, {childList: true});
       decorateLibrary(box);
       library.observe(box, {childList: true});
     }
@@ -130,10 +281,21 @@
     const history = main.querySelector('.sgxb-kept-list');
     priorBackups = history ? addSearch(history.parentElement, history, true, priorBackups) : undefined;
   }
-  // Xbox replaces the history after each tick. Preserve the keyboard
-  // position within that backup, without carrying focus to another account.
+  // Xbox replaces its controls on every selection. Restore a lost keyboard
+  // position only for the matching value, without moving on to an action.
   main.addEventListener('change', event => {
     const box = event.target;
+    if (!event.isTrusted) return;
+    if (box.matches('#xbox-place-save, #xbox-place-slot, [data-xbox-ack]')) {
+      const focused = document.activeElement === box;
+      requestAnimationFrame(() => {
+        const current = box.id ? document.getElementById(box.id) : main.querySelector('[data-xbox-ack]');
+        if (!current || current.value !== box.value || current.checked !== box.checked) return;
+        if (focused && !box.isConnected && document.activeElement === document.body) current.focus({preventScroll:true});
+        if (box.id === 'xbox-place-slot') reveal(main.querySelectorAll('.sgxb-replace .sgxb-fact:first-child'));
+      });
+      return;
+    }
     if (!box.matches('[data-xbox-kept]')) return;
     requestAnimationFrame(() => {
       if (box.isConnected || document.activeElement !== document.body) return;
@@ -142,6 +304,10 @@
         if (item.dataset.xboxKept !== box.dataset.xboxKept || item.value !== box.value) continue;
         const target = item.closest('[hidden]') ? main.querySelector('.sgxb-kept .tf-search input') : item;
         target?.focus({preventScroll:true});
+        if (item.checked) {
+          fx.play(item.closest('label'), [{transform: 'scale(.978)'}, {transform: 'scale(1)'}],
+            {id: 'coast-transfer-pick', duration: 230});
+        }
         break;
       }
     });

@@ -1,11 +1,13 @@
 # ViceCitySaves screenshots
 
-These are captures of the Coast interface in ViceCitySaves 1.0.0, taken on 13 December 2026. The Windows platform choices were enabled in a local Chromium session. The narrow layout is a window-size check.
+The home and comparison captures show ViceCitySaves 1.1.0 on 13 December 2026. The other component captures show 1.0.0. The Windows platform choices were enabled in a local Chromium session. The narrow layout is a window-size check.
 
 | File | What it shows |
 |---|---|
-| `after-hours-desktop.png` | Save Studio on desktop with no console or account connected |
-| `after-hours-mobile.png` | The same home screen at phone width |
+| `after-hours-desktop.png` | Midnight in Save Studio with no console or account connected |
+| `after-hours-mobile.png` | Daybreak at phone width |
+| `compare-builds.png` | Two geometry studies and their parts in the Custom builds viewer |
+| `compare-looks.png` | Two After Hours looks for Lucia in a synthetic wardrobe |
 | `buckme-reserve.png` | The $50 million selection on a synthetic Premium-account fixture |
 | `military-garage.png` | The eight-vehicle catalogue in a synthetic garage |
 | `street-builds-desktop.png` | The curated build gallery and real model geometry studies. Liveries are explicitly not shown |

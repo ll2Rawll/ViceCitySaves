@@ -27861,7 +27861,9 @@
       findDlg.innerHTML = `<section class="find-box" aria-labelledby="find-h"><div class="find-head"><h2 class="vh" id="find-h">Find a feature</h2>
           <label class="find-field">${ic('search')}<span class="vh">Find a feature</span><input type="search" id="find-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="find-list" placeholder="Find a feature: money, underglow, VIctory, firewall…" autocomplete="off" spellcheck="false"></label>
           <button type="button" class="btn small quiet find-x" data-find-close>Close</button></div>
-        <p class="find-hint" id="find-hint">Every option of Save Garage is here, even the ones under a fold or in another step.</p>
+        <div class="coast-topics">
+          <p class="find-hint" id="find-hint">Every option of Save Garage is here, even the ones under a fold or in another step.</p>
+          <div class="coast-topic-row">${[['car', 'Garage'], ['shirt', 'Wardrobe and gear'], ['cash', 'Money'], ['world', 'World'], ['checklist', 'Completion']].map(([name, term]) => `<button type="button" data-find-topic="${term}">${ic(name)}<span>${term}</span></button>`).join('')}</div></div>
         <ul class="find-list" id="find-list" role="listbox" aria-label="Results" aria-describedby="find-hint"></ul>
         <p class="vh" role="status" id="find-live"></p></section>`;
       document.body.append(findDlg);
@@ -27873,10 +27875,19 @@
       });
       findDlg.addEventListener('click', e => {
         if (e.target === findDlg || e.target.closest('[data-find-close]')) { findDlg.close(); return; }
+        const topic = e.target.closest('[data-find-topic]');
+        if (topic) {
+          input.value = T(topic.dataset.findTopic);
+          findSel = 0; findDraw(input.value);
+          input.focus(); input.select();
+          return;
+        }
         const li = e.target.closest('[data-find-i]');
         if (li) findPick(findList[Number(li.dataset.findI)]);
       });
-      findDlg.addEventListener('close', () => $('#find-pill')?.focus({preventScroll: true}));
+      findDlg.addEventListener('close', () => {
+        if (!findDlg.open && document.activeElement === document.body) $('#find-pill')?.focus({preventScroll: true});
+      });
     }
     const input = $('#find-q', findDlg);
     input.value = ''; findSel = 0; findDraw('');

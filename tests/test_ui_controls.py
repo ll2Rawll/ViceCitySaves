@@ -24,12 +24,50 @@ def test_coast_resources():
     ui.check_assets(ROOT / 'ui')
 
 
-def test_incomplete_bundle_fails_even_when_files_exist(tmp_path):
+@pytest.fixture
+def bundle(tmp_path):
     shutil.copytree(ROOT / 'ui/coast', tmp_path / 'coast')
     shutil.copyfile(ROOT / 'ui/index.html', tmp_path / 'index.html')
-    (tmp_path / 'coast/garage.css').write_text('/* pending */', 'utf-8')
+    return tmp_path
+
+
+def test_incomplete_bundle_fails_even_when_files_exist(bundle):
+    (bundle / 'coast/garage.css').write_text('/* pending */', 'utf-8')
     with pytest.raises(ValueError, match='Placeholder Coast resource: coast/garage.css'):
-        ui.check_assets(tmp_path)
+        ui.check_assets(bundle)
+
+
+@pytest.mark.parametrize('name', ['skyline', 'editor', 'garage', 'wardrobe', 'tools'])
+def test_feature_scripts_must_be_loaded(bundle, name):
+    index = bundle / 'index.html'
+    src = f'coast/{name}.js'
+    index.write_text(index.read_text('utf-8').replace(src, 'missing.js'), 'utf-8')
+    with pytest.raises(ValueError, match='Expected one local reference to ' + src):
+        ui.check_assets(bundle)
+
+
+def test_coast_api_must_load_before_features(bundle):
+    index = bundle / 'index.html'
+    html = index.read_text('utf-8').replace('coast/coast.js', 'coast/temp.js')
+    html = html.replace('coast/editor.js', 'coast/coast.js').replace('coast/temp.js', 'coast/editor.js')
+    index.write_text(html, 'utf-8')
+    with pytest.raises(ValueError, match='Load coast/coast.js before'):
+        ui.check_assets(bundle)
+
+
+def test_async_feature_script_can_race_startup(bundle):
+    index = bundle / 'index.html'
+    src = 'src="coast/wardrobe.js"'
+    index.write_text(index.read_text('utf-8').replace(src, 'async ' + src), 'utf-8')
+    with pytest.raises(ValueError, match='Load Coast scripts in order with defer: coast/wardrobe.js'):
+        ui.check_assets(bundle)
+
+
+@pytest.mark.parametrize('scene', ['bay', 'daybreak', 'midnight'])
+def test_each_scene_needs_webp_art(bundle, scene):
+    (bundle / f'coast/{scene}.webp').write_bytes(b'broken image')
+    with pytest.raises(ValueError, match=f'Invalid Coast WebP: coast/{scene}.webp'):
+        ui.check_assets(bundle)
 
 
 # Isolated examples exercise the detector itself without depending on live wording or layout.

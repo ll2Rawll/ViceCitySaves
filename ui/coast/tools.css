@@ -170,7 +170,7 @@
 }
 #panel .vc-reserve-split { gap: 12px; grid-template-columns: minmax(0, 1fr); }
 #panel .vc-reserve-split > div { display: grid; gap: 3px 10px; align-items: center; }
-#panel .vc-reserve-split span { color: var(--coast-text); font-size: var(--tool-label); font-weight: 550; }
+#panel .vc-reserve-split span { color: var(--coast-text); font-size: var(--tool-label); font-weight: 550; min-height: 0; }
 #panel .vc-reserve-split small { margin: 0; color: var(--coast-muted); font-size: .78rem; }
 #panel .vc-reserve-split strong {
   font-family: var(--tool-head);
@@ -708,4 +708,150 @@
 #panel .mg3-guns .head-actions .btn { min-width: 44px; }
 @media (pointer: coarse) {
   #panel :is(.mg3, .pp3, .st3-fixes) :is(.btn.small, input[type=number]), #panel .mg3-cons .cons .btn.small { min-height: 44px; }
+}
+
+/* Each reserve figure owns its own scale. Checking has a halfway mark,
+   while every slot under waiting represents one payment. */
+#panel .vc-reserve-presets button[data-matches-total] {
+  color: var(--coast-accent);
+  background: var(--coast-tint);
+  border-color: var(--coast-accent);
+  box-shadow: inset 0 -2px var(--coast-accent);
+}
+#panel .vc-reserve-split :is(.vc-reserve-track, .coast-payments) {
+  grid-column: 1 / -1;
+  margin-block-start: 7px;
+  background-color: var(--coast-line);
+}
+#panel .vc-reserve-split .vc-reserve-track { height: 7px; }
+#panel .vc-reserve-split .vc-reserve-track i {
+  height: 11px;
+  width: 2px;
+  box-shadow: 0 0 0 1px var(--coast-well);
+}
+#panel .coast-payments {
+  --coast-ticks: 48;
+  height: 14px;
+  border-radius: 3px;
+}
+#panel :is(.coast-payments, .cp3-tr-hero .meter) {
+  mask-image: linear-gradient(to right, transparent 1px, #000 1px calc(100% - 1px), transparent calc(100% - 1px));
+  mask-size: calc(100% / var(--coast-ticks, 1)) 100%;
+}
+#panel .coast-payments i { display: block; height: 100%; background: var(--coast-warm); }
+#panel :is(.coast-payments i, .cp3-hero .gain, .cp3-bar .gain, .cp3-line .mini .add) { transform-origin: left; }
+[dir=rtl] #panel :is(.coast-payments i, .cp3-hero .gain, .cp3-bar .gain, .cp3-line .mini .add) { transform-origin: right; }
+#panel .cp3-tr-hero .meter { height: 11px; background: var(--coast-line); }
+#panel .cp3-card .cp3-bar .gain { background: var(--coast-warm); box-shadow: none; }
+#panel .cp3-hero .after:not(.muted) .big { color: var(--coast-warm); }
+#panel .cp3-line .mini span:first-child { background: var(--coast-accent); }
+
+/* Search and grade filters for the non-editable trophy catalogue. */
+#panel .coast-trophy-finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-block: 8px 16px;
+  padding-block: 14px;
+  border-block: var(--tool-stroke);
+}
+#panel .coast-trophy-finder > input {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+  min-width: 0;
+  min-height: 42px;
+}
+#panel .coast-trophy-finder > .cp3-count {
+  margin: 0;
+  color: var(--coast-muted);
+  font-size: var(--tool-label);
+  font-variant-numeric: var(--tool-numeric);
+}
+#panel .coast-trophy-finder .cp3-seg { min-width: 0; gap: 6px; }
+#panel .coast-trophy-finder .cp3-seg button {
+  flex: auto;
+  min-height: 40px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  padding-inline: .8em;
+}
+#panel .coast-trophy-finder .cp3-seg button i { flex-shrink: 0; box-shadow: 0 0 0 1px var(--coast-line); }
+@media (max-width: 44rem) {
+  #panel .coast-trophy-finder .cp3-seg button { flex-basis: max(26%, 5rem); }
+}
+#panel :is(.coast-trophy-finder, .vc-reserve-presets) .btn.small::after { inset-inline: 0; }
+
+/* Show how many rows a search left in each group. The numeric inputs and
+   their validation stay native, with a second cue for bounded values. */
+#panel .pp3-jump [data-coast-count]::after {
+  content: attr(data-coast-count);
+  padding: 2px 5px;
+  min-width: 1.5em;
+  text-align: center;
+  color: var(--coast-accent);
+  background: var(--coast-tint);
+  font: 650 .8rem/1.35 var(--sg-font-text);
+  font-variant-numeric: var(--tool-numeric);
+  border-radius: 6px;
+}
+#panel .pp3-stats .pp3-stat-vals .with-unit[data-coast-level] {
+  --level-colour: var(--coast-accent);
+  position: relative;
+  padding-block-end: 7px;
+}
+#panel .pp3-stats .pp3-stat-vals .changed .with-unit[data-coast-level] { --level-colour: var(--coast-warm); }
+#panel .pp3-stat-vals .with-unit[data-coast-level]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 3px;
+  inset-block-end: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--level-colour) calc(100% * var(--coast-level)), var(--coast-line) 0);
+  pointer-events: none;
+}
+[dir=rtl] #panel .pp3-stat-vals .with-unit[data-coast-level]::after { transform: scaleX(-1); }
+#panel .pp3-stat-vals .with-unit:is([data-coast-level=invalid],:has([aria-invalid=true]))::after { visibility: hidden; }
+
+@media (hover:hover) and (pointer:fine) {
+  #panel .pp3-sgroup .pp3-stat:not(:has(.changed)):hover,
+  #panel .st3-fix:hover, #panel .cp3-trophy:not(.is-picked):hover {
+    background-color: color-mix(in srgb, var(--coast-accent) 5%, transparent);
+  }
+  #panel .pp3-world .pp3-sw[aria-pressed=false]:hover { background-color: var(--coast-raised); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion=off]) #panel :is(.pp3-jump .chip-btn, .pp3-world .pp3-sw, .cp3-trophy, .pp3-sgroup .pp3-stat, .st3-fix) {
+    transition: background-color .18s ease, color .18s ease, box-shadow .2s var(--coast-ease);
+  }
+  :root[data-motion=full] #panel .pp3-jump [data-coast-count]::after {
+    transition: transform .22s var(--coast-ease);
+  }
+  :root[data-motion=full] #panel .pp3-jump .chip-btn:is(:hover,:focus-visible)::after { transform: translateY(-2px); }
+  :root[data-motion=full] #panel .pp3-world .pp3-range::-webkit-slider-thumb {
+    transition: transform .22s var(--coast-ease), box-shadow .22s var(--coast-ease);
+  }
+  :root[data-motion=full] #panel .pp3-world .pp3-range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px var(--coast-tint);
+  }
+  :root[data-motion=full] #panel .mg3-money-top .bank-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 24%, #d6fff925 45%, #d6fff908 54%, transparent 64%);
+    transform: translateX(-105%);
+    transition: transform .65s var(--coast-ease);
+  }
+  :root[data-motion=full] #panel .mg3-money-top:is(:hover, :focus-within) .bank-face::before {
+    transform: translateX(105%);
+  }
+}
+@media (forced-colors:active) {
+  #panel .pp3-stat-vals .with-unit[data-coast-level]::after { display: none; }
+  #panel .vc-reserve-presets button[data-matches-total], #panel .cp3-seg button[aria-pressed=true] {
+    border: 2px solid Highlight;
+  }
 }

@@ -266,7 +266,7 @@
 #wd-stage .gg3-wtile .gg3-words { margin: 0; }
 #wd-stage .gg3-wtile .gg3-word { border-radius: 5px; color: var(--coast-muted); background: var(--coast-raised); }
 #wd-stage .gg3-wtile:hover { border-color: var(--coast-muted); }
-#wd-stage .gg3-wtile.has-picks { background: var(--coast-tint); border-color: var(--coast-accent); }
+#wd-stage .gg3-wtile:has(.gg3-box:enabled:checked) { background: var(--coast-tint); border-color: var(--coast-accent); }
 #wd-stage :is(.wd-mode-bar, .wd-part-pills) { gap: 6px; }
 #wd-stage :is(.wd-part-pills, .wd-mode-bar, .ga-loc-pills) .ga-pill,
 .ns-tools .ga-pill { min-block-size: 36px; font-size: .83rem; border-radius: 9px; }
@@ -365,8 +365,8 @@
     radial-gradient(ellipse at 30% 32%, #584459, #2e283e 67%, #201f35);
 }
 #wd-stage .ah-art img { object-fit: contain; }
-#wd-stage .ah-number { inset: 10px auto auto 12px; color: #f0f5ff; font: 600 .83rem/1.2 var(--sg-font-display); }
-#wd-stage .ah-theme { inset: auto auto 8px 8px; border-radius: 6px; padding: 4px 6px; letter-spacing: .025em; font-size: .7rem; }
+#wd-stage .ah-number { inset-block: 10px auto; inset-inline: 12px auto; color: #f0f5ff; font: 600 .83rem/1.2 var(--sg-font-display); }
+#wd-stage .ah-theme { inset-block: auto 8px; inset-inline: 8px auto; border-radius: 6px; padding: 4px 6px; letter-spacing: .025em; font-size: .7rem; }
 #wd-stage .ah-card-body { padding: 14px; gap: 8px; }
 #wd-stage .ah-card h5 { font: 700 1.13rem/1.2 var(--sg-font-display); letter-spacing: -.025em; }
 #wd-stage .ah-card p { font-size: .81rem; color: var(--coast-muted); line-height: 1.45; }
@@ -383,10 +383,6 @@
 #wd-stage .ah-card-body .wd-tag { white-space: normal; }
 #wd-stage .ah-card.is-selected { border-color: var(--coast-accent); box-shadow: 0 0 0 1px var(--coast-accent); }
 #wd-stage .ah-card.is-added { border-color: var(--sg-sign-green-text); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  #wd-stage .ah-card img { transition: transform 300ms var(--coast-ease); }
-  #wd-stage .ah-card:hover img { transform: scale(1.035); }
-}
 
 /* Classic outfit editor. The outfit strip is its own snap area. Only the
    inspector scrolls while a full-height portrait is on screen. */
@@ -731,4 +727,194 @@
   #wd-stage .ah-card { display: flex; }
   #wd-stage .ah-art { aspect-ratio: 1 / 1.08; }
   #wd-stage .ah-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Visual selection cues remain when motion is disabled. */
+#wd-stage .ah-number { display: inline-flex; align-items: center; gap: .35em; }
+#wd-stage .ah-card:is(.is-selected, .is-added) .ah-number::before {
+  content: "✓";
+  background: var(--coast-accent);
+  color: var(--coast-on-accent);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+}
+#wd-stage .coast-inspect {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: white;
+  cursor: zoom-in;
+  outline-offset: -4px;
+}
+#wd-stage .coast-inspect > .icon, .coast-look-art > .icon {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 1px solid #ffffff36;
+  background: #0a1322ae;
+}
+#wd-stage .coast-inspect:is(:hover, :focus-visible) > .icon {
+  color: var(--coast-on-accent);
+  background: var(--coast-accent);
+}
+
+/* One or two stills at a common scale. Long captions may wrap or scroll the
+   dialog on a short screen. All controls remain in the document flow. */
+dialog.coast-looks {
+  width: min(52rem, 100% - 24px);
+  max-height: calc(100% - 24px);
+}
+.coast-looks-body {
+  container: coast-looks / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, 1.8vh, 18px);
+  padding: clamp(12px, 2vw, 20px);
+  overflow-wrap: anywhere;
+}
+.coast-looks header, .coast-looks header h2, .coast-looks-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+}
+.coast-looks header h2 { min-width: 0; line-height: 1.1; }
+.coast-looks header h2 .icon { color: var(--coast-accent); }
+.coast-looks header .btn { margin-inline-start: auto; flex: none; max-width: 60%; }
+.coast-looks-who { color: var(--coast-muted); font-weight: 550; font-size: .92rem; }
+.coast-looks-stage { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.coast-looks figure { margin: 0; min-width: 0; }
+.coast-look-art {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: clamp(10rem, min(54dvh, 108vw), 35rem);
+  overflow: hidden;
+  padding: 0;
+  background:
+    radial-gradient(38% 10% at 50% 94%, #4e829a70, transparent),
+    radial-gradient(ellipse at 60% 30%, #3d5877, #1a2b45 66%, #101d32);
+  border: 1px solid var(--coast-line);
+  border-radius: 14px;
+  color: white;
+}
+:root[data-design] .coast-look-art:enabled { cursor: zoom-in; touch-action: pan-y pinch-zoom; }
+:root[data-design] .coast-look-art.is-zoomed { touch-action: pinch-zoom; cursor: grab; }
+:root[data-design] .coast-look-art.is-dragging { cursor: grabbing; }
+.coast-look-art:not(.is-zoomed) use:last-child, .coast-look-art.is-zoomed use:first-child { display: none; }
+.coast-look-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.coast-looks figure:last-child .coast-look-art {
+  background:
+    radial-gradient(38% 10% at 50% 94%, #bc707888, transparent),
+    radial-gradient(ellipse at 40% 30%, #665069, #332c44 66%, #201f35);
+}
+.coast-look-index {
+  position: absolute;
+  inset-inline-start: 10px;
+  inset-block-start: 10px;
+  font: 600 .82rem/1.3 var(--sg-font-display);
+  font-variant-numeric: tabular-nums;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #0a1322ae;
+}
+.coast-looks figcaption { padding: 12px 4px 0; text-align: center; }
+.coast-looks figcaption > span {
+  display: block;
+  font-size: .74rem;
+  font-weight: 650;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  color: var(--coast-accent);
+}
+.coast-looks figure:last-child figcaption > span { color: var(--coast-warm); }
+.coast-looks figcaption label {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  max-width: 100%;
+  gap: 4px;
+  border-radius: 8px;
+  margin-block: 2px;
+}
+.coast-looks figcaption label:is(:hover, :focus-within) { color: var(--coast-accent); }
+.coast-looks figcaption label:has(select:focus-visible) { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.coast-looks figcaption select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  opacity: 0;
+}
+.coast-looks figcaption b {
+  min-width: 0;
+  font: 700 clamp(1.15rem, 2.5vw, 1.52rem)/1.12 var(--sg-font-display);
+  letter-spacing: -.03em;
+}
+.coast-looks figcaption p { margin: auto; max-width: 58ch; color: var(--coast-muted); font-size: .9rem; line-height: 1.38; }
+.coast-looks-tools { justify-content: center; }
+:root[data-design] .coast-looks .btn.small { min-height: 42px; }
+:root[data-design] .coast-looks-tools .btn:not(.coast-compare) { flex: 0 0 44px; padding: 0; }
+.coast-looks-tools .btn:first-of-type svg { rotate: 180deg; }
+.coast-looks-tools .coast-compare { min-width: 0; white-space: normal; }
+.coast-compare > span { min-width: 0; }
+:root[data-design] .coast-looks .coast-compare[aria-pressed=true] {
+  color: var(--coast-on-accent);
+  background: var(--coast-accent);
+}
+@media (max-width: 35rem) {
+  .coast-looks-stage { gap: 8px; }
+  .coast-looks-stage:has(figure:last-child:not([hidden])) .coast-look-art { height: clamp(180px, 72vw, 39dvh); }
+  .coast-looks figcaption { padding-inline: 0; }
+  .coast-looks figcaption p { font-size: .83rem; }
+  .coast-look-index { inset-inline-start: 6px; font-size: clamp(12px, .74rem, 15px); }
+}
+@media (max-width: 25rem) {
+  .coast-looks-who, .coast-looks .coast-compare .icon, .coast-looks header h2 .icon { display: none; }
+}
+/* Keep both images together even when magnified captions need a full line. */
+@container coast-looks (max-width: 16rem) {
+  .coast-looks header { flex-wrap: wrap; }
+  .coast-looks-who, .coast-looks .coast-compare .icon, .coast-looks header h2 .icon { display: none; }
+  .coast-looks-stage:has(figure:last-child:not([hidden])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .coast-looks-stage figure { display: contents; }
+  .coast-look-art { grid-row: 1; }
+  .coast-looks figcaption { grid-column: 1 / -1; }
+  .coast-looks-tools { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion=off]) .coast-look-art:not(.is-dragging) img { transition: transform .24s var(--coast-ease); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :root:not([data-motion=off]) #wd-stage :is(.ah-art img, .coast-inspect > .icon, .gg3-chip),
+  :root:not([data-motion=off]) :is(.ns-who-av, .wd-who-av, .w3e-whob img) {
+    transition: scale 260ms var(--coast-ease);
+  }
+  :root[data-motion=full] #wd-stage .ah-art:has(.coast-inspect:hover) img { scale: 1.045; }
+  :root[data-motion=full] #wd-stage .coast-inspect:hover > .icon { scale: 1.08; }
+  :root:not([data-motion=off]) #wd-stage .gg3-wsws label:hover .gg3-box:enabled + .gg3-chip { scale: 1.1; }
+  :root[data-motion=full] :is(.wd3-who-card, .ns-who-card, .w3e-whob):hover :is(.wd-who-av, .ns-who-av, .w3e-whob img) { scale: 1.06; }
 }

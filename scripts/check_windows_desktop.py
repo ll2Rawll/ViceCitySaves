@@ -42,7 +42,21 @@ def check_coast_start(page):
         if name.endswith(('.js', '.css')):
             group = 'scripts' if name.endswith('.js') else 'styles'
             assert '/' + name in assets[group], 'Design asset did not load: ' + name
-    # Exercise both preferences in the private window and restore them before editing.
+    # Decode every scene in WebView2. Restore user-facing defaults before editing.
+    def verify_scene(name, path):
+        expect(page.locator(f'[data-coast-scene="{name}"]')).to_have_attribute('aria-pressed', 'true')
+        image = page.locator('.coast-hero img.coast-bay')
+        expect(image).to_have_attribute('src', path)
+        assert image.evaluate("async el => { await el.decode(); return el.naturalWidth; }") > 0
+
+    motion = page.locator('#coast-motion')
+    for name in ('daybreak', 'midnight'):
+        page.locator(f'[data-coast-scene="{name}"]').click()
+        verify_scene(name, f'coast/{name}.webp')
+    motion.click()
+    page.locator('[data-coast-mode=off]').click()
+    expect(page.locator('html')).to_have_attribute('data-motion', 'off')
+    expect(page.locator('.coast-previous')).to_have_count(0)
     sound = page.locator('#coast-sound')
     original = sound.get_attribute('aria-pressed')
     assert original in ('true', 'false')
@@ -58,6 +72,13 @@ def check_coast_start(page):
     assert page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") >= 32
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
     expect(sound).to_have_attribute('aria-pressed', changed)
+    verify_scene('midnight', 'coast/midnight.webp')
+    expect(page.locator('html')).to_have_attribute('data-motion', 'off')
+    page.locator('[data-coast-scene=sunset]').click()
+    verify_scene('sunset', 'coast/bay.webp')
+    motion.click()
+    expect(page.locator('[data-coast-mode=off]')).to_have_attribute('aria-pressed', 'true')
+    page.locator('[data-coast-mode=full]').click()
     page.locator('#ap-pill').click()
     page.locator('label[for="ap-size-100"]').click()
     page.keyboard.press('Escape')
@@ -202,7 +223,7 @@ def check_desktop(exe, base, env, version):
             checks.append('Dedicated ViceCitySaves window renders the editor without launching a browser')
 
             check_coast_start(page)
-            checks.append('WebView2 renders Coast styles and artwork and retains 200% text and interface sound settings after reload')
+            checks.append('WebView2 decodes all three waterfront scenes and retains scene, motion, 200% text and interface sound settings after reload')
             origin = evaluate('location.origin')
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             try:
