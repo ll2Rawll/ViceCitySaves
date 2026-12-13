@@ -44,16 +44,16 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "732acb6afb26b6eb05493a4a47f5df49db99da4691b9d501f45e613e1872dd98",
-    "reason": "After Hours layout and fork features integrated with 1.60.1 Studio, wardrobe and desktop controls. Xbox sends remain in the saved-edits bubble."
+    "sha256": "d834eb7108335a20c14164906e7c51c2ac03d933376871aaba5b59b6006fbd07",
+    "reason": "Coast workspace, entry page, responsive section index, compact garage and retained ViceCitySaves features on 1.60.1. Xbox actions stay in the saved-edits tray."
   },
   "ui/garage3d.js": {
     "sha256": "d5089f58c2b1cee2e5136a62b15bee512c0d24cf4ae75fd5e7e2c3efdb24a3bb",
     "reason": "Additional wheel-donor slot helper; upstream rendering retained."
   },
   "ui/i18n.js": {
-    "sha256": "8f164f44ba2f1ed17d76d20dc6aa580440d632e298e0f097eebfee1d064d227a",
-    "reason": "Fork document title."
+    "sha256": "5bd42d90d9752cf9d20eccb702f51fe9b04f538aa235ad2ae624fdff7d938910",
+    "reason": "Keep the ViceCitySaves Save Studio window title when switching languages. The translation mechanism is unchanged."
   },
   "ui/i18n/ar.json": {
     "sha256": "f9e120b446d5fd7feb12a1dba32560d36226b80bf5f0384545ccb4c5c99f891f",
@@ -112,12 +112,16 @@
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/index.html": {
-    "sha256": "ff5219451fce644e8194b9c21dab835243c0488fd9c70efd379a3dbc676b48f8",
-    "reason": "Fork stylesheet and script entry points with upstream editor retained."
+    "sha256": "d1f957155582f1561a3b23066422a0bbacfbcc1d972a07984f10ac33f53ea8a0",
+    "reason": "Coast header, interface sound switch, local assets, styles and script entry points. Upstream app and editor modules retained."
   },
   "ui/map3d/data.js": {
     "sha256": "4b0bc523c493d00204952164ed9c4274b3defe4c1a7b2466b5bc9b2c523dabdb",
     "reason": "Trailing blank line removed; runtime content unchanged."
+  },
+  "ui/platform-choice.js": {
+    "sha256": "577726e0e90d18fb3f2afe6d53ad2d7fb87e95f5c775e8291244df7d98e36e1c",
+    "reason": "Replace the Windows console-choice heading with Save Studio artwork and local-file instructions. Platform selection, storage and callbacks are unchanged."
   },
   "ui/styles.css": {
     "sha256": "bd97b3eb603749f262d1000cc251fd104e8036c27e014f1fc853c78500894db1",

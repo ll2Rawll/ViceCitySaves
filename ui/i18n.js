@@ -182,7 +182,7 @@
     document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
     const sel = document.getElementById('lang');
     if (sel && sel.value !== code) sel.value = code;
-    busy = true; try { walk(document.body); document.title = 'ViceCitySaves — After Hours'; } finally { obs.takeRecords(); busy = false; }
+    busy = true; try { walk(document.body); document.title = 'ViceCitySaves — Save Studio'; } finally { obs.takeRecords(); busy = false; }
   }
 
   function start() {

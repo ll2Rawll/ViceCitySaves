@@ -1,14 +1,14 @@
 # ViceCitySaves screenshots
 
-These are captures of the actual local browser application made on 10 December 2026. They show the Night Editorial redesign on the review branch, not the separate Night Service design prototype.
+These are captures of the Coast interface in ViceCitySaves 1.0.0, taken on 13 December 2026. The Windows platform choices were enabled in a local Chromium session. The narrow layout is a window-size check.
 
 | File | What it shows |
 |---|---|
-| `after-hours-desktop.png` | Empty desktop home screen; no console or account connected |
+| `after-hours-desktop.png` | Save Studio on desktop with no console or account connected |
 | `after-hours-mobile.png` | The same home screen at phone width |
 | `buckme-reserve.png` | The $50 million selection on a synthetic Premium-account fixture |
-| `military-garage.png` | Military builds and an armed APC staged in a synthetic garage fixture |
-| `street-builds-desktop.png` | The curated build gallery and real model geometry studies; liveries are explicitly not shown |
+| `military-garage.png` | The eight-vehicle catalogue in a synthetic garage |
+| `street-builds-desktop.png` | The curated build gallery and real model geometry studies. Liveries are explicitly not shown |
 | `street-builds-mobile.png` | The same collection at phone width |
 | `wheel-workbench.png` | The wheel workbench and blocked unsupported Marshall selections on a synthetic Banshee in the actual 3D viewer |
 

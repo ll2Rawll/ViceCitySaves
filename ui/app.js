@@ -2139,7 +2139,7 @@
     const html = st.localEdit ? [S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : [
       S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
-      c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
+      c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : window.SGPlatformChoice.needsChoice() ? '' : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
       net?.ok ? '' : `<span class="pill"><span class="dot ${net ? 'bad' : 'wait'}"></span>${net ? 'Decryption service offline' : 'Checking the decryption service'}</span>`,   // said only when it isn't online: a calmer top bar
       sign ? `<button type="button" class="pill pill-btn" data-act="go" data-view="signin" title="Your GarlicSaves account"><span class="dot ${sign[0]}"></span>${sign[1]}</button>` : ''
     ].join('');
@@ -2183,9 +2183,13 @@
   }
   const sunWatch = new ResizeObserver(() => placeSun());
   sunWatch.observe(routeEl);
+  // Include changes after rendering, e.g. translated labels and the narrower
+  // tab strip when a desktop window is resized to a phone layout.
+  const editorNavWatch = new ResizeObserver(revealEditorTab);
 
   // the step's art in the masthead: the next shot fades in over the last one once it has loaded
   function mastArt(step) {
+    if (document.documentElement.dataset.design === 'coast') return; // Static brand, no hidden artwork downloads.
     const a = MAST_ART[step] || MAST_ART.edit, imgs = $$('.mast-img'), on = imgs.find(i => i.classList.contains('is-on'));
     if (on && on.dataset.step === step) { for (const i of imgs) if (i !== on && i.dataset.step !== '') i.dataset.step = ''; return; }   // a shot still loading is dropped
     const next = imgs.find(i => i !== on) || imgs[0];
@@ -2464,6 +2468,7 @@
     const r = b.getBoundingClientRect(), w = row.getBoundingClientRect();
     if (r.left < w.left) row.scrollLeft -= w.left - r.left; else if (r.right > w.right) row.scrollLeft += r.right - w.right;
   }
+  let coastIntroPlayed = false;
   function renderMain() {
     const st = S.state;
     const view = viewFor(st);
@@ -2513,6 +2518,10 @@
     if (view === 'send' && prepAuto(st, job)) sendPrep();   // the save ready before the delete step, too (1.57.0, encfirst-157)
     if (main.querySelector('[data-wd-check]')) wdcMount();           // an earlier clothing edit missing from this download (wardrobecheck.py)
     if (S.gunQ && main.querySelector('[data-gun-scope]')) gunsFilter();   // the Guns tab's search stays applied (1.57.0)
+    if (!coastIntroPlayed && main.querySelector('.coast-hero')) {
+      coastIntroPlayed = true;
+      if (motionOK()) main.querySelector('.coast-hero').classList.add('coast-intro');
+    }
     if (newView && motionOK()) { main.classList.remove('is-entering'); void main.offsetWidth; main.classList.add('is-entering'); }   // a new screen rises in
     if (view === 'edit' && S.tab === 'teleport' && main.querySelector('[data-tpm-host]')) tpMount();   // the 3D map, moved into this drawing
     w3dMount();                                  // the Wardrobe's 3D outfit view, moved into this drawing (or let go)
@@ -2529,6 +2538,14 @@
     }
     if (!newView) inner();                       // the panels that scroll on their own (the Wardrobe's clothes picker) stay where they were
     if (!kept) pickerBack();
+    editorNavWatch.disconnect();
+    if (view === 'edit') {
+      const active = main.querySelector('[data-edit-nav] .round[aria-selected="true"]');
+      if (active) {
+        editorNavWatch.observe(active);
+        editorNavWatch.observe(active.closest('[data-edit-nav]'));
+      }
+    }
     if (S.refocus) { main.querySelector('.round[aria-selected="true"]')?.focus({preventScroll: true}); S.refocus = false; }   // keyboard: stay on the section buttons
     else if (had && !newView && !(kept && main.querySelector('.w3e')?.contains(document.activeElement))) { try { main.querySelector(had)?.focus({preventScroll: true}); } catch { /* not a selector */ } }
     const to = S.scrollTo && document.getElementById(S.scrollTo);   // a character card's Edit: their part of World
@@ -2653,7 +2670,7 @@
   }
   // the picker, folded away under the step's own action (Connect and Download): one main action on the screen, the other
   // ways to open a save one click away, open again next time when it was left open
-  const localFold = () => onThisComputer() ? `<details class="other-save" data-keep="localPick" ${S.keep.localPick ? 'open' : ''}><summary>${ic('chevron-down')}Open a save on this computer</summary>${openLocal(false)}</details>` : '';
+  const localFold = () => onThisComputer() ? `<details class="other-save" data-keep="localPick" ${S.keep.localPick ? 'open' : ''}><summary>${ic('chevron-down')}${window.SGPlatformChoice.needsChoice() ? 'Show my downloads' : 'Open a save on this computer'}</summary>${openLocal(false)}</details>` : '';
   // the picker, also as a plain button beside the step's main action (1.53.0): under 1.52.0's fold alone, players didn't
   // find where to open a VIctory, Xbox or Whiplash save any more. It opens the fold and brings it into view.
   const localButton = () => onThisComputer() ? `<button type="button" class="btn" data-act="open-local-pick" aria-describedby="olp-d">${ic('pc')}Open a save on this computer</button><span class="note olp-d" id="olp-d">A VIctory, Xbox or Whiplash save, a decrypted file, or an earlier download.</span>` : '';
@@ -3524,7 +3541,7 @@
       <button class="sgpm-choice sgpm-local" type="button" data-act="open-local-pick">${ic('folder')}
         <span class="sgpm-name">Open a save file from this computer</span>
         <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
-      </button>${localFold()}</div>` : '';
+      </button>${localFold()}</div>${coastExplore()}` : '';
 
   function viewConnect() {
     if (window.SGPlatformChoice.needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice());
@@ -3534,29 +3551,18 @@
   function viewPSConnect() {
     const list = S.consoles, found = !!list?.length;
     return `
-      <nav class="vc-home-dock" aria-label="Studio navigation">
-        <button type="button" data-vc-home aria-current="page">${ic('grid')}<span>Studio</span></button>
-        <button type="button" ${onThisComputer() ? 'data-act="open-local-pick"' : 'data-vc-preview-open'}>${ic('plus')}<span>Open save</span></button>
-        <button type="button" data-vc-connect>${ic('console')}<span>Connect</span></button>
-        <button type="button" data-vc-capabilities>${ic('world')}<span>Explore</span></button>
-      </nav>
-      <section class="vc-stage" aria-labelledby="vc-welcome-h">
+      <section class="vc-stage coast-hero" aria-labelledby="vc-welcome-h">
+        <img class="coast-bay" src="coast/bay.webp" alt="" width="2172" height="724" fetchpriority="high">
         <div class="vc-intro">
-          <p class="vc-eyebrow"><span></span> YOUR STORY. STILL UNWRITTEN.</p>
-          <h1 id="vc-welcome-h">One city.<br><em>Endless</em><br>possibilities.</h1>
-          <p class="vc-intro-copy">A personal workspace for your next chapter.<br>Your garage, your characters, your world.</p>
-          <div class="vc-start-actions">
-            <button class="vc-open-save" type="button" ${onThisComputer() ? 'data-act="open-local-pick"' : 'data-vc-preview-open'}>${ic('upload')}<span>Open a save</span>${ic('arrow-right')}</button>
-            <button class="vc-connect-link" type="button" data-vc-connect>${ic('console')}Connect a PS5${ic('chevron-right')}</button>
-          </div>
-          <p class="vc-reassurance">${ic('lock')} Your originals stay untouched. Your possibilities don’t.</p>
+          <p class="coast-kicker"><i aria-hidden="true"></i>GTA VI <span>/</span> Story mode</p>
+          <h1 id="vc-welcome-h">Save <em>Studio</em></h1>
+          <p class="vc-intro-copy">Open a save to edit your garage, characters and world.</p>
+          <nav class="vc-start-actions vc-home-dock" aria-label="Studio navigation">
+            <button class="vc-open-save" type="button" ${onThisComputer() ? 'data-act="open-local-pick"' : 'data-vc-preview-open'}>${ic('folder')}<span>Open a save</span></button>
+            <button class="vc-connect-link" type="button" data-vc-connect>${ic('console')}Connect a PS5</button>
+          </nav>
+          <p class="vc-reassurance">${ic('lock')} Edits are saved to a copy.</p>
         </div>
-        <figure class="vc-city-cover">
-          <img src="art/texture-sunset-palms-1600.webp" alt="Palm trees over the Vice City waterfront at sunset" width="1600" height="900" fetchpriority="high">
-          <div class="vc-cover-index" aria-hidden="true"><span>VCS / FIELD GUIDE</span><span>01</span></div>
-          <figcaption><span class="vc-cover-kicker">LEONIDA, AFTER HOURS</span><strong>A city worth<br>coming back to.</strong><span class="vc-cover-status">${ic('save')} No save loaded <span aria-hidden="true">${ic('arrow-right')}</span></span></figcaption>
-        </figure>
-        <div class="vc-stage-foot"><span>BUILT FOR THE WAY YOU PLAY</span><span>SINGLE PLAYER. ENDLESS POSSIBILITIES.</span><span class="vc-scroll-cue">EXPLORE BELOW ${ic('chevron-down')}</span></div>
       </section>
       <details class="vc-connection-sheet" data-keep="vcConnect" id="vc-connect" ${S.keep.vcConnect || S.searching || list || returnFile ? 'open' : ''}>
         <summary><span class="vc-sheet-icon">${ic('console')}</span><span><b>Connect your PS5</b><small>Your console. Your network. No jailbreak.</small></span>${ic('chevron-down')}</summary>
@@ -3582,14 +3588,18 @@
             <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}</div></details>
         </div></div></details>
       ${returnFile ? '' : localFold()}
-      <section class="vc-explore" aria-labelledby="vc-explore-h">
-        <div class="vc-explore-heading"><div><span class="vc-eyebrow">THE CITY IS YOURS</span><h2 id="vc-explore-h">What’s your next move?</h2></div><button type="button" class="vc-all-features" data-vc-capabilities>All capabilities ${ic('arrow-right')}</button></div>
+      ${coastExplore()}`;
+  }
+
+  function coastExplore() {
+    return `<section class="vc-explore" aria-labelledby="vc-explore-h">
+        <div class="vc-explore-heading"><h2 id="vc-explore-h">Explore the editor</h2><button type="button" class="vc-all-features" data-vc-capabilities>All features ${ic('arrow-right')}</button></div>
         <div class="vc-destinations">
-          <button type="button" class="vc-destination vc-destination-garage" data-vc-feature="garage"><img src="art/extra-vice-city-sign-1600.webp" alt="Vice City at dusk" loading="lazy"><span class="vc-dest-top">01 / THE STREETS ${ic('car')}</span><span class="vc-dest-title">Your dream garage.<small>Every ride. Your signature.</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
-          <button type="button" class="vc-destination vc-destination-style" data-vc-feature="wardrobe"><img src="art/lucia-portrait-1200.webp" alt="Lucia" loading="lazy"><span class="vc-dest-top">02 / THE LOOK ${ic('shirt')}</span><span class="vc-dest-title">Main character energy.<small>Make an entrance.</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
-          <button type="button" class="vc-destination vc-destination-world" data-vc-feature="world"><img src="art/place-leonida-keys-1600.webp" alt="The Leonida Keys" loading="lazy"><span class="vc-dest-top">03 / THE POSSIBILITIES ${ic('world')}</span><span class="vc-dest-title">A world without limits.<small>Write your own rules.</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
+          <button type="button" class="vc-destination vc-destination-garage" data-vc-feature="garage"><img src="art/extra-vice-city-sign-1600.webp" alt="" loading="lazy"><span class="vc-dest-top">${ic('car')}</span><span class="vc-dest-title">Garage<small>Vehicles, paint and tuning</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
+          <button type="button" class="vc-destination vc-destination-style" data-vc-feature="wardrobe"><img src="art/lucia-portrait-1200.webp" alt="" loading="lazy"><span class="vc-dest-top">${ic('shirt')}</span><span class="vc-dest-title">Wardrobe<small>Characters and saved outfits</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
+          <button type="button" class="vc-destination vc-destination-world" data-vc-feature="world"><img src="art/place-leonida-keys-1600.webp" alt="" loading="lazy"><span class="vc-dest-top">${ic('world')}</span><span class="vc-dest-title">World<small>Locations, time and weather</small></span><span class="vc-dest-arrow">${ic('arrow-right')}</span></button>
         </div>
-        <div class="vc-tools-line"><span>AND EVERYTHING IN BETWEEN</span><button type="button" data-vc-feature="money">${ic('cash')}Money</button><button type="button" data-vc-feature="weapons">${ic('gun')}Weapons</button><button type="button" data-vc-feature="completion">${ic('checklist')}Completion</button><button type="button" data-vc-feature="recovery">${ic('restore')}Recovery</button></div>
+        <div class="vc-tools-line"><button type="button" data-vc-feature="money">${ic('cash')}Money</button><button type="button" data-vc-feature="weapons">${ic('gun')}Weapons</button><button type="button" data-vc-feature="completion">${ic('checklist')}Completion</button><button type="button" data-vc-feature="recovery">${ic('restore')}Recovery</button><button type="button" data-vc-home>${ic('chevron-down')}Back to top</button></div>
       </section>
       <details class="caps" data-keep="caps" ${S.keep.caps ? 'open' : ''}><summary><h2 id="caps-h">What you can change</h2>${ic('chevron-down')}</summary>
         <p class="note">Story mode only. Every edit is made on a copy, checked against the value it replaces, and can be put back.</p>
@@ -4449,29 +4459,35 @@
     const newest = newestOf(st.slots || []);
     // the save being edited, said at the top of every Edit screen (1.53.0): which slot, its mission and when the game wrote
     // it, so "which save am I editing" never needs the save row. On the home screen it also has the account, money and
-    // 100%; in a section it is a slim bar that stays at the top while the section scrolls.
+    // 100%. Inside a section, the same save travels with the tool index.
     const head = `<section class="title-card save-head" aria-labelledby="save-h">
+      <div class="coast-save-title">
         <div class="sh-meta">${slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
         ${pendingDec(s) ? `<h1 id="save-h">${esc(label(s))}</h1>` : `<h1 id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}
+      </div>
+      <div class="coast-save-actions">
         ${noteBlock(s, 'head')}
         ${home ? removeSaveBtn(s, st) : ''}
+      </div>
+      <div class="coast-save-facts">
         ${home ? saveInfo(s) : ''}
         ${home ? `${st.user?.name ? `<p>PS5 account: <strong>${esc(st.user.name)}</strong></p>` : ''}
         ${st.titleCopy?.several ? `<p>Game copy: <strong>${gtaCopy(st.titleCopy.title, st.titleCopy.region)}</strong></p>` : ''}
-        ${pendingDec(s) ? '' : `<p>${moneySummary(s) || 'No money balances in this save'}.${overallOf(s) != null ? ` 100% completion: <strong>${nf2.format(overallOf(s))}%</strong>${afterOf(s) != null ? `, <strong class="gold">${nf2.format(afterOf(s))}%</strong> after your edits` : ''}.` : ''}${isAuto(s) ? ' Continue in the game loads this save.' : ''}${s.modified && !st.localEdit ? ' This save has edits waiting to be sent.' : ''}</p>`}` : ''}</section>`;
+        ${pendingDec(s) ? '' : `<p>${moneySummary(s) || 'No money balances in this save'}.${overallOf(s) != null ? ` 100% completion: <strong>${nf2.format(overallOf(s))}%</strong>${afterOf(s) != null ? `, <strong class="gold">${nf2.format(afterOf(s))}%</strong> after your edits` : ''}.` : ''}${isAuto(s) ? ' Continue in the game loads this save.' : ''}${s.modified && !st.localEdit ? ' This save has edits waiting to be sent.' : ''}</p>`}` : ''}
+      </div></section>`;
     // the Autosave, said plainly where it is chosen: edits to it were the ones players lost (1.52.0), a manual save keeps them
     const autoNote = isAuto(s) && !st.localEdit && home ? `<div class="callout autosave-head" role="note"><strong>This is the Autosave.</strong>
         <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.</span>
         <span>For edits that stick, save to a manual slot in the game, download again and edit that save.</span></div>` : '';
     const otherWays = !st.localEdit && onThisComputer() ? `<details class="other-save" data-keep="otherSave" ${S.keep.otherSave ? 'open' : ''}><summary>${ic('chevron-down')}Open another save</summary>${openLocal()}</details>${downloadOut()}` : '';
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
-    const row = `<div class="saves" role="group" aria-label="Choose a save">${sortedSlots(st).map(x => `
+    const row = `<div class="saves" role="group" aria-label="Choose a save" data-editor-slots>${sortedSlots(st).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
           <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
-    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}${home ? removedList(st) : ''}
+    if (pendingDec(s) && !st.localEdit) return `${home ? head : '<div class="vc-editor-layout">' + sectionNav(sel) + '<div class="vc-editor-content">'}${multi ? row : ''}${home ? removedList(st) : ''}
       ${returnFile ? returnPanel(s) : ''}
-      <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
+      <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>${home ? '' : '</div></div>'}`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
       ${home ? '' : '<div class="vc-editor-layout">'}
@@ -4483,9 +4499,10 @@
       ${s.recovered && !returnFile ? `<div class="callout info recovered">This save holds your file from this computer now, and it goes to the PS5 with the rest of this download. It keeps its own mission title on the PS5.</div>${S.journeyFrom && st.recoveredSlot === s.file ? `<div class="plat-journey">${journey('send', S.journeyFrom, true)}</div>` : ''}` : ''}`}
       ${(st.skipped || []).length ? `<div class="callout skipped"><div>Save Garage couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
         <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}${canRemoveSave(x, st) ? ` <button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(x.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button>` : ''}</li>`).join('')}</ul></div></div>` : ''}
-      ${home ? taskHub(s) : ''}
-      ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
+      ${home ? '<div class="coast-edit-board"><div class="coast-directory">' + taskHub(s) + '</div>' : ''}
       <section ${home ? 'id="panel" aria-labelledby="glance-h"' : `role="tabpanel" id="panel" aria-labelledby="tab-${sel}"`}>${home ? `<h2 class="h3 glance-h" id="glance-h">At a glance</h2>` : ''}${panel(s)}</section>
+      ${home ? '</div>' : ''}
+      ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
       ${home && otherWays ? `<div class="edit-more">${otherWays}</div>` : ''}
       ${home ? '' : '</div></div>'}`;
   }
@@ -4510,15 +4527,40 @@
           <li><button type="button" class="chip-btn" data-act="tab" data-tab="${id}">${ic(icon)}<span>${name}</span><span class="tag" data-count="${id}"></span></button></li>`; }).join('')}</ul></div>
       </section>`;
   }
-  // inside a section: back to the tasks, and every section as a chip (the same tabs as before, smaller); the bar stays at
-  // the top of the window while the section scrolls, with the save's slot and mission, so the save is always in view
+  // The same tab list is a side index on desktop and a scrollable strip on phones.
   function sectionNav(sel) {
     const s = slotOf(S.slot);
+    const file = slotIdOf(s) === missionName(s) ? '' : slotIdTag(s);
     return `<div class="edit-nav" data-edit-nav>
         <div class="en-row"><button type="button" class="btn small quiet en-back" data-act="tab" data-tab="overview">${ic('chevron-right')}All tasks</button>
-          <span class="en-save">${slotTag(s)}${pendingDec(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${noteTag(s)}${saved(s.savedAt)}</span></div>
+          <div class="en-save">${slotTag(s)}${file}${pendingDec(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${noteTag(s)}${saved(s.savedAt)}</div></div>
         <div class="sections" role="tablist" aria-label="What to edit">${SECTIONS.filter(([id]) => id !== 'overview').map(([id, name, icon]) => `
           <button class="round" role="tab" id="tab-${id}" aria-selected="${sel === id}" aria-controls="panel" tabindex="${sel === id ? 0 : -1}" data-act="tab" data-tab="${id}"><span class="disc">${ic(icon)}<span class="tag" data-count="${id}"></span></span><span class="lbl">${name}</span></button>`).join('')}</div></div>`;
+  }
+
+  // Only a sticky navigation row can cover a viewer. The side index in the
+  // desktop grid and a non-sticky phone row take no space over the work area.
+  function editNavBottom() {
+    const nav = main.querySelector('[data-edit-nav]');
+    if (!nav || getComputedStyle(nav).position !== 'sticky') return 0;
+    if (nav.parentElement.classList.contains('vc-editor-layout') && getComputedStyle(nav.parentElement).display === 'grid') return 0;
+    return Math.ceil(nav.getBoundingClientRect().height + (parseFloat(getComputedStyle(nav).top) || 0));
+  }
+
+  // Returning from a task or Find may select a section outside the visible
+  // part of the index. Scroll that index only, leaving the page and viewer still.
+  function revealEditorTab() {
+    const active = main.querySelector('[data-edit-nav] .round[aria-selected="true"]');
+    if (!active) return;
+    const list = active.parentElement, nav = list.closest('[data-edit-nav]');
+    const tab = active.getBoundingClientRect(), box = list.getBoundingClientRect();
+    if (tab.left < box.left) list.scrollLeft += tab.left - box.left - 4;
+    else if (tab.right > box.right) list.scrollLeft += tab.right - box.right + 4;
+    if (nav.scrollHeight > nav.clientHeight) {
+      const frame = nav.getBoundingClientRect();
+      if (tab.top < frame.top) nav.scrollTop += tab.top - frame.top - 4;
+      else if (tab.bottom > frame.bottom) nav.scrollTop += tab.bottom - frame.bottom + 4;
+    }
   }
 
   // reading part of the save: what is happening, then the shape of what is coming
@@ -6793,8 +6835,7 @@
     const card = NW3.root?.closest('.wd-stage-card');
     if (!card) return;
     // under the page's sticky head (Edit's section bar), so the editor's own bar (Lucia, Jason, Undo) stays in view
-    const nav = document.querySelector('.edit-nav'), head = nav && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0;
-    card.style.scrollMarginBlockStart = `${Math.round(head) + 8}px`;
+    card.style.scrollMarginBlockStart = `${editNavBottom() + 8}px`;
     card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
   function nw3Close() {
@@ -14363,7 +14404,7 @@
     const builds = data.builds.filter(b => STREET.filter === 'All' || b.family === STREET.filter || b.class === STREET.filter || b.theme === STREET.filter);
     const filters = ['All', 'BMX', 'Supercars', 'Sports', 'Street art', 'Optical art', 'Retro-futurism', 'Circuit', 'Sculpture'];
     return `<section class="street-collection" aria-label="Custom builds">
-      <header class="street-hero"><div><p class="street-kicker">VICE CITY CUSTOMS / AFTER HOURS</p><h3>Built to stand out.</h3><p>Twenty custom cars. Six BMX experiments. Explore the parts, pick your build, choose its garage.</p></div><div class="street-edition" aria-label="${data.builds.length} builds">${data.builds.length}<span>THE NIGHT COLLECTION</span></div></header>
+      <header class="street-hero"><div><p class="street-kicker">Vice City Customs</p><h3>Custom builds</h3><p>Browse 20 cars and 6 BMX bikes. Open a build sheet to compare parts before choosing a garage.</p></div><div class="street-edition" aria-label="${data.builds.length} builds">${data.builds.length}<span>Builds</span></div></header>
       <div class="street-intro"><p>${esc(data.note)} These complete builds are experimental and await console testing.</p><p>${esc(data.previewNote)}</p></div>
       <div class="street-filters" role="group" aria-label="Filter custom builds">${filters.map(f => `<button class="btn small quiet" data-act="street-filter" data-filter="${esc(f)}" aria-pressed="${STREET.filter === f}">${esc(f)}</button>`).join('')}</div>
       <p class="note" role="status">${builds.length} builds${STREET.filter === 'All' ? ' · 9 supercars + 11 sports cars + 6 BMX bikes' : ''}</p>
@@ -14821,8 +14862,9 @@
 
   function panelGarage(s) {
     const G = S.garage[s.file];
-    const head = `<div class="section-head"><h2>Garage</h2>${testedBadge('garage')}
-        <p>Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></div>`;
+    const head = `<div class="section-head ga-heading"><h2>Garage</h2>${testedBadge('garage')}
+      <details class="ga-guide" data-keep="garageGuide" ${S.keep.garageGuide ? 'open' : ''}><summary>${ic('info')}How it works</summary>
+        <p>Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></details></div>`;
     if (G.problem) return head + `<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div>`;
     // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
     // the one car editor now; Done goes back to Your garages
@@ -14847,7 +14889,9 @@
     // 1.53.0: each sub-tab opens with one sentence and its steps (GA3_LEAD); Your garages marks the step the player is on
     const [leadT, leadSteps] = GA3_LEAD[sub] || ['', []];   // a sub tab without a lead still opens (#221)
     const mineStep = sub !== 'mine' ? -1 : Object.keys(S.ga.open).some(k => k.startsWith(s.file + ':') && S.ga.open[k]) ? 2 : S.ga.garageKey ? 1 : 0;
-    const lead = `<div class="ga3-lead"><p class="ga3-lead-t">${leadT}</p>${ga3Steps(leadSteps, mineStep)}</div>`;
+    const lead = `<details class="ga3-lead" data-keep="gaSteps" ${S.keep.gaSteps ? 'open' : ''}>
+      <summary class="ga3-lead-t">${ic('info')}<span>${leadT}</span>${ic('chevron-down')}</summary>
+      ${ga3Steps(leadSteps, mineStep)}</details>`;
     return head + gaWheelRecovery(s) + expBar + `<div class="ga-sum" id="ga-sum">${gaSummary(s, plan)}</div>` + gaSubTabs(s, plan, sub) + `<div class="ga-stage" id="ga-stage" role="tabpanel" aria-labelledby="ga-tab-${sub}">${lead}${body}</div>`;
   }
 
@@ -15415,13 +15459,14 @@
     const gcard = (key, title, sub, pic, extra = '', cls = '') => `<li><button type="button" class="ga3-gcard${gk === key ? ' is-on' : ''}${cls}" data-act="ga-gfilter" data-key="${esc(key)}" aria-pressed="${gk === key}">
         <span class="ga3-gcard-pic" aria-hidden="true">${pic}</span><span class="ga3-gcard-txt"><span class="ga3-gcard-t">${title}</span><span class="ga3-gcard-sub">${sub}</span>${extra}</span></button></li>`;
     const allWait = [...plan.spots.values()].reduce((n, o) => n + (ga3SpotWaiting(s.file, o) ? 1 : 0), 0);
+    const vehicleCount = n => n === 1 ? '1 vehicle' : `${nf.format(n)} vehicles`;
     const cards = [
-      gcard('', '<span>All garages</span>', `<span>${esc(`${nf.format((G.vehicles || []).length)} vehicles`)}</span>`, ic('grid'), waitTag(allWait)),
+      gcard('', '<span>All garages</span>', `<span>${esc(vehicleCount((G.vehicles || []).length))}</span>`, ic('grid'), waitTag(allWait)),
       ...groups.map(grp => {
         const used = grp.allSpots.filter(o => o.car).length, tot = grp.allSpots.length, free = tot - used;
         const first = grp.allSpots.find(o => o.car?.v)?.car.v;
         const wait = grp.allSpots.filter(o => ga3SpotWaiting(s.file, o)).length;
-        const sub = grp.head.kind === 'impound' ? `<span>${esc(`${nf.format(used)} cars`)}</span>`
+        const sub = grp.head.kind === 'impound' ? `<span>${esc(used === 1 ? '1 car' : `${nf.format(used)} cars`)}</span>`
           : !tot ? '<span>No spots</span>' : free ? `<span>${esc(`${nf.format(free)} of ${nf.format(tot)} free`)}</span>` : '<span>Full</span>';
         // #186: which garage is a standard one (only those take a standout) shows on the card, as under Garages and properties
         const kind = GA_KIND[grp.head.kind] && grp.head.kind !== 'impound' ? `<span> · </span><span>${GA_KIND[grp.head.kind]}</span>` : '';
@@ -15429,22 +15474,22 @@
         const meter = tot && grp.head.kind !== 'impound' ? `<span class="ga-bar ga3-gcard-bar" aria-hidden="true"><span class="${free ? 'is-cool' : 'is-warn'}" style="width:${pct}%"></span></span>` : '';
         return gcard(grp.pid, `${gaPropIn(grp.head.prop)}${!grp.main ? '<span> · </span><span>Parking</span>' : ''}`, sub + kind, thumb(first), meter + waitTag(wait) + (grp.planned ? '<span class="ga3-wait">Will be given</span>' : ''), grp.planned ? ' is-new' : '');
       }),
-      looseCount ? gcard('__loose', '<span>Not in a garage</span>', `<span>${esc(`${nf.format(looseCount)} vehicles`)}</span>`, ic('phone'),
+      looseCount ? gcard('__loose', '<span>Not in a garage</span>', `<span>${esc(vehicleCount(looseCount))}</span>`, ic('phone'),
         waitTag(loose.filter(v => g.remove[gaLooseId(v)]).length + edLoose.length)) : '',
     ].filter(Boolean).join('');
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
-        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
-      <p class="note">${esc(T(GA_TAG_NOTE))}</p>
-      ${gaFuelBar(s.file)}
-      ${gaBulkPlates(s)}
-      ${gaBuildPresets(s)}
+        <details class="ga-guide" data-keep="garagePlates" ${S.keep.garagePlates ? 'open' : ''}><summary>${ic('info')}Plates and upgrades</summary>
+        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p>
+        <p class="note">${esc(T(GA_TAG_NOTE))}</p></details></div>
+      <div class="ga-fleet-tools">${gaFuelBar(s.file)}${gaBulkPlates(s)}${gaBuildPresets(s)}</div>
+      <div class="ga-parking">
       <div class="ga-mine-bar">
         <span class="search ga-mine-search">${ic('search')}<input type="search" id="ga-mine-q" placeholder="Search your vehicles, plates or garages" aria-label="Search your vehicles" value="${esc(S.ga.mineQ || '')}" data-ga-mine-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <h4 class="ga3-h" id="ga3-gpick-h"><span class="ga3-h-n" aria-hidden="true">1</span>Pick a garage</h4>
         <ul class="ga3-gpick ga-loc-pills" aria-labelledby="ga3-gpick-h">${cards}</ul>
       </div>
-      <h4 class="ga3-h" id="ga3-cars-h"><span class="ga3-h-n" aria-hidden="true">2</span>Pick a car, or a free spot</h4>
-      <div id="ga-mine-body">${gaMineBody(s, plan)}</div>
+      <div class="ga-bays"><h4 class="ga3-h" id="ga3-cars-h"><span class="ga3-h-n" aria-hidden="true">2</span>Pick a car, or a free spot</h4>
+      <div id="ga-mine-body">${gaMineBody(s, plan)}</div></div></div>
     </div>`;
   }
 
@@ -16404,7 +16449,7 @@
     const models = X.models.filter(m => m.class === 'Military').sort((a,b) => (a.label || a.name).localeCompare(b.label || b.name));
     const picks = Object.entries(g.add).filter(([,a]) => X.byId.get(a.model)?.class === 'Military');
     const can = exp && gaCanAdd(s.file, plan);
-    return `<div class="group vc-military"><div class="section-head"><span class="vc-reserve-kicker">VICECITYSAVES / MOTOR POOL</span><h3>Heavy machinery.<br>Your garage.</h3>
+    return `<div class="group vc-military"><div class="section-head"><h3>Military vehicles</h3>${riskTag('experimental')}
       <p>All ${models.length} military models in this version’s catalogue. Each keeps its own vehicle record and parts. Most use a road-car listing in ScooterBrothers for delivery.</p></div>
       <div class="vc-military-guide"><p><strong>Collect outside, in open space.</strong> An aircraft or oversized vehicle can collide with the garage interior. For a road-car listing, look for that car’s name in ScooterBrothers.</p><p>Weapons are separate from ownership. The Armed option is offered only for models with a known armed build. Xbox players reported the Buzzard, Valkyrie and LAZER firing, with weapon switching restricted while airborne. Delivery crashes have also been reported.</p></div>
       ${!exp ? `<div class="row"><p class="note">Enable Experimental above to select a military vehicle.</p>${ga3ExpBtn()}</div>` : gaBlockNote(s.file, plan)}
@@ -22953,11 +22998,7 @@
     if (r && (r.left < u.left || r.right > u.right)) { ul.scrollLeft += r.left < u.left ? r.left - u.left - 8 : r.right - u.right + 8; PM.carsX = ul.scrollLeft; }
   }
   function pmPin() {
-    const nav = document.querySelector('.edit-nav');
-    // Only a horizontal sticky header occupies the workbench's top edge.
-    // The editorial tool index sits beside it (or scrolls normally on phones).
-    const beside = nav?.parentElement.classList.contains('vc-editor-layout') && getComputedStyle(nav.parentElement).display === 'grid';
-    const h = nav && !beside && getComputedStyle(nav).position === 'sticky' ? Math.round(nav.getBoundingClientRect().height) + 8 : 16;
+    const h = Math.max(16, editNavBottom() + 8);
     if (h && document.documentElement.style.getPropertyValue('--pm-top') !== h + 'px') document.documentElement.style.setProperty('--pm-top', h + 'px');
     // EXPCODES' FORK: the Your cars strip sticks under that bar too; the 3D view and the search box stick under the strip
     const pick = document.querySelector('.ge-pick'), h2 = h + (pick ? Math.round(pick.getBoundingClientRect().height) + 6 : 0);
@@ -22982,7 +23023,11 @@
   async function geMount() {
     const host = main.querySelector('[data-ge3d-host]'), stOn = !!main.querySelector('.st');   // EXPCODES' FORK: CAR EDITOR STUDIO
     document.body.classList.toggle('st-open', stOn);
-    if (stOn) stFilterCars();
+    if (stOn) {
+      stFilterCars();
+      gaRevealChoice('.st-cars', '.st-car.is-on:not([hidden])');
+      gaRevealChoice('.st-rail', '.st-rail-b.is-on');
+    }
     rzMount();                                           // EXPCODES' FORK: the randomizer's own small view
     if (stOn) { const l = main.querySelector('.st .st-list'); if (l && !ST.pv && !ST.noY) l.scrollTop = ST.y || 0; requestAnimationFrame(() => GE.viewer?.resize?.());
       if (ST.findGo) { const f = main.querySelector('.st .st-opt.is-found, .st .st-swo.is-found'); if (f) { f.scrollIntoView({block: 'center'}); ST.findGo = false; } } }   // EXPCODES' FORK: SEARCH EVERY VEHICLE
@@ -23366,6 +23411,16 @@
 
   // re-render the section after a change of picks, keeping the control in use where it was on the screen
   // anchor: the control just used (onGarage), kept where it is on the screen when nothing on the page has focus
+  // Keep the active choice visible inside the responsive lists after a redraw. Never scroll the page.
+  function gaRevealChoice(track, current) {
+    const list = main.querySelector(track);
+    if (!list || (list.scrollWidth <= list.clientWidth && list.scrollHeight <= list.clientHeight)) return;
+    const selected = list.querySelector(current);
+    if (!selected) return;
+    const b = list.getBoundingClientRect(), r = selected.getBoundingClientRect();
+    if (r.left < b.left || r.right > b.right) list.scrollLeft += r.left < b.left ? r.left - b.left - 4 : r.right - b.right + 4;
+    if (r.top < b.top || r.bottom > b.bottom) list.scrollTop += r.top < b.top ? r.top - b.top - 4 : r.bottom - b.bottom + 4;
+  }
   function gaRender(anchor) {
     const s = slotOf(S.slot);
     if (!s) return;
@@ -23374,6 +23429,8 @@
     const key = a && !a.closest('.mm-pane') ? focusKey(a) : null, y0 = key ? a.getBoundingClientRect().top : null;
     const wy = window.scrollY;
     S.mainKey = ''; renderMain();
+    gaRevealChoice('.ga-subtabs', '.ga-tab.is-on');
+    gaRevealChoice('.ga3-gpick', '.ga3-gcard.is-on');
     let done = false;
     if (key) { let bs = []; try { bs = main.querySelectorAll(key); } catch { /* not a selector */ } if (bs.length === 1 && y0 != null) { window.scrollBy(0, bs[0].getBoundingClientRect().top - y0); done = true; } }
     if (!done) window.scrollTo(0, wy);   // EXPCODES' FORK: the page stays put after a redraw
@@ -25982,7 +26039,7 @@
   // under that bar (the page above it changed height while it loaded), the page moves just enough to show it
   function tpReveal(h) {
     requestAnimationFrame(() => {
-      const nav = $('[data-edit-nav]'), top = h.getBoundingClientRect().top, under = nav ? nav.getBoundingClientRect().bottom : 0;
+      const top = h.getBoundingClientRect().top, under = editNavBottom();
       if (top < under + 4 && top > -h.offsetHeight / 2) window.scrollBy({top: top - under - 8, behavior: 'auto'});
     });
   }
@@ -29305,7 +29362,11 @@
       : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}</div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${more}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
-    const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
+    const review = S.reviewOpen ? `<ul class="review" role="list" aria-labelledby="pending-title">${list.map(c => {
+      const values = c.plain != null ? esc(c.plain)
+        : `<bdi>${esc(fmtChange(c.value))}</bdi> <span class="vh">to</span> ${ic('chevron-right', 1)} <strong><bdi>${esc(fmtChange(c.newValue))}</bdi></strong>`;
+      return `<li><span>${esc(c.label || 'Change')}</span><span class="coast-edit-values">${values}</span></li>`;
+    }).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
     const skip = !gate && !S.saving && job.kind === 'patch' && jobFor(job, s) && job.status === 'done' ? autoSkipCard(job, s) : '';
@@ -29863,12 +29924,12 @@
       const fromHome = was === 'overview' && S.tab !== 'overview', toHome = S.tab === 'overview' && was !== 'overview';
       S.mainKey = ''; renderMain();
       if (was !== S.tab) ignite($(`.round[data-tab="${S.tab}"]`));
-      // from the tasks into a section: the section starts at the top of the window, its chip focused; back to the tasks:
-      // the task card of the section left, so the keyboard picks up where it was
-      if (fromHome && !b.dataset.who) {
-        const nav = $('[data-edit-nav]');
-        if (nav) window.scrollTo({top: Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 8), behavior: 'auto'});
-        $('.round[aria-selected="true"]')?.focus({preventScroll: true});
+      // Start a section at its heading even if the last task was scrolled
+      // down. The sticky index can already be at the top of the viewport.
+      if (was !== S.tab && !toHome && !b.dataset.who) {
+        const top = main.querySelector('.vc-editor-layout')?.getBoundingClientRect().top;
+        if (top != null && (fromHome || top < 0)) window.scrollTo({top: Math.max(0, top + window.scrollY - 8), behavior: 'auto'});
+        if (fromHome) $('.round[aria-selected="true"]')?.focus({preventScroll: true});
       } else if (toHome) {
         const t = TASKS.find(x => x[4] === was);
         const card = t ? $('#task-' + t[0]) : was === 'npcswap' ? $('#task-npcswap') : $(`.chip-btn[data-tab="${was}"]`);   // NPC swap's card: the hub's Play as card

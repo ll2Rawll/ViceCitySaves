@@ -525,7 +525,8 @@ class InTheBrowser(unittest.TestCase):
     def test_no_flash_of_the_wrong_theme(self):
         n = self.M['noFlash']        # read the moment <body> is parsed, before any frame
         self.assertEqual((n['theme'], n['size']), ('light', '150'))
-        self.assertEqual(n['bg'], 'rgb(247, 244, 241)')
+        self.assertEqual(n['bg'], 'rgb(242, 245, 250)')  # --coast-bg in the light palette
+        self.assertEqual(n['settled'], n['bg'])
 
     def test_kept_across_restarts(self):
         for key, p in self.M['persist'].items():

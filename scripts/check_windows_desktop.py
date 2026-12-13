@@ -16,6 +16,99 @@ from ctypes import wintypes
 from pathlib import Path
 
 
+def check_coast_start(page):
+    """Verify WebView2 can render the packaged design, including local art and CSS."""
+    from audit_ui_controls import COAST
+    from playwright.sync_api import expect
+    page.wait_for_function("document.readyState === 'complete' && document.fonts.status === 'loaded'")
+    assets = page.evaluate("""async () => {
+        const root = document.documentElement;
+        const image = document.querySelector('img[src="coast/bay.webp"]');
+        await image.decode();
+        return {
+            design: root.dataset.design,
+            palette: getComputedStyle(root).getPropertyValue('--coast-bg').trim(),
+            width: image.naturalWidth,
+            scripts: [...document.scripts].filter(s => s.src).map(s => new URL(s.src).pathname),
+            styles: [...document.querySelectorAll('link[rel=stylesheet]')]
+                .filter(s => s.href.includes('/coast/') && !s.disabled && s.sheet?.cssRules.length)
+                .map(s => new URL(s.href).pathname),
+            overflow: root.scrollWidth - innerWidth
+        };
+    }""")
+    assert assets['design'] == 'coast' and assets['palette'] and assets['width'] > 0, assets
+    assert assets['overflow'] <= 1, assets
+    for name in COAST:
+        if name.endswith(('.js', '.css')):
+            group = 'scripts' if name.endswith('.js') else 'styles'
+            assert '/' + name in assets[group], 'Design asset did not load: ' + name
+    # Exercise both preferences in the private window and restore them before editing.
+    sound = page.locator('#coast-sound')
+    original = sound.get_attribute('aria-pressed')
+    assert original in ('true', 'false')
+    changed = 'false' if original == 'true' else 'true'
+    sound.click()
+    expect(sound).to_have_attribute('aria-pressed', changed)
+    page.locator('#ap-pill').click()
+    page.locator('label[for="ap-size-200"]').click()
+    page.keyboard.press('Escape')
+    page.reload()
+    page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
+    expect(page.locator('html')).to_have_attribute('data-text-size', '200')
+    assert page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") >= 32
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+    expect(sound).to_have_attribute('aria-pressed', changed)
+    page.locator('#ap-pill').click()
+    page.locator('label[for="ap-size-100"]').click()
+    page.keyboard.press('Escape')
+    expect(page.locator('html')).not_to_have_attribute('data-text-size', '200')
+    sound.click()
+    expect(sound).to_have_attribute('aria-pressed', original)
+
+
+def check_editor_controls(page, cash):
+    """Edit, review and save using the installed app's controls."""
+    from audit_ui_controls import baseline
+    from playwright.sync_api import expect
+    controls = baseline()['controls']
+    page.locator('#task-money').wait_for(timeout=30000)
+    for target in controls['tasks']:
+        key, tab, sub = target.split(':')
+        task = page.locator('#task-' + key)
+        expect(task).to_be_visible()
+        expect(task).to_have_attribute('data-tab', tab)
+        if sub:
+            expect(task).to_have_attribute('data-sub', sub)
+    for section in controls['moreTools']:
+        expect(page.locator(f'[data-act="tab"][data-tab="{section}"]').first).to_be_visible()
+    page.locator('#task-money').click()
+    for section in controls['sections']:
+        expect(page.locator(f'[data-edit-nav] [data-act="tab"][data-tab="{section}"]')).to_be_visible()
+    # Even a horizontally scrolled editor index must be reachable by keyboard.
+    tabs = page.locator('[data-edit-nav] [role="tab"]')
+    tabs.first.press('End')
+    expect(tabs.last).to_be_focused()
+    expect(tabs.last).to_be_in_viewport()
+    tabs.last.press('Home')
+    expect(tabs.first).to_be_focused()
+    expect(tabs.first).to_be_in_viewport()
+    field = page.locator(f'input[data-edit="money"][data-inv="{cash["inv"]}"][data-idx="{cash["idx"]}"]')
+    expect(field).to_have_value(str(cash['value']))
+    field.fill('501')
+    field.press('Tab')
+    review = page.locator('#pending [data-act="review"]')
+    expect(review).to_be_in_viewport()
+    review.click()
+    expect(page.locator('#pending .review')).to_contain_text('501')
+    review.click()
+    save = page.locator('#pending [data-act="save"]')
+    expect(save).to_be_in_viewport()
+    save.click()
+    expect(page.locator('#pending [data-act="local-export"]')).to_be_in_viewport(timeout=30000)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+    return field
+
+
 def check_desktop(exe, base, env, version):
     import psutil
     from PIL import ImageGrab
@@ -91,6 +184,7 @@ def check_desktop(exe, base, env, version):
             # Windows starts with the console chooser. Choose the ordinary local
             # file route; no console/account connection is made by this test.
             page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
+            page.locator('[data-sgpm-choice="xbox"]').wait_for(timeout=30000)
             page.locator('.sgpm-local[data-act="open-local-pick"]').wait_for(timeout=30000)
             checks.append('The Windows console chooser also offers opening a save directly from this computer')
             page.locator('[data-sgpm-choice="playstation"]').click()
@@ -107,6 +201,8 @@ def check_desktop(exe, base, env, version):
             assert not (browser_pids() - before_browsers), 'The app opened an external browser.'
             checks.append('Dedicated ViceCitySaves window renders the editor without launching a browser')
 
+            check_coast_start(page)
+            checks.append('WebView2 renders Coast styles and artwork and retains 200% text and interface sound settings after reload')
             origin = evaluate('location.origin')
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             try:
@@ -135,21 +231,12 @@ def check_desktop(exe, base, env, version):
             page.locator('.vc-open-save[data-act="open-local-pick"]').click()
             page.locator('input[data-local-open]').first.set_input_files(str(source))
             wait_js("fetch('/api/state').then(r=>r.json()).then(s=>s.localEdit && s.slots.length)")
-            opened = evaluate("fetch('/api/state').then(r=>r.json())")
             cash = next(item for item in money.scan(sample)['items'] if item['kind'] == 'cash')
-            change = {'inv': cash['inv'], 'idx': cash['idx'], 'kind': 'cash',
-                      'value': cash['value'], 'newValue': 501}
-            body = {'slot': opened['slots'][0]['file'], 'selectionId': opened['selectionId'], 'money': [change]}
-            evaluate("body => fetch('/api/patch', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json())", body)
+            money_input = check_editor_controls(page, cash)
             wait_js("fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')")
+            checks.append('The dashboard and editor index expose every original section. Review and Save apply the cash edit')
             exported = base / 'native-export-SARC0003'
-            # Use the same blob-download path as the editor's Export button.
-            evaluate("""async selection => {
-                const response = await fetch('/api/local-file?selectionId=' + selection);
-                const url = URL.createObjectURL(await response.blob());
-                const link = document.createElement('a');
-                link.href = url; link.download = 'SARC0003'; document.body.append(link); link.click(); link.remove();
-            }""", opened['selectionId'])
+            page.locator('#pending [data-act="local-export"]').click()
             # Common Win32 dialogs are owned by the form. UI Automation nests
             # them under the form instead of exposing a Desktop-level window.
             dialog = Desktop(backend='win32').window(title='Save As', class_name='#32770', process=process.pid)
@@ -168,8 +255,6 @@ def check_desktop(exe, base, env, version):
             assert source.read_bytes() == sample
             checks.append('Embedded file import, save edit and native Save As export preserve the original file')
 
-            page.locator('[data-act="tab"][data-tab="money"]').first.click()
-            money_input = page.locator(f'input[data-edit="money"][data-inv="{cash["inv"]}"][data-idx="{cash["idx"]}"]')
             # The engine keeps original values alongside applied edits. Pick a
             # value different from both the original 500 and saved 501; adding
             # one to the original would merely reproduce the already-saved edit.

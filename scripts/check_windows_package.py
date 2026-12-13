@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Exercise the actual installer and bundled executable on a Windows build host."""
 import argparse
+import base64
+import hashlib
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -14,6 +17,32 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_coast(request, audit):
+    """Fetch the design through the installed service as well as checking disk files."""
+    from audit_ui_controls import COAST
+    data, headers = request('/', with_headers=True)
+    html = data.decode('utf-8')
+    assert 'data-design="coast"' in html
+    # The local Three.js import map remains the only authorized inline script.
+    import_map, = re.findall(rb'<script type="importmap">(.*?)</script>', data, re.S)
+    digest = base64.b64encode(hashlib.sha256(import_map).digest()).decode('ascii')
+    csp = headers['Content-Security-Policy']
+    script_src = next(p for p in csp.split(';') if p.strip().startswith('script-src '))
+    assert set(script_src.split()) == {'script-src', "'self'", f"'sha256-{digest}'"}, csp
+    paths = sorted(name[3:] for name in audit['files'] if name.startswith('ui/coast/'))
+    assert COAST <= set(paths), 'Missing design resources in the installed audit'
+    types = {'.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.svg': 'image/svg+xml'}
+    for path in paths:
+        if path.endswith(('.js', '.css')):
+            assert f'"{path}?v=' in html, 'Missing or unversioned resource: ' + path
+        body, headers = request('/' + path, with_headers=True)
+        if Path(path).suffix in types:
+            assert headers.get_content_type() == types[Path(path).suffix], 'Wrong MIME type: ' + path
+        assert headers['X-Content-Type-Options'] == 'nosniff', path
+        assert hashlib.sha256(body).hexdigest() == audit['files']['ui/' + path], 'Wrong served bytes: ' + path
+    return f'Installed editor serves {len(paths)} Coast resources with verified types, bytes and script policy'
 
 
 def check_garage_features(request):
@@ -172,12 +201,13 @@ def check(installer):
             url = f'http://127.0.0.1:{port}'
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-            def request(path, body=None, content_type='application/json'):
+            def request(path, body=None, content_type='application/json', *, with_headers=False):
                 req = urllib.request.Request(url + path, data=body,
                                              headers={'Content-Type': content_type, 'Origin': url})
                 try:
                     with opener.open(req, timeout=20) as response:
-                        return response.read()
+                        data = response.read()
+                        return (data, response.headers) if with_headers else data
                 except urllib.error.HTTPError as error:
                     raise AssertionError(f'{path}: HTTP {error.code}: {error.read().decode("utf-8", "replace")}') from error
 
@@ -195,6 +225,7 @@ def check(installer):
             assert state['application'] == 'ViceCitySaves' and state['appVersion'] == version
             assert state['version'] == metadata['upstreamVersion']
             assert not state.get('uiMissing'), state['uiMissing']
+            report['checks'].append(check_coast(request, engine_audit))
             assert b'data-st-owned-q' in request('/app.js') and b'.vc-car-finder' in request('/modshop.css')
             app_script = request('/app.js')
             assert b'window.SGXboxFlow.saveBarAction(' in app_script

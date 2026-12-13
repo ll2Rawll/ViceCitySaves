@@ -13,8 +13,15 @@
 
   function platformChoiceHTML(other = '') {
     return `<div class="sgpm" data-sgpm-screen="platform">
-      <section class="title-card st3-head"><span class="step-chips"><span class="chip"><span class="st3-here">You are here:</span> <span>Step 1</span></span></span><h1>Choose your console</h1>
-        <p>Save Garage edits GTA VI story saves from a PS5. On Windows it can also try an Xbox Series console, through your Xbox cloud saves.</p></section>
+      <section class="title-card st3-head coast-hero" aria-labelledby="vc-welcome-h">
+        <img class="coast-bay" src="coast/bay.webp" alt="" width="2172" height="724" fetchpriority="high">
+        <div class="vc-intro">
+          <p class="coast-kicker"><i aria-hidden="true"></i>GTA VI <span>/</span> Story mode</p>
+          <h1 id="vc-welcome-h">Save <em>Studio</em></h1>
+          <p class="vc-intro-copy">Choose your console or open a file to edit your garage, characters and world.</p>
+          <p class="vc-reassurance"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Edits are saved to a copy.</p>
+        </div>
+      </section>
       <div class="sgpm-platforms" role="group" aria-label="Choose your console">
         <button class="sgpm-choice" type="button" data-sgpm-choice="playstation">
           <svg class="icon" aria-hidden="true"><use href="#i-console"/></svg>

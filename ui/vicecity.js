@@ -1,4 +1,4 @@
-/* ViceCitySaves / AFTER HOURS shell. All save mutations remain owned by app.js. GPL-3.0 + NOTICE. */
+/* ViceCitySaves / Coast shell. All save mutations remain owned by app.js. GPL-3.0 + NOTICE. */
 (() => {
   'use strict';
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -7,9 +7,11 @@
   // Match keyboard semantics to the responsive editor index.
   const syncToolIndex = () => {
     const list = document.querySelector('.vc-editor-layout .sections');
-    if (list) list.setAttribute('aria-orientation', getComputedStyle(list).flexDirection === 'column' ? 'vertical' : 'horizontal');
+    if (!list) return;
+    const direction = getComputedStyle(list).flexDirection === 'column' ? 'vertical' : 'horizontal';
+    if (list.getAttribute('aria-orientation') !== direction) list.setAttribute('aria-orientation', direction);
   };
-  new MutationObserver(syncToolIndex).observe(document.querySelector('main'), {childList:true, subtree:true});
+  new MutationObserver(syncToolIndex).observe(document.querySelector('main'), {childList:true});
   addEventListener('resize', syncToolIndex);
   syncToolIndex();
   const preview = document.documentElement.dataset.preview === 'true';
@@ -24,13 +26,13 @@
     lockPreview();
   }
   const features = {
-    garage: {icon:'car',label:'01 / THE STREETS',title:'Your dream garage.',copy:'Make room for the ride you’ve always wanted. Then make every detail yours.',items:['Add and remove vehicles in your owned garages','Customize plates, paint, parts and upgrades','Explore 3D previews and special vehicle looks'],note:'Garage capacity and vehicle compatibility checks stay in place. Experimental modifications are labeled in the editor.'},
-    wardrobe: {icon:'shirt',label:'02 / THE LOOK',title:'Main character energy.',copy:'A fresh look for your next chapter. Dress Lucia and Jason your way.',items:['Unlock clothing and build saved outfits','Explore the 3D outfit editor','Change supported hair, tattoos and gear'],note:'Inventory and outfit-slot limits remain enforced. Experimental changes are clearly labeled.'},
-    world: {icon:'world',label:'03 / THE POSSIBILITIES',title:'Set your own scene.',copy:'From character skills to the world around you, the small details change the whole story.',items:['Adjust supported health, armour and skills','Change time of day and map discovery','Explore the 2D and 3D teleport maps'],note:'Teleport and some world edits are experimental. The editor preserves the original warnings and tested status.'},
-    money: {icon:'cash',label:'THE DETAILS / MONEY',title:'A little more freedom.',copy:'See and edit the money your save actually contains.',items:['Bank balance and Family Savings','Lucia’s and Jason’s cash','Spendability fixes and supported stash balances'],note:'Game limits, balance validation and previewed changes remain part of the actual editor.'},
-    weapons: {icon:'gun',label:'THE DETAILS / WEAPONS',title:'Ready for anything.',copy:'Build your loadout around the way you play.',items:['Refill or set your ammo','Add missing weapons','Explore supported finishes, parts and consumables'],note:'Each character’s inventory and item limits are checked before changes are saved.'},
-    completion: {icon:'checklist',label:'THE DETAILS / COMPLETION',title:'Leave no story behind.',copy:'Keep track of the city’s possibilities, one detail at a time.',items:['Completion checklist and collectibles','Activities, medals and challenges','Trophy progress and detailed stats'],note:'The game decides whether trophies unlock. Experimental progress edits keep their original labels.'},
-    recovery: {icon:'restore',label:'THE DETAILS / RECOVERY',title:'Back on your feet.',copy:'Keep a way back when your story takes an unexpected turn.',items:['Preserved original saves and backup recovery','Supported wardrobe and stuck-progress repairs','Cloud-save checks and transfer troubleshooting'],note:'Always keep your original backups. Repair options explain what they change before you apply them.'}
+    garage: {icon:'car',label:'Garage',title:'Customise vehicles',copy:'Choose an owned garage and a parking spot to start a build.',items:['Add and remove vehicles in your owned garages','Customize plates, paint, parts and upgrades','Explore 3D previews and special vehicle looks'],note:'Garage capacity and vehicle compatibility checks stay in place. Experimental modifications are labeled in the editor.'},
+    wardrobe: {icon:'shirt',label:'Wardrobe',title:'Style your characters',copy:'Switch between Lucia and Jason to edit their wardrobes.',items:['Unlock clothing and build saved outfits','Explore the 3D outfit editor','Change supported hair, tattoos and gear'],note:'Inventory and outfit-slot limits remain enforced. Experimental changes are clearly labeled.'},
+    world: {icon:'world',label:'World',title:'Change the scene',copy:'Set up the next time you load your story.',items:['Adjust supported health, armour and skills','Change time of day and map discovery','Explore the 2D and 3D teleport maps'],note:'Teleport and some world edits are experimental. The editor preserves the original warnings and tested status.'},
+    money: {icon:'cash',label:'Money',title:'Edit balances',copy:'Check the amounts stored in this save.',items:['Bank balance and Family Savings','Lucia’s and Jason’s cash','Spendability fixes and supported stash balances'],note:'Game limits, balance validation and previewed changes remain part of the actual editor.'},
+    weapons: {icon:'gun',label:'Weapons',title:'Edit your loadout',copy:'Review the inventory saved for each character.',items:['Refill or set your ammo','Add missing weapons','Explore supported finishes, parts and consumables'],note:'Each character’s inventory and item limits are checked before changes are saved.'},
+    completion: {icon:'checklist',label:'Completion',title:'Track progress',copy:'Find what you have left to finish.',items:['Completion checklist and collectibles','Activities, medals and challenges','Trophy progress and detailed stats'],note:'The game decides whether trophies unlock. Experimental progress edits keep their original labels.'},
+    recovery: {icon:'restore',label:'Recovery',title:'Recover a save',copy:'Go back to an earlier version if an edit goes wrong.',items:['Preserved original saves and backup recovery','Supported wardrobe and stuck-progress repairs','Cloud-save checks and transfer troubleshooting'],note:'Always keep your original backups. Repair options explain what they change before you apply them.'}
   };
   let dialog, returnFocus;
   function openDialog(content, isPreview = false) {
@@ -43,7 +45,7 @@
         if (event.target === dialog || event.target.closest('[data-vc-dialog-close]')) dialog.close();
         if (event.target.closest('[data-vc-dialog-start]')) {
           dialog.close();
-          document.querySelector('.vc-open-save')?.click();
+          document.querySelector('main .vc-open-save, main .sgpm-local')?.click();
         }
       });
       dialog.addEventListener('close', () => returnFocus?.focus({preventScroll:true}));

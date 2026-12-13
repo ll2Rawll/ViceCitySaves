@@ -1,0 +1,100 @@
+/* Coast • shared interaction and surface palette. Game colours remain native. */
+:root[data-design=coast] {
+  --coast-bg:#090e19; --coast-panel:#111b2c; --coast-raised:#19273b; --coast-well:#0b1423;
+  --coast-line:#2b3950; --coast-text:#f3f7ff; --coast-muted:#a7b8cf;
+  --coast-accent:#59e5d0; --coast-on-accent:#052724; --coast-warm:#ffad86;
+  --coast-tint:#15333c; --coast-shadow:0 14px 36px -22px #000b;
+  --coast-ease:cubic-bezier(.2,.78,.24,1); --coast-dock:0px;
+  --coast-pad:clamp(14px,3vw,52px); --coast-width:min(1560px,100% - 2 * var(--coast-pad));
+  --sg-font-text:'Onest SG','Segoe UI',sans-serif;
+  --sg-font-display:'Archivo SG','Onest SG','Segoe UI',sans-serif;
+  --sg-display-stretch:92%; --sg-tracking-display:-.035em; --sg-display-weight:700;
+  --sg-text-h1:clamp(2rem,3.2vw,3.25rem); --sg-text-h2:1.65rem; --sg-text-h3:1.2rem;
+  --sg-radius-sm:7px; --sg-radius-md:10px; --sg-radius-lg:16px; --sg-radius-xl:20px;
+  --vc-mint:var(--coast-accent); --vc-pink:var(--coast-warm);
+  --vc-workflow-h:var(--coast-dock);
+  --sg-elev-1:0 1px 2px #030b1910; --sg-elev-2:var(--coast-shadow);
+  --sg-elev-3:0 20px 60px -20px #010713bb;
+}
+:root[data-design]:not([data-theme=light]):not([data-cv=high-contrast]) {
+  --sg-night-950:#070b14; --sg-night-900:var(--coast-bg); --sg-night-850:var(--coast-panel);
+  --sg-night-800:var(--coast-raised); --sg-night-750:#213248;
+  --sg-line-control:#657993; --sg-text-3:#9aacbf; --sg-surface-3:#24354c; --sg-focus:#91fff1;
+  --sg-coral:var(--coast-warm); --sg-flamingo:#ffa5c5; --sg-orchid:#cebcff;
+}
+:root[data-design][data-theme=light] {
+  --coast-bg:#f2f5fa; --coast-panel:#fff; --coast-raised:#e7edf6; --coast-well:#f5f8fc;
+  --coast-line:#c8d4e1; --coast-text:#122037; --coast-muted:#475a72;
+  --coast-accent:#006e65; --coast-on-accent:#fff; --coast-tint:#d7f5ee; --coast-warm:#a13821;
+  --coast-shadow:0 12px 30px -20px #1f42624d;
+}
+:root[data-design]:not([data-cv=high-contrast]) {
+  --sg-bg:var(--coast-bg); --sg-surface-1:var(--coast-panel); --sg-surface-2:var(--coast-raised);
+  --sg-surface-sunken:var(--coast-well); --sg-line-1:color-mix(in srgb,var(--coast-line) 70%,transparent);
+  --sg-line-2:var(--coast-line); --sg-input-bg:var(--coast-well);
+  --sg-text-1:var(--coast-text); --sg-text-2:var(--coast-muted);
+  --sg-text-accent:var(--coast-accent); --sg-text-on-accent:var(--coast-on-accent);
+  --sg-accent-solid:var(--coast-accent); --sg-sunset:linear-gradient(112deg,var(--coast-accent),var(--coast-accent));
+  --sg-sunset-hi:linear-gradient(112deg,var(--coast-accent),color-mix(in srgb,var(--coast-accent),var(--coast-text) 10%));
+  --sg-glow-sunset:0 0 0 1px var(--coast-accent);
+}
+:root[data-design][data-cv=high-contrast] {
+  --coast-bg:var(--sg-bg); --coast-panel:var(--sg-surface-1); --coast-well:var(--sg-bg);
+  --coast-raised:var(--sg-surface-2); --coast-line:var(--sg-line-control); --coast-text:var(--sg-text-1);
+  --coast-muted:var(--sg-text-2); --coast-accent:var(--sg-text-accent); --coast-on-accent:var(--sg-text-on-accent);
+  --coast-tint:var(--sg-surface-2); --coast-warm:var(--sg-text-1);
+}
+@media(max-width:1099px) {
+  :root[data-design=coast] { --coast-dock:calc(50px + env(safe-area-inset-bottom,0px)); }
+}
+:root[data-design] body { background:var(--coast-bg); color:var(--coast-text); font-family:var(--sg-font-text); }
+:root[data-design] :where(h1,h2,h3,.h1,.h2,.h3) { font-family:var(--sg-font-display); font-stretch:92%; font-weight:700; letter-spacing:-.035em; text-wrap:balance; }
+:root[data-design] :where(p,.note) { text-wrap:pretty; }
+:root[data-design] :focus-visible { outline:2px solid var(--sg-focus); outline-offset:3px; }
+:root[data-design] :where(button,[role=button],label[for],summary,select) { touch-action:manipulation; }
+:root[data-design] button:not(:disabled), :root[data-design] summary { cursor:pointer; }
+:root[data-design] :where(button,input,textarea,select) { font-family:var(--sg-font-text); }
+:root[data-design] :where(button[disabled],input[disabled],select[disabled]) { cursor:not-allowed; }
+:root[data-design] :where(button,a,summary,select) { -webkit-tap-highlight-color:transparent; }
+:root[data-design] :where(input[type=number],.num,time,.n) { font-variant-numeric:tabular-nums; }
+:root[data-design] :where(input[type=checkbox],input[type=radio],input[type=range],progress) { accent-color:var(--coast-accent); }
+:root[data-design] :where(input:not([type]),input[type=number],input[type=text],input[type=search],input[type=password],textarea,select) {
+  border-radius:10px; border-color:var(--coast-line); background-color:var(--coast-well); color:var(--coast-text);
+  caret-color:var(--coast-accent); box-shadow:inset 0 1px 2px #00000009;
+}
+:root[data-design] :where(input,textarea,select):focus-visible { border-color:var(--coast-accent); outline-offset:1px; }
+:root[data-design] :where(input,textarea)::placeholder { color:var(--coast-muted); opacity:.95; }
+:root[data-design] select option { color:var(--coast-text); background:var(--coast-panel); }
+:root[data-design] .btn {
+  min-width:0; border-radius:10px; gap:.5em; font-weight:600; letter-spacing:-.015em;
+  box-shadow:0 1px 1px #0001; text-shadow:none; line-height:1.3;
+}
+:root[data-design] .btn:not(.small) { padding:.7em 1.05em; min-height:2.65rem; }
+:root[data-design] .btn.small { min-height:2.12rem; border-radius:8px; padding:.48em .8em; }
+:root[data-design] .btn:where(:not(.primary,.danger,.quiet,.warn,.bad,.destructive,.is-on,[aria-pressed=true])) {
+  background:var(--coast-raised); border:1px solid var(--coast-line); color:var(--coast-text);
+}
+:root[data-design] .btn.quiet { box-shadow:none; background:transparent; color:var(--coast-muted); }
+:root[data-design] .btn.primary:not(.danger,.warn,.bad,.destructive) {
+  background:var(--coast-accent); color:var(--coast-on-accent); border-color:transparent;
+  box-shadow:0 3px 14px -8px var(--coast-accent);
+}
+:root[data-design] .btn:disabled { opacity:.53; box-shadow:none; }
+:root[data-design] .btn:where([aria-pressed=true],.is-on):not(.primary,.danger) { color:var(--coast-accent); background:var(--coast-tint); border-color:var(--coast-accent); }
+:root[data-design] .btn .icon { flex:none; width:1.18em; height:1.18em; }
+:root[data-design] :where(.panel,.group,.title-card,.empty,.callout,.problem-card) { border-radius:16px; }
+:root[data-design] .panel { border-color:var(--coast-line); background:var(--coast-panel); box-shadow:var(--coast-shadow); }
+:root[data-design] .porthole { border-radius:10px; }
+:root[data-design] :where(.problem-card,.alert,.empty) { padding:1rem 1.15rem; border-radius:12px; }
+:root[data-design] .risk { font-weight:570; letter-spacing:0; line-height:1.42; }
+:root[data-design] :where(.link,a:not(.btn)):hover { text-underline-offset:.23em; }
+:root[data-design] ::selection { color:var(--coast-on-accent); background:var(--coast-accent); }
+:root[data-design] * { scrollbar-color:var(--coast-line) transparent; scrollbar-width:thin; }
+@media(hover:hover) {
+  :root[data-design] .btn:not(:disabled):hover { border-color:var(--coast-accent); color:var(--coast-text); background:var(--coast-tint); }
+  :root[data-design] .btn.primary:not(.danger,.warn,.bad,.destructive):not(:disabled):hover {
+    background:color-mix(in srgb,var(--coast-accent),var(--coast-text) 13%); color:var(--coast-on-accent);
+  }
+}
+/* The high-contrast light accent is burgundy. Its foreground must stay white. */
+:root[data-design][data-theme=light][data-cv=high-contrast] { --coast-on-accent:#fff; }

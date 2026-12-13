@@ -221,7 +221,7 @@ out.defaultIdentical = { start: await pixelsSame(false, 1280), edit: await pixel
     }).observe(document, { childList: true, subtree: true });
   });
   await open(pg);
-  out.noFlash = await pg.evaluate(() => window.__atBody);
+  out.noFlash = await pg.evaluate(() => ({ ...window.__atBody, settled: getComputedStyle(document.documentElement).backgroundColor }));
   await ctx.close();
 }
 

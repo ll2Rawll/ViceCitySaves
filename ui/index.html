@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-product="vicecitysaves" data-vc-theme="dark">
+<html lang="en" data-product="vicecitysaves" data-design="coast" data-vc-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#121514">
   <meta name="referrer" content="no-referrer">
-  <title>ViceCitySaves — After Hours</title>
-  <link rel="icon" href="art/vicecitysaves.svg" type="image/svg+xml">
+  <title>ViceCitySaves — Save Studio</title>
+  <link rel="icon" href="coast/mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/onest-text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
@@ -50,6 +50,16 @@
   <link rel="stylesheet" href="afterhours.css">
   <link rel="stylesheet" href="modshop.css">
   <script defer src="vicecity.js"></script>
+  <link rel="stylesheet" href="coast/base.css">
+  <link rel="stylesheet" href="coast/shell.css">
+  <link rel="stylesheet" href="coast/editor.css">
+  <link rel="stylesheet" href="coast/tools.css">
+  <link rel="stylesheet" href="coast/wardrobe.css">
+  <link rel="stylesheet" href="coast/garage.css">
+  <link rel="stylesheet" href="coast/transfers.css">
+  <link rel="stylesheet" href="coast/motion.css">
+  <script defer src="coast/transfers.js"></script>
+  <script defer src="coast/coast.js"></script>
 </head>
 <body>
   <!-- sprite:start (icons from icons.svg: Lucide, ISC, see icons-LICENSE.txt; gun, ammo, wardrobe/gear icons and the road signs drawn for Save Garage; the D-pad presses are Lucide's arrows with a heavier stroke, never mirrored) -->
@@ -162,26 +172,27 @@
     <div class="mast-art" aria-hidden="true"><img class="mast-img" alt="" width="1600" height="900" decoding="async"><img class="mast-img" alt="" width="1600" height="900" decoding="async"></div>
     <div class="mast-row">
       <a class="brand" href="./">
-        <img src="art/vicecitysaves.svg" alt="" width="40" height="40"><span class="vc-brand-name" data-no-i18n>ViceCity<span>Saves</span><small>AFTER HOURS EDITION</small></span>
+        <img src="coast/mark.svg" alt="" width="40" height="40"><span class="vc-brand-name" data-no-i18n>ViceCity<span>Saves</span></span>
       </a>
-      <div class="vc-header-island"><span class="vc-live-dot"></span><span>STORY MODE</span><span class="vc-island-line"></span><span>THE CITY IS YOURS</span></div>
       <div class="mast-side">
+        <button class="mast-pill find-pill" id="find-pill" aria-label="Search features" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Search features</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
+        <button class="mast-pill" id="coast-sound" type="button" aria-label="Interface sounds" aria-pressed="true" title="Mute interface sounds">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
         <div class="status" id="status" aria-live="polite"></div>
         <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
         <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
         <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
-        <button class="mast-pill find-pill" id="find-pill" aria-label="Search features" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Search anything</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
-        <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
-        <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>
+        <button class="mast-pill" id="help-pill" title="Help" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg><span class="mast-pill-label">Help</span></button>
+        <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog" title="Support"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>
         <a class="mast-pill" id="vip-pill" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip" aria-label="Get VIP on the Save Garage Discord" title="Get VIP on the Save Garage Discord"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg><span class="mast-pill-label" data-no-i18n>VIP</span></a>
         <label class="lang" data-no-i18n><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><select id="lang" aria-label="Language"></select></label>
       </div>
     </div>
-    <div class="vc-dock-label"><span class="vc-live-dot"></span>YOUR SESSION</div>
     <nav class="route" id="route" aria-label="Save workflow"><ol class="steps"></ol><span class="sun" aria-hidden="true"></span></nav>
 
   </header>
-  <div class="vc-topbar"><span class="vc-breadcrumb"><span class="vc-live-dot"></span><span>YOUR PRIVATE SAVE STUDIO</span><span>/</span><b id="vc-page-label">Overview</b></span><span class="vc-top-note">LEONIDA &nbsp; / &nbsp; AFTER HOURS</span></div>
+  <div class="vc-topbar"><span class="vc-breadcrumb"><span class="vc-live-dot"></span><b id="vc-page-label">Overview</b></span></div>
   <main id="main" tabindex="-1"><noscript>ViceCitySaves needs JavaScript.</noscript></main>
   <div class="pending" id="pending" role="region" aria-labelledby="pending-title" hidden></div>
   <div class="passed" id="passed" hidden role="status" aria-live="assertive"></div>
@@ -191,7 +202,7 @@
     <p class="vc-fork-notice" data-no-i18n>ViceCitySaves is a modified version of Save Garage, not the official one. Not made, checked or supported by NotHGM.</p>
     <p class="credit">GTA VI artwork © Rockstar Games. Save Garage is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive. <button class="link" type="button" data-act="go" data-view="credits">Credits</button></p>
     <div class="foot-row">
-      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and official releases</a> <button class="link support-link" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the project</button> <a class="support-link vip-link" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg>Get VIP</a></span></span>
+      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and official releases</a> <button class="link support-link" type="button" data-act="support" aria-haspopup="dialog" title="Support"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the project</button> <a class="support-link vip-link" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg>Get VIP</a></span></span>
       <span class="foot-actions"><button class="link" type="button" data-act="go" data-view="help">Help</button><span id="version"></span><button class="link" id="quit" type="button" hidden>Quit ViceCitySaves</button></span>
       <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
     </div>
