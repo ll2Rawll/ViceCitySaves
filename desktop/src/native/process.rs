@@ -4,7 +4,7 @@ use std::{
     time::Duration,
 };
 use windows::{
-    core::{w, Result, PCWSTR},
+    core::{w, Result},
     Win32::{
         Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE},
         System::{
@@ -64,7 +64,7 @@ impl Instance {
             )?);
             if GetLastError() == ERROR_ALREADY_EXISTS {
                 for _ in 0..50 {
-                    if let Ok(hwnd) = FindWindowW(PCWSTR::null(), super::TITLE) {
+                    if let Ok(hwnd) = FindWindowW(super::CLASS, super::TITLE) {
                         if IsIconic(hwnd).as_bool() {
                             let _ = ShowWindow(hwnd, SW_RESTORE);
                         }

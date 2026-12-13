@@ -245,9 +245,9 @@ def connect_webview(playwright, process, debug_port):
     # writes UUID-named files. Restore normal app behavior before export.
     browser.new_browser_cdp_session().send('Browser.setDownloadBehavior', {'behavior': 'default'})
     page = context.pages[0] if context.pages else context.wait_for_event('page', timeout=30000)
-    wait_js(page, "typeof window.ViceCityDesktop?.hasUnsavedChanges === 'function'", timeout=45)
     # Windows starts with the console chooser. No account or console is connected.
     page.locator('[data-sgpm-choice="playstation"]').wait_for(timeout=30000)
+    wait_js(page, "typeof window.ViceCityDesktop?.hasUnsavedChanges === 'function'", timeout=45)
     page.locator('[data-sgpm-choice="xbox"]').wait_for(timeout=30000)
     page.locator('.sgpm-local[data-act="open-local-pick"]').wait_for(timeout=30000)
     wait_js(page, "!document.hidden && document.readyState === 'complete' && document.fonts.status === 'loaded'")
@@ -273,13 +273,16 @@ def check_private_session(page):
 def check_export(page, pid, source, sample):
     import money
     from pywinauto import Desktop
+    from pywinauto.timings import wait_until
 
     def save_as(target, cancel):
         page.locator('#pending [data-act="local-export"]').click()
         dialog = Desktop(backend='win32').window(title='Save As', class_name='#32770', process=pid)
         dialog.wait('visible', timeout=20)
         dialog.set_focus()
-        dialog.child_window(control_id=1001, class_name='Edit').set_edit_text(str(target))
+        filename = dialog.child_window(control_id=1001, class_name='Edit')
+        wait_until(10, 0.2, filename.text_block, value=source.name)
+        filename.set_edit_text(str(target))
         # The common dialog can ignore synthetic BM_CLICK while its filename
         # control is updating. Use a real foreground click.
         dialog.child_window(control_id=2 if cancel else 1, class_name='Button').click_input()
@@ -313,16 +316,45 @@ def check_export(page, pid, source, sample):
     assert source.read_bytes() == sample
 
 
+def check_editor_quit(page, process, engine):
+    """The editor confirms in JavaScript, then the service exits before the host."""
+    def click_quit(confirm):
+        prompts = []
+
+        def answer(dialog):
+            prompts.append((dialog.type, dialog.message))
+            if confirm:
+                dialog.accept()
+            else:
+                dialog.dismiss()
+
+        page.once('dialog', answer)
+        page.locator('#quit').click()
+        assert len(prompts) == 1 and prompts[0][0] == 'confirm' and 'ViceCitySaves' in prompts[0][1], prompts
+
+    click_quit(confirm=False)
+    assert process.poll() is None and engine.is_running()
+    assert page.evaluate("fetch('/api/state').then(r=>r.json()).then(s=>s.canQuit)")
+    with page.expect_response(lambda r: urlsplit(r.url).path == '/api/quit' and r.request.method == 'POST') as quit_request:
+        click_quit(confirm=True)
+    assert quit_request.value.status == 200
+    assert process.wait(timeout=20) == 0, 'The host treated a confirmed editor Quit as an error'
+
+
 def check_desktop(exe, base, env, version):
     import psutil
     from PIL import ImageGrab
     from playwright.sync_api import expect, sync_playwright
     from pywinauto import Desktop
+    from pywinauto.timings import wait_until
 
     output = ROOT / 'build_out' / 'release'
     user32 = ctypes.WinDLL('user32', use_last_error=True)
     user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
     user32.FindWindowW.restype = wintypes.HWND
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsIconic.argtypes = [wintypes.HWND]
+    user32.ShowWindowAsync.argtypes = [wintypes.HWND, ctypes.c_int]
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
     user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
     user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
@@ -374,10 +406,12 @@ def check_desktop(exe, base, env, version):
             process = subprocess.Popen([str(exe)], cwd=base, env=native_env)
             try:
                 page = connect_webview(playwright, process, debug_port)
+                hwnd = user32.FindWindowW('ViceCitySaves.Desktop', 'ViceCitySaves')
+                assert hwnd, 'Missing native desktop window'
+                wait_until(10, 0.1, lambda: bool(user32.IsWindowVisible(hwnd)))
                 ready_ms = round((time.perf_counter() - started) * 1000)
-                hwnd = user32.FindWindowW(None, 'ViceCitySaves')
                 owner = wintypes.DWORD()
-                assert hwnd and user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+                assert user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
                 assert owner.value == process.pid, 'The native window must belong to the Rust host'
                 engines = owned_engines(process.pid)
                 assert len(engines) == 1
@@ -431,11 +465,15 @@ def check_desktop(exe, base, env, version):
         check_private_session(page)
         checks.append('Private desktop API rejects requests outside its authenticated window')
 
+        assert user32.ShowWindowAsync(hwnd, 6)  # SW_MINIMIZE
+        wait_until(10, 0.1, lambda: bool(user32.IsIconic(hwnd)))
         subprocess.run([str(exe)], cwd=base, env=native_env, timeout=30, check=True)
+        wait_until(10, 0.1, lambda: user32.IsWindowVisible(hwnd) and not user32.IsIconic(hwnd))
+        wait_js(page, '!document.hidden')
         assert engine.is_running() and process.poll() is None
         assert owned_engines(process.pid) == [engine]
         process_metrics(exe, psutil.Process(process.pid), engine)
-        checks.append('Second launch activates the existing app instead of starting another engine')
+        checks.append('Second launch restores the minimized window and reuses its running engine')
 
         sys.path[:0] = [str(ROOT / 'tests'), str(ROOT / 'engine')]
         import money
@@ -453,7 +491,7 @@ def check_desktop(exe, base, env, version):
         screenshot(page, hwnd, 'windows-editor.png')
         checks.append('The dashboard and editor index expose every original section. Review and Save apply the cash edit')
         check_export(page, process.pid, source, sample)
-        checks.append('Cancel writes no file. Native Save As writes the exact engine output and preserves the original file')
+        checks.append('Native Save As suggests the extensionless slot name. Cancel writes no file and Save exports exact bytes without changing the original')
 
         # The engine keeps original values alongside applied edits. Pick a
         # value different from both the original 500 and saved 501.
@@ -494,10 +532,21 @@ def check_desktop(exe, base, env, version):
         confirm_close(hwnd, process.pid, cancel=False)
         assert process.wait(timeout=20) == 0
         assert source.read_bytes() == sample
-    checks.append('Confirming an unsaved close discards the draft without modifying the source')
+    checks.append('Confirming an unsaved close exits without modifying the source')
+
+    with launch() as (page, _, process, engine, _):
+        page.emulate_media(reduced_motion='no-preference')
+        expect(page.locator('html')).to_have_attribute('data-motion', 'off')
+        page.locator('[data-coast-scene=daybreak]').click()
+        expect(page.locator('.coast-hero img.coast-bay')).to_have_attribute('src', 'coast/daybreak.webp')
+        check_editor_quit(page, process, engine)
+    checks.append('Cancel keeps the editor running. Confirming Quit exits the service and host cleanly')
 
     # Stop a fully initialized host independently of normal window cleanup.
     with launch() as (page, hwnd, process, engine, _):
+        expect(page.locator('[data-coast-scene=daybreak]')).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.coast-hero img.coast-bay')).to_have_attribute('src', 'coast/daybreak.webp')
+        checks.append('Waterfront lighting changed before Quit is restored on the next launch')
         process_metrics(exe, psutil.Process(process.pid), engine)
         process.kill()
         process.wait(timeout=10)

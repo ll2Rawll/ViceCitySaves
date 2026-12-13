@@ -5,6 +5,7 @@ use std::{sync::mpsc, thread, time::Duration};
 
 pub enum Event {
     Ready,
+    Quit,
     Stopped(String),
     Page(bool),
     Activity(u64, Option<bool>),
@@ -51,10 +52,16 @@ impl Worker {
                         }
                         Err(mpsc::RecvTimeoutError::Timeout) => {}
                     }
-                    if !backend.is_alive() {
-                        inbox.send(Event::Stopped(
-                            "The editor service stopped unexpectedly.".into(),
-                        ));
+                    if let Some(status) = backend.exit_status() {
+                        // The editor's own Quit action posts /api/quit, which
+                        // exits successfully after confirmation and cleanup.
+                        inbox.send(if status.success() {
+                            Event::Quit
+                        } else {
+                            Event::Stopped(format!(
+                                "The editor service stopped unexpectedly ({status})."
+                            ))
+                        });
                         break;
                     }
                 }

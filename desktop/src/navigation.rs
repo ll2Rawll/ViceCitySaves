@@ -2,12 +2,52 @@
 //! The shell receives a parsed web link, never the editor's bootstrap URL.
 #![cfg(any(windows, test))]
 
+use std::{cell::RefCell, rc::Rc};
 use url::{Host, Origin, Url};
 
 #[cfg(windows)]
 mod native;
 #[cfg(windows)]
-pub use native::{cancel_pending, install, open_link, show_save_as, OPEN_LINK, SHOW_SAVE_AS};
+pub use native::{
+    cancel_pending, check_exports, exporting, install, open_link, show_save_as, EXPORT_CHANGED,
+    EXPORT_TIMER, OPEN_LINK, SHOW_SAVE_AS,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WriteFailure {
+    NoSpace,
+    AccessDenied,
+    Other,
+}
+
+enum WriteStatus {
+    Writing,
+    Complete,
+    Cancelled,
+    Failed(WriteFailure),
+}
+
+// A second export can be accepted while the first is writing. Never borrow
+// the list across a COM call (including removing a handler in Drop), and
+// keep every unfinished write visible to a reentrant close request.
+fn check_writes<T>(
+    writes: &RefCell<Vec<Rc<T>>>,
+    status: impl Fn(&T) -> WriteStatus,
+) -> Option<WriteFailure> {
+    let current = writes.borrow().clone();
+    let mut failure = None;
+    for write in current {
+        match status(&write) {
+            WriteStatus::Writing => continue,
+            WriteStatus::Complete | WriteStatus::Cancelled => {}
+            WriteStatus::Failed(reason) => {
+                failure.get_or_insert(reason);
+            }
+        }
+        writes.borrow_mut().retain(|item| !Rc::ptr_eq(item, &write));
+    }
+    failure
+}
 
 #[derive(Debug, PartialEq)]
 enum Target {
@@ -124,6 +164,39 @@ fn suggested_name(path: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn close_waits_for_all_exports_and_reports_each_failure_once() {
+        let writes = RefCell::new(vec![Rc::new(1), Rc::new(2), Rc::new(3)]);
+        let check = |id: &i32| {
+            assert!(!writes.borrow().is_empty());
+            match *id {
+                1 => WriteStatus::Cancelled,
+                2 => WriteStatus::Failed(WriteFailure::NoSpace),
+                _ => WriteStatus::Writing,
+            }
+        };
+        assert_eq!(check_writes(&writes, check), Some(WriteFailure::NoSpace));
+        assert_eq!(check_writes(&writes, check), None);
+        assert_eq!(writes.borrow().len(), 1);
+        assert_eq!(check_writes(&writes, |_| WriteStatus::Complete), None);
+        assert!(writes.borrow().is_empty());
+    }
+
+    #[test]
+    fn failed_write_releases_close_guard_and_cancel_is_quiet() {
+        let writes = RefCell::new(vec![Rc::new(())]);
+        assert_eq!(check_writes(&writes, |_| WriteStatus::Cancelled), None);
+        assert!(writes.borrow().is_empty());
+        for error in [WriteFailure::AccessDenied, WriteFailure::Other] {
+            writes.borrow_mut().push(Rc::new(()));
+            assert_eq!(
+                check_writes(&writes, |_| WriteStatus::Failed(error)),
+                Some(error)
+            );
+            assert!(writes.borrow().is_empty());
+        }
+    }
 
     fn classify(url: &str) -> Target {
         target(url, &editor_origin("http://127.0.0.1:1234").unwrap())

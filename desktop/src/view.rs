@@ -78,13 +78,15 @@ fn watch_first_load(webview: &ICoreWebView2) -> WinResult<()> {
         }
         let mut success = BOOL::default();
         if let (Some(sender), Some(args)) = (sender, args) {
-            // An HTTP error page can still finish navigating. Verify that
-            // the editor's deferred scripts actually installed its close API.
+            // Preserve Save Garage's built-in repair screen and boot checks
+            // if an installation is damaged. Reject other HTTP error pages.
             if unsafe { args.IsSuccess(&mut success) }.is_ok()
                 && success.as_bool()
                 && query_bool(
                     &sender,
-                    "typeof window.ViceCityDesktop?.hasUnsavedChanges === 'function'",
+                    "typeof window.ViceCityDesktop?.hasUnsavedChanges === 'function' || \
+                     document.documentElement.dataset.product === 'vicecitysaves' || \
+                     !!document.querySelector('main[data-page-check], [data-boot-card]')",
                     |ready| crate::page_result(ready == Some(true)),
                 )
                 .is_ok()
@@ -149,7 +151,9 @@ impl View {
             settings.SetIsSwipeNavigationEnabled(false)?;
             // Browser shortcuts are separate from editing keys such as Ctrl+C.
             settings.SetAreBrowserAcceleratorKeysEnabled(false)?;
-            settings.SetIsZoomControlEnabled(true)?;
+            // Preserve app-defined zoom in 3D, compare and map views.
+            settings.SetIsZoomControlEnabled(false)?;
+            settings.SetIsPinchZoomEnabled(false)?;
             settings.SetAreDefaultScriptDialogsEnabled(true)?;
             // The editor uses its authenticated HTTP session. No native bridge
             // or additional browser permissions are needed.
@@ -190,7 +194,7 @@ impl View {
     pub fn unsaved(&self, completion: impl FnOnce(Option<bool>) + 'static) -> Result<(), String> {
         query_bool(
             &self.webview,
-            "Boolean(window.ViceCityDesktop?.hasUnsavedChanges())",
+            "window.ViceCityDesktop?.hasUnsavedChanges?.()",
             completion,
         )
         .map_err(|e| e.to_string())

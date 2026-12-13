@@ -31,7 +31,16 @@ def check_host(exe, desktop):
         assert pe.OPTIONAL_HEADER.Subsystem == pefile.SUBSYSTEM_TYPE['IMAGE_SUBSYSTEM_WINDOWS_GUI']
         clr = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR']]
         assert not clr.VirtualAddress and not clr.Size, 'Managed executable installed as the native host'
-        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE'],
+                                               pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT'],
+                                               pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT']])
+        # The private engine's runtime DLLs live under app/. The window host
+        # must run even on machines without the Visual C++ redistributable.
+        imports = {entry.dll.lower() for entry in [*pe.DIRECTORY_ENTRY_IMPORT,
+                   *getattr(pe, 'DIRECTORY_ENTRY_DELAY_IMPORT', [])]}
+        unexpected = {dll for dll in imports if dll.startswith((b'python', b'vcruntime', b'msvcp'))
+                      or dll in (b'mscoree.dll', b'webview2loader.dll')}
+        assert not unexpected, f'Unexpected desktop DLL dependencies: {unexpected}'
         descriptions = {table.entries.get(b'FileDescription') for info in pe.FileInfo for item in info
                         for table in getattr(item, 'StringTable', [])}
         assert b'ViceCitySaves (Rust desktop)' in descriptions, 'Unexpected desktop version resource'
@@ -188,7 +197,7 @@ def check(installer, desktop=None):
         marker = data / 'backup-preservation-check.txt'
         marker.write_text('Keep user data during upgrades and uninstall.', encoding='utf-8')
         (data / 'config.json').write_text('{"autoUpdate": false}', encoding='utf-8')
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('PYTHON', 'SAVEGARAGE_'))}
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('PYTHON', 'SAVEGARAGE_', 'WEBVIEW2_'))}
         env.update(LOCALAPPDATA=str(user), SAVEGARAGE_NO_BROWSER='1',
                    PATH=str(Path(os.environ['SystemRoot']) / 'System32'))
         process = None
@@ -219,6 +228,7 @@ def check(installer, desktop=None):
             report['checks'].append('Every upstream runtime file accounted for; all engine modules and runtime assets present in installed package')
             for path in ['VICECITYSAVES.json', 'LICENSE', 'NOTICE', 'CREDITS.md', 'ui/index.html',
                          'ui/app.js', 'vendor', 'engine/workers', 'licenses/desktop/THIRD-PARTY-NOTICES.txt',
+                         'licenses/desktop/rust/COPYRIGHT-library.html', 'licenses/desktop/rust/licenses',
                          'xbox_cloud/windows/native_storage_broker.ps1']:
                 assert (bundle / path).exists(), path
             assert not list(install.rglob('relay.token')), 'Official upstream credentials must not ship.'
@@ -326,17 +336,26 @@ def check(installer, desktop=None):
             checks, metrics = check_desktop(exe, base, env, version)
             report['checks'].extend(checks)
             report['desktop'].update(metrics)
+            settings = data / 'settings.json'
+            saved = settings.read_bytes()
+            preferences = json.loads(saved)
+            assert preferences['format'] == 'ViceCitySaves/appearance/1'
+            assert preferences['settings']['vicecitysaves:waterfront'] == 'daybreak'
+            assert 'save-garage-platform' not in preferences['settings']
             setup()
             assert exe.is_file() and engine.is_file() and marker.read_text(encoding='utf-8').startswith('Keep user data')
+            assert settings.read_bytes() == saved
             report['checks'].append('Reinstallation preserves existing user data')
             check_legacy_upgrade(setup, bundle, engine)
             assert check_host(exe, desktop)['sha256'] == report['desktop']['sha256']
             assert marker.read_text(encoding='utf-8').startswith('Keep user data')
+            assert settings.read_bytes() == saved
             report['checks'].append('Simulated 1.1.1 upgrade removes old desktop libraries and keeps unrelated files')
             subprocess.run([str(install / 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'],
                            env=env, check=True, timeout=120)
             assert not exe.exists() and not engine.exists()
             assert marker.exists() and (data / 'config.json').exists()
+            assert settings.read_bytes() == saved
             report['checks'].append('Uninstall removes the app and preserves user files and settings')
         finally:
             if process is not None and process.poll() is None:

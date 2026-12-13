@@ -35,6 +35,7 @@ use windows::{
         },
         UI::{
             HiDpi::{GetDpiForSystem, GetDpiForWindow},
+            Input::KeyboardAndMouse::EnableWindow,
             WindowsAndMessaging::*,
         },
     },
@@ -92,6 +93,7 @@ struct Desktop {
     inbox: Inbox,
     visible: Cell<bool>,
     closing: Cell<bool>,
+    quit_after_export: Cell<bool>,
     generation: Cell<u64>,
     attempt: RefCell<Option<Check>>,
     error: RefCell<Option<String>>,
@@ -134,6 +136,7 @@ impl Desktop {
                     self.finish(Some("The editor page did not initialize.".into()));
                     return;
                 }
+                Event::Quit => self.request_close(true),
                 Event::Stopped(why) => {
                     self.finish(Some(why));
                     return;
@@ -148,8 +151,29 @@ impl Desktop {
         }
     }
 
-    fn request_close(&self) {
-        if self.closing.replace(true) {
+    fn wait_for_export(&self, editor_quit: bool) -> bool {
+        if !navigation::exporting() {
+            return false;
+        }
+        if editor_quit {
+            // The service has already exited. Wait for WebView2 to flush the
+            // bytes before taking the final settings snapshot.
+            self.quit_after_export.set(true);
+        } else if !self.quit_after_export.get() {
+            unsafe {
+                MessageBoxW(
+                    Some(self.hwnd),
+                    w!("Wait for your file to finish exporting before closing ViceCitySaves."),
+                    w!("Export in progress"),
+                    MB_OK | MB_ICONINFORMATION,
+                );
+            }
+        }
+        true
+    }
+
+    fn request_close(&self, editor_quit: bool) {
+        if self.wait_for_export(editor_quit) || (self.closing.replace(true) && !editor_quit) {
             return;
         }
         if !self.visible.get() {
@@ -160,14 +184,25 @@ impl Desktop {
         self.generation.set(id);
         self.attempt.replace(Some(Check {
             id,
+            // The in-page Quit action already confirmed and closed the engine.
+            // Keep the same bounded settings snapshot on either exit path.
+            running: editor_quit.then_some(false),
+            dirty: editor_quit.then_some(false),
             ..Check::default()
         }));
-        let timer = unsafe { SetTimer(Some(self.hwnd), CHECK, 3000, None) };
-        let _ = self.worker.check(id);
-        let inbox = self.inbox.clone();
-        let _ = self
-            .view
-            .unsaved(move |answer| inbox.send(Event::Edits(id, answer)));
+        // Do not accept another edit between the asynchronous state check
+        // and its decision. Keep the UI thread pumping both replies.
+        let timer = unsafe {
+            let _ = EnableWindow(self.hwnd, false);
+            SetTimer(Some(self.hwnd), CHECK, 3000, None)
+        };
+        if !editor_quit {
+            let _ = self.worker.check(id);
+            let inbox = self.inbox.clone();
+            let _ = self
+                .view
+                .unsaved(move |answer| inbox.send(Event::Edits(id, answer)));
+        }
         let inbox = self.inbox.clone();
         if preferences::snapshot(self.view.webview(), &self.origin, move |data| {
             inbox.send(Event::Settings(id, data));
@@ -203,8 +238,13 @@ impl Desktop {
         };
         unsafe {
             let _ = KillTimer(Some(self.hwnd), CHECK);
+            let _ = EnableWindow(self.hwnd, true);
         }
         let preferences = self.attempt.take().and_then(|check| check.preferences);
+        if self.wait_for_export(self.quit_after_export.get()) {
+            self.closing.set(false);
+            return;
+        }
         let ask = |title, text| unsafe {
             MessageBoxW(
                 Some(self.hwnd),
@@ -246,6 +286,15 @@ impl Desktop {
     }
 }
 
+fn export_update(hwnd: HWND) {
+    navigation::check_exports(hwnd);
+    if let Some(app) = current() {
+        if !navigation::exporting() && app.quit_after_export.replace(false) {
+            app.request_close(true);
+        }
+    }
+}
+
 /// Windows owns the pointers in DPI and minimum-size messages for the duration
 /// of this callback. All other inputs are immutable values or opaque handles.
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -283,7 +332,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         }
         WM_CLOSE => {
             if let Some(app) = current() {
-                app.request_close();
+                app.request_close(false);
             } else {
                 let _ = DestroyWindow(hwnd);
             }
@@ -296,6 +345,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             if let Some(app) = current() {
                 match wp.0 {
                     CHECK => app.decide(true),
+                    navigation::EXPORT_TIMER => export_update(hwnd),
                     STARTUP if !app.visible.get() => {
                         app.finish(Some("Timed out waiting for the editor.".into()))
                     }
@@ -307,6 +357,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let _ = DestroyWindow(hwnd);
             }
         }
+        navigation::EXPORT_CHANGED => export_update(hwnd),
         navigation::OPEN_LINK => navigation::open_link(hwnd),
         navigation::SHOW_SAVE_AS => navigation::show_save_as(hwnd),
         WAKE => {
@@ -431,6 +482,7 @@ fn window_loop(hwnd: HWND, base: &Path) -> Result<(), String> {
         inbox,
         visible: Cell::new(false),
         closing: Cell::new(false),
+        quit_after_export: Cell::new(false),
         generation: Cell::new(0),
         attempt: RefCell::new(None),
         error: RefCell::new(None),
@@ -507,7 +559,7 @@ fn log(message: &str) {
 pub fn startup_error(error: &str) {
     log(error);
     let message = HSTRING::from(format!(
-        "ViceCitySaves could not open its window. Check that Microsoft Edge WebView2 is installed, then run setup again. Your saves and backups are kept separately.\n\nStartup details: {}",
+        "ViceCitySaves could not open its window. Update the Microsoft Edge WebView2 Runtime, then run setup again. Your saves and backups are kept separately.\n\nStartup details: {}",
         backend::log_path().display()));
     unsafe {
         MessageBoxW(None, &message, TITLE, MB_OK | MB_ICONERROR);

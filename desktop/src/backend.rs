@@ -149,6 +149,10 @@ impl Backend {
         self.child.as_mut().is_some_and(|child| !exited(child))
     }
 
+    pub fn exit_status(&mut self) -> Option<std::process::ExitStatus> {
+        self.child.as_mut()?.try_wait().ok().flatten()
+    }
+
     pub fn state(&self) -> Result<Value, String> {
         self.read_state(REQUEST_TIMEOUT)
     }

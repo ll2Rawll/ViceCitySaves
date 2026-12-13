@@ -201,6 +201,17 @@ fn source_engine_cookie_quit_and_lifeline() {
     assert!(wait_for_exit(child));
     assert!(child.wait().unwrap().success());
     assert!(!second.is_alive());
+    let mut editor_quit = spawn();
+    assert!(editor_quit.wait_ready(|| false).unwrap());
+    assert_eq!(editor_quit.exit_status(), None);
+    editor_quit.request(Request::Quit, REQUEST_TIMEOUT).unwrap();
+    assert!(wait_for_exit(editor_quit.child.as_mut().unwrap()));
+    assert!(editor_quit.exit_status().unwrap().success());
+    let mut crash = spawn();
+    assert!(crash.wait_ready(|| false).unwrap());
+    crash.child.as_mut().unwrap().kill().unwrap();
+    assert!(wait_for_exit(crash.child.as_mut().unwrap()));
+    assert!(!crash.exit_status().unwrap().success());
     let output = fs::read_to_string(log).unwrap();
     assert!(!output.contains(token) && !output.contains(backend.origin()));
     fs::remove_dir_all(data).unwrap();

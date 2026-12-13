@@ -2,6 +2,12 @@ name: Windows installer
 
 on:
   workflow_dispatch:
+    inputs:
+      compare_previous:
+        description: 'Run desktop packaging and benchmark a real 1.1.1 upgrade on this disposable runner'
+        required: false
+        type: boolean
+        default: false
   push:
     tags: ['v*']
   pull_request:
@@ -72,10 +78,12 @@ jobs:
       - name: Verify desktop and engine packaging
         run: python -m pytest -q tests/test_rust_desktop.py
       - name: Editor controls, startup and accessibility checks
+        if: github.event_name != 'workflow_dispatch' || !inputs.compare_previous
         run: >-
           python -m pytest -q tests/test_ui_controls.py tests/test_boot_check_157.py
           tests/test_appearance.py tests/test_colourvision.py tests/test_teleport.py::Page
       - name: Launcher and save-engine regression checks
+        if: github.event_name != 'workflow_dispatch' || !inputs.compare_previous
         shell: cmd
         run: |
           python -m unittest discover -s tests -p test_windows_launcher.py -v
@@ -88,6 +96,7 @@ jobs:
           if errorlevel 1 exit /b 1
           python -m pytest tests/test_custom_ammo.py tests/test_edit_order.py tests/test_stash_bank_ammo.py tests/test_vicecity_vehicles.py tests/test_streetbuilds.py tests/test_bmxbuilds.py tests/test_afterhours_looks.py tests/test_vehicle_underglow.py tests/test_vehicle_fuel.py tests/test_garage_upgrades.py tests/test_garage_mergecars_156.py tests/test_partswap_155.py tests/test_garage_mods_force_156.py tests/test_garage_carstudio_157.py tests/test_garage_studiolists_157.py tests/test_garage_studiomerge_157.py tests/test_garage_studioparity_157.py tests/test_garage_standout_pick_157.py tests/test_garage_trunks.py tests/test_garage_trunks_add_157.py tests/test_garage_trunks_exp_157.py tests/test_garage_mods_157.py tests/test_holopaint_157.py tests/test_garage_plates_157.py tests/test_garage_handling_157.py tests/test_encfirst_157.py tests/test_diskfull_157.py tests/test_diskfull2_157.py tests/test_queuewait_253.py -q
       - name: Save Garage 1.58 through 1.60.1 regression checks
+        if: github.event_name != 'workflow_dispatch' || !inputs.compare_previous
         run: >-
           python -m pytest -q
           tests/test_bodysliders_158.py tests/test_bodysliders_1591.py
@@ -99,6 +108,7 @@ jobs:
           tests/test_pcport_1601.py tests/test_removesave_1601.py
           tests/test_signinsave_1601.py tests/test_internalopen_1601.py
       - name: Xbox cloud and save delivery regression checks
+        if: github.event_name != 'workflow_dispatch' || !inputs.compare_previous
         shell: python
         run: |
           import subprocess, sys
@@ -108,6 +118,22 @@ jobs:
       - name: Build, install, launch, upgrade and uninstall
         shell: cmd
         run: scripts\build_windows.bat
+      - name: Measure first and repeat launches before and after upgrading
+        if: github.event_name == 'workflow_dispatch' && inputs.compare_previous
+        shell: pwsh
+        run: |
+          $old = "build_out/ViceCitySaves-1.1.1-windows-x64-setup.exe"
+          Invoke-WebRequest -Uri "https://github.com/ll2Rawll/ViceCitySaves/releases/download/v1.1.1/ViceCitySaves-1.1.1-windows-x64-setup.exe" -OutFile $old
+          if ((Get-FileHash $old).Hash -ne "1598c562d7f86fdeb103d0caf7b030d59d09bad1a5eae3093dfb68a3db5b5a39") { throw "Unexpected previous installer" }
+          $current = (Get-ChildItem build_out/release/*.exe).FullName
+          python scripts/benchmark_windows_desktop.py --previous $old --installer $current
+      - name: Save Windows comparison
+        if: github.event_name == 'workflow_dispatch' && inputs.compare_previous
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-desktop-comparison
+          path: build_out/desktop-comparison.json
+          if-no-files-found: error
       - name: Record checksums
         shell: python
         run: |
