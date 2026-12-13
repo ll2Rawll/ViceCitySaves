@@ -1,6 +1,6 @@
 # ViceCitySaves screenshots
 
-The home and comparison captures show ViceCitySaves 1.1.0 on 13 December 2026. The other component captures show 1.0.0. The Windows platform choices were enabled in a local Chromium session. The narrow layout is a window-size check.
+The home screen captures show 1.1.1. The comparison viewers were captured on the 1.1.0 build on 13 December 2026. The other component captures show 1.0.0. The Windows platform choices were enabled in a local Chromium session. The narrow layout is a window-size check.
 
 | File | What it shows |
 |---|---|

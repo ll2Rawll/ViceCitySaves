@@ -169,6 +169,7 @@
   addEventListener('storage', e => {
     if (e.key === pref || e.key === null) { preference = modes.includes(e.newValue) ? e.newValue : 'full'; reflect(); }
   });
+  let openedAt = 0;
   function dismiss(restore) {
     popup.hidden = true;
     launcher.setAttribute('aria-expanded','false');
@@ -176,6 +177,7 @@
   }
   launcher.addEventListener('click', () => {
     if (!popup.hidden) { dismiss(true); return; }
+    openedAt = scrollY;
     popup.hidden = false;
     launcher.setAttribute('aria-expanded','true');
     position();
@@ -206,7 +208,11 @@
     if (!popup.hidden && !popup.contains(e.target) && !launcher.contains(e.target)) dismiss(false);
   }, true);
   addEventListener('resize',position);
-  addEventListener('scroll',() => { if (!popup.hidden) dismiss(false); },{passive:true});
+  // Focusing a button above the viewport can deliver a queued scroll event
+  // after the click. Dismiss only for a change since the menu was opened.
+  addEventListener('scroll', () => {
+    if (!popup.hidden && scrollY !== openedAt) dismiss(popup.contains(document.activeElement));
+  }, {passive:true});
 
 })();
 

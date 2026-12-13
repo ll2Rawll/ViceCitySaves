@@ -1,13 +1,13 @@
 # Windows installer
 
-## Update to v1.1.0
+## Update to v1.1.1
 
-Close ViceCitySaves and download **ViceCitySaves-1.1.0-windows-x64-setup.exe** from the [v1.1.0 release](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v1.1.0). Run setup over your existing installation. You can update directly from v0.9.0. The speaker button beside search mutes the new interface sounds. The installer includes the [Save Garage 1.60.1 engine](UPSTREAM-1.60.1-INTEGRATION.md).
+Close ViceCitySaves and download **ViceCitySaves-1.1.1-windows-x64-setup.exe** from the [v1.1.1 release](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v1.1.1). Run setup over your existing installation. You can update directly from v0.9.0. The speaker button beside search mutes the new interface sounds. The installer includes the [Save Garage 1.60.1 engine](UPSTREAM-1.60.1-INTEGRATION.md).
 
 Windows may show an unknown publisher because the installer is unsigned. To check the download, run the following in PowerShell from the download folder and compare the hash to the matching filename in the release's `SHA256SUMS.txt`.
 
 ```powershell
-Get-FileHash .\ViceCitySaves-1.1.0-windows-x64-setup.exe -Algorithm SHA256
+Get-FileHash .\ViceCitySaves-1.1.1-windows-x64-setup.exe -Algorithm SHA256
 ```
 
 ## Requirements and data

@@ -164,6 +164,14 @@ with sync_playwright() as p:
     assert page.evaluate('coastNotes') == 0
     speaker.click()
     assert page.evaluate('coastNotes') == 2
+    # A queued scroll from bringing the toolbar into view can arrive after
+    # the menu opens. A subsequent actual change of scroll position closes it.
+    page.locator('#coast-motion').click()
+    page.evaluate("window.dispatchEvent(new Event('scroll'))")
+    expect(page.locator('#coast-options')).to_be_visible()
+    page.evaluate("scrollBy({top:80, behavior:'instant'})")
+    expect(page.locator('#coast-options')).to_be_hidden()
+    page.evaluate("scrollTo({top:0, behavior:'instant'})")
     check_motion(page)
     # Details remain genuinely progressive and all seven capability dialogs work.
     expect(page.locator('#vc-connect')).not_to_be_visible()
