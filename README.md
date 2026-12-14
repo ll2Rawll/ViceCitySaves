@@ -26,7 +26,7 @@ Pick **Daybreak**, **Sunset** or **Midnight** on the waterfront. Use the motion 
 
 You can restore selected Xbox saves from older downloads, preview a build on multiple cars, edit saved outfits in the Wardrobe preview and export progress to CSV or JSON. On Windows, **Open a save file from this computer** is available alongside the console choices. Some screens still show the [Save Garage engine version](VICECITYSAVES.json). The editor and engine use separate version numbers.
 
-[Release notes](docs/releases/v1.2.5.md) · [Engine update](docs/UPSTREAM-1.61.0-INTEGRATION.md) · [Windows setup](docs/WINDOWS-INSTALLER.md)
+[Watch the save animation with sound](https://ll2rawll.github.io/ViceCitySaves/assets/save-1.2.5.mp4) · [Release notes](docs/releases/v1.2.5.md) · [Engine update](docs/UPSTREAM-1.61.0-INTEGRATION.md) · [Windows setup](docs/WINDOWS-INSTALLER.md)
 
 Keep an original backup. This fork still needs independent testing on physical consoles, especially for experimental vehicle and character edits.
 
