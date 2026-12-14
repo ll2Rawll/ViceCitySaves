@@ -49,3 +49,39 @@ def test_keep_prior_edits_and_header_when_exporting_an_upgraded_xbox_slot():
     assert retained['spotId'] == bike['spotId']
     assert_glow(saved, retained)
     assert inventory['fuel'] == {'full': 1, 'skipped': 1, 'ready': 0}
+
+
+def test_161_missions_and_protection_keep_fork_lighting_on_xbox_export():
+    """Read chapter progress and combine vehicle changes on an existing Xbox slot."""
+    import missions
+    import tasks
+
+    code = list(synth.sections(empty_garage()).items())
+    history = {tasks.K_RECORDS: [{tasks.K_ID: 0x62131f35, tasks.K_TYPE: 1}]}
+    completion = section(SCRIPT, tasks.SEC_COMPLETION, {tasks.SCRIPT_INNER: history})
+    start = jsav_like(code, [(tasks.SEC_COMPLETION, completion)])
+    slot = 'SARC0002'
+    original = xbox_of(start, slot=slot)
+    opened, _ = xboxsave.decode(original, KEYS)
+    progress = missions.read(opened)
+    assert progress['known'] and progress['chapters'][0]['done'] == 1
+    assert progress['missions'][0]['done']
+    add = {'model': '2189d250', 'spot': free_spot(opened), 'record': 'donor',
+           'purpleUnderglow': True, 'bulletproof': 'stack'}
+    changed, _ = savedit.apply(opened, {'garage': {'experimental': True, 'add': [add], 'refuelAll': True}})
+    exported = platforms.make_asav(changed, KEYS, slot, container=original, original=opened)
+    assert xboxsave.parse_header(exported).checksum_ok
+    saved, _ = xboxsave.decode(exported, KEYS)
+    assert missions.read(saved) == progress
+    data = garage.read(saved)
+    vehicle, = data['vehicles']
+    assert_glow(saved, vehicle)
+    assert vehicle['protectionStacked']
+    assert data['fuel']['full'] == 1
+    reset = {'experimental': True, 'bulletproof': [{'key': vehicle['key'], 'on': False}],
+             'underglow': [{'key': vehicle['key'], 'purple': False}]}
+    cleared, _ = garage.apply(saved, reset)
+    vehicle, = garage.read(cleared)['vehicles']
+    assert not vehicle['protection']
+    assert_glow(cleared, vehicle, expected=False)
+    assert missions.read(cleared) == progress

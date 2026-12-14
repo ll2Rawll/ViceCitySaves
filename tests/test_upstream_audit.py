@@ -12,14 +12,16 @@ spec.loader.exec_module(audit)
 
 def test_current_runtime_is_complete():
     report = audit.audit()
-    assert report['upstreamVersion'] == '1.60.1'
-    assert report['upstreamCommit'] == '4232e85db6fc4a2ecd35e8611f61f68902dd7c8b'
-    assert report['baselineFiles'] == 813
+    assert report['upstreamVersion'] == '1.61.0'
+    assert report['upstreamCommit'] == 'bed8c3cf53f43b9955e6d86010736a033fb7604d'
+    assert report['baselineFiles'] == 821
     assert report['unchangedFiles'] + report['reviewedChanges'] == report['baselineFiles']
     assert report['missingFiles'] == report['removedDefinitions'] == []
     assert {'xbox_cloud.controller', 'xbox_cloud.uploads', 'xboxsave'} <= set(report['engineModules'])
     assert {'buildpreset', 'mmhq', 'invslots', 'npcdress', 'removedsaves', 'sendtool', 'stdfds', 'pagecheck'} <= set(report['engineModules'])
     assert {'engine/bodysliders.json', 'ui/appearance.js', 'ui/colour-vision.js', 'ui/i18n/zh-TW.json'} <= set(report['files'])
+    assert {'keepawake', 'missionbios', 'missionbios_gtabase', 'missions', 'privports', 'vodka'} <= set(report['engineModules'])
+    assert {'ui/npcfaces.js', 'ui/wardrobe/viewer-npc.js'} <= set(report['files'])
     # A complete upstream tree alone does not guarantee the fork features ship.
     fork_modules = {'afterhourslooks', 'bmxbuilddata', 'desktop_shell', 'desktop_startup',
                     'streetbuilddata', 'streetbuilds', 'vehiclefuel', 'vehicleunderglow',

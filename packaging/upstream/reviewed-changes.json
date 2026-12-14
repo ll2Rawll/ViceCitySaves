@@ -1,22 +1,22 @@
 {
   "engine/app.py": {
-    "sha256": "b57eac340b5c7abde0bed31a330eb2e41f30a3c48fad16948d58e82c9cc72b47",
+    "sha256": "10a3603aa0b739e4fc8d1ff3ba8250689ae7180984b4d0a26b71f2ee7cca3081",
     "reason": "Fork branding, data path, Windows lifecycle, custom inventory/vehicle and outfit routes; upstream operations retained."
   },
   "engine/copyedits.py": {
-    "sha256": "8c744f4e21c907407bc1c003247796e1922e270c14edd31f225cb2dbdc7b5f30",
+    "sha256": "227ad49c075172c7cde7cb3cb3ff1ffc99a52e81362312183bfdad62565ac62a",
     "reason": "BuckMe and explicit custom ammo counts preserved through copying edits."
   },
   "engine/garage.py": {
-    "sha256": "591cab1318aef3e5417f57f709c51e393f73d40e68314c080ad3dd8009776277",
-    "reason": "Fork vehicle builders, wheel safeguards, underglow and fuel supported alongside 1.60.1 studio edits and record repair."
+    "sha256": "b863670849ec15cc3ea256d4fe1680e556805a544692e519cd3e0f32878e8ad0",
+    "reason": "Fork vehicle builders, wheel safeguards, underglow and fuel supported alongside 1.61.0 studio edits and record repair."
   },
   "engine/main.py": {
     "sha256": "69c4d3caa5271b194358a99162fe5476ad3f27234fc31d38c414d426c3fecf63",
     "reason": "Packaged Windows desktop entry point preserving startup repair, source and worker modes."
   },
   "engine/moddedlooks.py": {
-    "sha256": "1f64a9db992c6ab4f319f208dd575449a5e9aa3b81fee35982b6b2a81541de04",
+    "sha256": "716928276668e7baaeb5fa7aed5468e2e8389fea9fe2c4fd57884b5a3d25e1c5",
     "reason": "Fork After Hours saved outfit catalogue integration."
   },
   "engine/money.py": {
@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "830be43930bb5eab22aab7eb867db8a60ca484eb182350e2f1de831a2d95f289",
-    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.60.1. Xbox actions stay in the saved-edits tray."
+    "sha256": "acba7293d9b96a26b5a3b445b3a6de478f76aa70d8a9c4c10ce3da48c5ffef1a",
+    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.61.0. Xbox actions stay in the saved-edits tray."
   },
   "ui/garage3d.js": {
     "sha256": "d5089f58c2b1cee2e5136a62b15bee512c0d24cf4ae75fd5e7e2c3efdb24a3bb",
@@ -56,63 +56,63 @@
     "reason": "Keep the ViceCitySaves Save Studio window title when switching languages. The translation mechanism is unchanged."
   },
   "ui/i18n/ar.json": {
-    "sha256": "f9e120b446d5fd7feb12a1dba32560d36226b80bf5f0384545ccb4c5c99f891f",
+    "sha256": "c5c5f6a16173972eebcf48505f590af6d06d6eefca6d98d54602780ab0cb6bca",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/de.json": {
-    "sha256": "2b598908cc6c74cd502400110e8aaea8616082c73b4ec5bdedb057825d2217c9",
+    "sha256": "baebff7b462b805a5178c06247a235ac91b3ff6a35525ae6c2ebfa6eb32eab7c",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/es.json": {
-    "sha256": "b069c3d796325368342d69d14f672ab856465c67449adaf0361f349d853958b2",
+    "sha256": "1acf0526d40e40d8f8e4fb85f22cf18c478cacf2c9597de094d7f14d8f929fd4",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/fr.json": {
-    "sha256": "d941c15dd8cb15c69563918ffd60b45bb7fbfbe00b4c88cfd4bae10133ae5ce3",
+    "sha256": "0b7de363a151b00b727ef45525ac259718498392d71bbbd21df00c75fab86391",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/it.json": {
-    "sha256": "a318f811b3828b048177d5758004045e86d2a5144e2bec665626c022d7bb8a96",
+    "sha256": "c20ff17f5caa00fe46dce601fb74a5302ba6b612230c8059202f156db8ae32b8",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/ja.json": {
-    "sha256": "6802d6ec31361ce0d552c8a2d05ce549083d6ac54d006bc5aea15a7618f40f9b",
+    "sha256": "86716e6c0cc265392037ae607a2a68eb18164507e300ce1ac1919032ab4ec219",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/ko.json": {
-    "sha256": "c7d704fe04d35208cf4b53b324a6a2fff248ea19a5c31aa8aa0935244ab6fda8",
+    "sha256": "03672c66b9752d1625cedaad5f10f41baaba1709df8d3b6ca7a01d3ea130d420",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/nl.json": {
-    "sha256": "36d53195b40f32b4e28b44dbf5e319a3d6039a2b3de3ca3d123128b0ba63d97d",
+    "sha256": "98af9e8f3d9362ea2cbcc9a9c7a87e78bde721d07782c474a61a40327f2aae40",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/pl.json": {
-    "sha256": "838d446435b61d707584777a2cd64245d4f5b5a20dba969ae41b12d03aac23c6",
+    "sha256": "282ac3a9d90ce5720437a080455892ffb03850a87c2599f072f46c561003b9e2",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/pt-BR.json": {
-    "sha256": "5e866dba38c6772df1aceeb90cf6caed95cf9c3f3761a76795849dc9103db5fd",
+    "sha256": "987a336aab9fbf0e6167a43597a46f4a3a31ea5c922288aa9fb1580cb076b7c7",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/ru.json": {
-    "sha256": "7952580f958f74be81921dafbab1f31e400356c2606d4ddc53fcb8b3afb66858",
+    "sha256": "dbaeb81f8a51a25d4fc89c63279f4fb8debe404360593b68769c88908421fd41",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/tr.json": {
-    "sha256": "a7a20210b8fc05daad7414e820a0beb42ae8ec2066c8e153637cd3d8eca677c6",
+    "sha256": "bc3adb19132fe4a122bcc2ec81bb5b7ee5df5134b85b62de2ea4e9c1c573e522",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/zh-CN.json": {
-    "sha256": "93b180f33cd49822efde9bf72c3d673846b8d446d859a4a43fe10fcfd83cf0e4",
+    "sha256": "6debce66e6175daff14e2e1eb3c14a132da714fb8f0c23e37364a1e1e1a4c5b8",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/i18n/zh-TW.json": {
-    "sha256": "052de3b5b341aa5898eee3c34b6c9618597884bd63226d6ef3bcf919d05a2eff",
+    "sha256": "296b0c46245096242125c8f0158a25bedbdacfa04c941a56ac70172b0d9573ed",
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/index.html": {
-    "sha256": "6e3fab73860ae2629d8d644dfdf39c9662c501210e8d4d819a96811754840916",
+    "sha256": "10ff230c32035c2945dce4f320892e18cf7349752792e48375fee292cc466cb6",
     "reason": "Coast header, motion preferences and interface sound switch, local assets, styles and script entry points. Upstream app and editor modules retained."
   },
   "ui/map3d/data.js": {
@@ -120,11 +120,11 @@
     "reason": "Trailing blank line removed; runtime content unchanged."
   },
   "ui/platform-choice.js": {
-    "sha256": "577726e0e90d18fb3f2afe6d53ad2d7fb87e95f5c775e8291244df7d98e36e1c",
+    "sha256": "6552248042d245463aa1ffec49e384337d62135cdb54fda3cb6e64b23c01f5c1",
     "reason": "Replace the Windows console-choice heading with Save Studio artwork and local-file instructions. Platform selection, storage and callbacks are unchanged."
   },
   "ui/styles.css": {
-    "sha256": "bd97b3eb603749f262d1000cc251fd104e8036c27e014f1fc853c78500894db1",
+    "sha256": "4a99ac3bed1e962bdd7c1f53111d6af04d0073d0fecb05011a0bd5bbfab27c9c",
     "reason": "Fork appearance and compact layout; upstream styles retained."
   },
   "ui/xbox-cloud.css": {

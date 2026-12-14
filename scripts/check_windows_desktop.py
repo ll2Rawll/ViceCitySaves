@@ -198,7 +198,12 @@ def check_editor_controls(page, cash):
             expect(task).to_have_attribute('data-sub', sub)
     for section in controls['moreTools']:
         expect(page.locator(f'[data-act="tab"][data-tab="{section}"]').first).to_be_visible()
-    page.locator('#task-money').click()
+    page.locator('.tool-row [data-tab="missions"]').click()
+    expect(page.locator('#ms-tab-1 .ms-stop-c b')).to_have_text('1', timeout=15000)
+    page.locator('#ms-tab-2').click()
+    expect(page.locator('#ms-ch')).to_have_attribute('aria-labelledby', 'ms-tab-2')
+    assert not page.evaluate('window.ViceCityDesktop.hasUnsavedChanges()')
+    page.locator('[data-edit-nav] [data-tab="money"]').click()
     for section in controls['sections']:
         expect(page.locator(f'[data-edit-nav] [data-act="tab"][data-tab="{section}"]')).to_be_visible()
     # Even a horizontally scrolled editor index must be reachable by keyboard.
@@ -448,7 +453,8 @@ def check_desktop(exe, base, env, version):
         metrics = process_metrics(exe, psutil.Process(process.pid), engine)
         metrics['launchToChooserMs'] = ready_ms
         checks.append('One native window host without Python or CLR owns a separate engine and embedded WebView2')
-        checks.append('The Windows console chooser also offers opening a save directly from this computer')
+        page.locator('.sgpm-vodka[data-act="vodka-pick"]').wait_for(timeout=15000)
+        checks.append('The Windows chooser offers both consoles, local files and VODKA')
         screenshot(page, hwnd, 'windows-chooser.png')
         page.locator('[data-sgpm-choice="playstation"]').click()
         page.locator('.vc-open-save[data-act="open-local-pick"]').wait_for(timeout=30000)
@@ -478,7 +484,15 @@ def check_desktop(exe, base, env, version):
         sys.path[:0] = [str(ROOT / 'tests'), str(ROOT / 'engine')]
         import money
         from test_platforms import money_jsav
-        sample = money_jsav()
+        import synth
+        import tasks
+        from test_xboxsave import SCRIPT, jsav_like, section
+        # Exercise Missions in the installed app with one completed story record.
+        sections = synth.sections(money_jsav())
+        ledger = sections.pop(money.SEC_LEDGER)
+        history = {tasks.K_RECORDS: [{tasks.K_ID: 0x62131f35, tasks.K_TYPE: 1}]}
+        story = section(SCRIPT, tasks.SEC_COMPLETION, {tasks.SCRIPT_INNER: history})
+        sample = jsav_like(list(sections.items()), [(money.SEC_LEDGER, ledger), (tasks.SEC_COMPLETION, story)])
         source = base / 'SARC0003'
         source.write_bytes(sample)
         # Exercise the editor's real file input and platform detection.
@@ -489,6 +503,7 @@ def check_desktop(exe, base, env, version):
         money_input = check_editor_controls(page, cash)
         wait_js(page, "fetch('/api/state').then(r=>r.json()).then(s=>s.job.status==='done')")
         screenshot(page, hwnd, 'windows-editor.png')
+        checks.append('Missions reads the synthetic completion record and switches chapters without staging edits')
         checks.append('The dashboard and editor index expose every original section. Review and Save apply the cash edit')
         check_export(page, process.pid, source, sample)
         checks.append('Native Save As suggests the extensionless slot name. Cancel writes no file and Save exports exact bytes without changing the original')

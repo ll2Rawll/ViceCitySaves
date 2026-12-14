@@ -13,6 +13,19 @@
 #main .sgpm > .st3-head, #main .sgpm-other > .other-save { grid-column: 1 / -1; }
 #main .sgpm-platforms { grid-column: span 2; gap: var(--tf-gap); margin: 0; align-items: stretch; }
 #main .sgpm-other { display: contents; }
+/* Keep the local-file and VODKA actions beside the consoles. Help and
+   expandable pickers occupy their own rows at every text size. */
+#main .sgpm-other > .sgpm-xnote { grid-column: 1 / -1; color: var(--coast-muted); }
+#main .sgpm-choice .sgpm-sub { font-size: .92rem; }
+#main .sgpm-choice.sgpm-local.sgpm-vodka { --tf-ink: color-mix(in srgb, #bd96ff 68%, var(--coast-text)); }
+@media (min-width: 52.01rem) {
+  #main > .sgpm:has(.sgpm-vodka) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #main .sgpm-other > .sgpm-vodka { grid-column: 4; grid-row: 2; }
+}
+@media (min-width: 52.01rem) and (max-width: 69rem) {
+  #main > .sgpm:has(.sgpm-vodka) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #main .sgpm-other > .sgpm-vodka { grid-column: 2; grid-row: 3; }
+}
 #main .sgpm-choice {
   --tf-ink: color-mix(in srgb, #579aff 58%, var(--coast-text));
   position: relative;

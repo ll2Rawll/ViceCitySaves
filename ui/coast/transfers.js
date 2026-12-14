@@ -8,6 +8,27 @@
   // Decorative only. The native buttons still own choice, focus and narration.
   // Separate the controllers, files and lights so each can move independently.
   const drawings = {
+    vodka: `
+      <defs>
+        <linearGradient id="tf-screen" x1="0" y1="0" x2="0.2" y2="1">
+          <stop stop-color="#583bb1"/><stop offset=".55" stop-color="#fd7bae"/><stop offset="1" stop-color="#ffc976"/>
+        </linearGradient>
+      </defs>
+      <g class="tf-body">
+        <path fill="#7368bc" stroke="#c6bdff" d="m55 51 12-3v23l19 5-27 7-22-6 18-5Z"/>
+        <path fill="#1e1a3d" stroke="#d8cbff" d="m12 21 83-18 5 4v48L17 75l-5-3Z"/>
+        <path fill="url(#tf-screen)" stroke="#896eef" d="m19 24 76-16v42L19 69Z"/>
+        <ellipse fill="#fff2bc" cx="58" cy="36" rx="11" ry="10"/>
+        <path fill="#2e1c57" d="M19 54l7-2V37l7-2v14l7-2v-7l6-2v8l17-4v-9l5-1V20l6-1v21l5-1V25l7-2v14l9-2v15L19 69Z"/>
+        <path class="tf-led" stroke="#8ffcfe" stroke-width="2" d="m24 62 65-15"/>
+      </g>
+      <g class="tf-pad">
+        <path fill="#433475" stroke="#d6cbff" d="m87 34 19-5 17 6v38l-20 6-16-7Z"/>
+        <path fill="#171632" stroke="#ab93ec" d="m103 40 20-5v38l-20 6Z"/>
+        <path stroke="#c8b9fe" d="m107 46 12-3m-12 6 12-3"/>
+        <ellipse stroke="#fa9eea" stroke-width="3" cx="113" cy="63" rx="6" ry="7"/>
+        <path class="tf-led" stroke="#97ffff" stroke-width="2" d="M90 41v26"/>
+      </g>`,
     playstation: `
       <defs>
         <linearGradient id="tf-shell" x2=".85" y2="1">
@@ -251,7 +272,8 @@
     if (choice) {
       illustrate(choice.querySelector('[data-sgpm-choice="playstation"]'), 'playstation');
       illustrate(choice.querySelector('[data-sgpm-choice="xbox"]'), 'xbox');
-      illustrate(choice.querySelector('.sgpm-local'), 'local');
+      illustrate(choice.querySelector('.sgpm-local[data-act="open-local-pick"]'), 'local');
+      illustrate(choice.querySelector('.sgpm-vodka'), 'vodka');
       if (changed) reveal(choice.querySelectorAll('.sgpm-choice'));
     }
     if (changed) reveal(main.querySelectorAll('.st3-steps > .how > li, .sgxb-about li, .sgxb-saves > .save'));
