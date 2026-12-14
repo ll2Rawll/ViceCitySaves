@@ -55,3 +55,5 @@ The browser check is `python scripts/check_download_site.py` from the repository
 ### Desktop preview
 
 The Save Studio tour links to `assets/desktop-1.1.1.mp4`, a silent 1440 × 900, 60 fps recording of the local editor with synthetic save files and simulated character levels. It opens only on request. The Impulse trailer has its own player at `#trailer`.
+
+The [save confirmation preview](assets/save-1.2.5.mp4) shows a synthetic save in the desktop editor at 1920 × 1080 and 60 fps. The clip uses the interface’s own animation and stereo sound. The repository links to it directly, so it adds no video requests to the download page.
