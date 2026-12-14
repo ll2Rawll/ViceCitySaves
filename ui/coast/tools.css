@@ -308,6 +308,9 @@
 }
 #panel .mg3 :is(.mg3-cards, .cons) { overflow: clip; }
 #panel .mg3 .mg3-card :is(.help, .mg3-wait) { font-size: .8125rem; line-height: 1.45; }
+/* Changed fields stay highlighted against the original after saving. Only
+   ask to save while the adjacent edit bar still offers that action. */
+#main:not(:has(+ #pending:not([hidden]) [data-act="save"])) .mg3-wait { display: none; }
 #panel .mg3 .mg3-custom { font-size: var(--tool-label); }
 #panel .mg3 .mg3-cards > .mg3-card:has(.changed),
 #panel .mg3-cons .cons li.on {

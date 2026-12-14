@@ -4,7 +4,7 @@
 
 ViceCitySaves is an independent GTA VI story-save editor with a dark, responsive interface, a BuckMe reserve planner, a military garage and experimental cross-car customization. The Windows app opens in its own desktop window. Source installations on macOS and Linux use a local browser interface.
 
-[Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download for Windows](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v1.2.4/ViceCitySaves-1.2.4-windows-x64-setup.exe) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
+[Visit the download site](https://ll2rawll.github.io/ViceCitySaves/) · [Download for Windows](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v1.2.5/ViceCitySaves-1.2.5-windows-x64-setup.exe) · [Install and run](#install-and-run) · [Features](#feature-guide) · [Research](#research-and-verification) · [Report a problem](https://github.com/ll2Rawll/ViceCitySaves/issues)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
@@ -16,7 +16,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 ## Release status
 
-**ViceCitySaves v1.2.4 includes Save Garage 1.61.0.** Open **Edit → More tools → Missions** to see your story progress by chapter, with spoilers hidden by default. Windows and Linux also offer **VODKA on this PC** for experimental local saves. The [Rust desktop app](desktop/README.md) keeps Save Studio, the 3D views and your preferences. Close the Windows app and run the new installer to update. macOS and Linux use the source installation.
+**ViceCitySaves v1.2.5 includes Save Garage 1.61.0.** Open **Edit → More tools → Missions** to see your story progress by chapter, with spoilers hidden by default. Windows and Linux also offer **VODKA on this PC** for experimental local saves. The [Rust desktop app](desktop/README.md) keeps Save Studio, the 3D views and your preferences. Close the Windows app and run the new installer to update. macOS and Linux use the source installation.
 
 When edits finish saving, a small animated waterfront card shows **On this computer**. You can keep working or select **Send to Xbox** immediately. The speaker icon controls the quieter interface sounds. The garage, wardrobe, chapter views and connection screens also respond to your selections with new animations.
 
@@ -26,7 +26,7 @@ Pick **Daybreak**, **Sunset** or **Midnight** on the waterfront. Use the motion 
 
 You can restore selected Xbox saves from older downloads, preview a build on multiple cars, edit saved outfits in the Wardrobe preview and export progress to CSV or JSON. On Windows, **Open a save file from this computer** is available alongside the console choices. Some screens still show the [Save Garage engine version](VICECITYSAVES.json). The editor and engine use separate version numbers.
 
-[Release notes](docs/releases/v1.2.4.md) · [Engine update](docs/UPSTREAM-1.61.0-INTEGRATION.md) · [Windows setup](docs/WINDOWS-INSTALLER.md)
+[Release notes](docs/releases/v1.2.5.md) · [Engine update](docs/UPSTREAM-1.61.0-INTEGRATION.md) · [Windows setup](docs/WINDOWS-INSTALLER.md)
 
 Keep an original backup. This fork still needs independent testing on physical consoles, especially for experimental vehicle and character edits.
 
@@ -34,7 +34,7 @@ Keep an original backup. This fork still needs independent testing on physical c
 
 The **Night Collection** adds 20 model-specific designs under **Garage → Custom builds**:
 all nine catalogue supercars and eleven sports cars, with build sheets, geometry studies,
-maximum supported upgrade stages, garage selection and undo, included in the v1.2.4 Windows installer. See the [project audit and full collection](docs/STREET-BUILDS-AUDIT.md)
+maximum supported upgrade stages, garage selection and undo, included in the v1.2.5 Windows installer. See the [project audit and full collection](docs/STREET-BUILDS-AUDIT.md)
 and [gallery preview](docs/screenshots/street-builds-desktop.png). Permanent invincibility
 and measured top speeds remain unverified. The same picker also offers [six experimental BMX builds](docs/BMX-BUILDS.md).
 
@@ -59,13 +59,13 @@ The [ViceCitySaves download website](https://ll2rawll.github.io/ViceCitySaves/) 
 
 ### Windows — recommended installer
 
-1. [Download ViceCitySaves Setup](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v1.2.4/ViceCitySaves-1.2.4-windows-x64-setup.exe).
+1. [Download ViceCitySaves Setup](https://github.com/ll2Rawll/ViceCitySaves/releases/download/v1.2.5/ViceCitySaves-1.2.5-windows-x64-setup.exe).
 2. Open the downloaded `.exe` and finish setup. Leave **Open ViceCitySaves** selected.
 3. Next time, use the **ViceCitySaves** desktop or Start menu shortcut.
 
 **No Python, pip or terminal setup is needed.** Requires Windows 10 version 1809+ or Windows 11 (x64), the normal account/transfer requirements for your save platform. The editor opens in its own window with native file dialogs and normal minimize/maximize/close controls. Close the window or use **Quit** when finished.
 
-The app installs for your Windows user without administrator access. Setup automatically installs Microsoft WebView2 if it is missing; that first-time component setup requires internet access. Saves and settings live separately in `%LOCALAPPDATA%\ViceCitySaves`; reinstalling or uninstalling preserves them. The installer does not automatically migrate a source checkout's `data` folder. For updates, close the app and run the latest setup. [Checksums and release notes](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v1.2.4) · [Build and troubleshooting details](docs/WINDOWS-INSTALLER.md).
+The app installs for your Windows user without administrator access. Setup automatically installs Microsoft WebView2 if it is missing; that first-time component setup requires internet access. Saves and settings live separately in `%LOCALAPPDATA%\ViceCitySaves`; reinstalling or uninstalling preserves them. The installer does not automatically migrate a source checkout's `data` folder. For updates, close the app and run the latest setup. [Checksums and release notes](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v1.2.5) · [Build and troubleshooting details](docs/WINDOWS-INSTALLER.md).
 
 ### Source installation — macOS, Linux or development
 
@@ -79,7 +79,7 @@ The app installs for your Windows user without administrator access. Setup autom
 
 Choose either the release ZIP or Git:
 
-1. Open [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v1.2.4) and choose **Source code (zip)** under **Assets**, or [download the v1.2.4 ZIP directly](https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v1.2.4.zip). Extract it and open a terminal in the extracted `ViceCitySaves-1.2.4` folder.
+1. Open [Releases](https://github.com/ll2Rawll/ViceCitySaves/releases/tag/v1.2.5) and choose **Source code (zip)** under **Assets**, or [download the v1.2.5 ZIP directly](https://github.com/ll2Rawll/ViceCitySaves/archive/refs/tags/v1.2.5.zip). Extract it and open a terminal in the extracted `ViceCitySaves-1.2.5` folder.
 2. Or clone the repository:
 
    ```sh
@@ -87,7 +87,7 @@ Choose either the release ZIP or Git:
    cd ViceCitySaves
    ```
 
-GitHub generates the source ZIP and tar.gz from the `v1.2.4` tag. Windows users should normally choose the setup executable instead. To use this source version through Git, run `git checkout v1.2.4` after cloning.
+GitHub generates the source ZIP and tar.gz from the `v1.2.5` tag. Windows users should normally choose the setup executable instead. To use this source version through Git, run `git checkout v1.2.5` after cloning.
 
 #### Windows from source
 
@@ -233,7 +233,7 @@ The [Coast interface](docs/COAST-DESIGN.md) puts the console choices and local f
 
 [Compare builds](docs/screenshots/compare-builds.png) · [Compare looks](docs/screenshots/compare-looks.png) · [Motion guide](docs/COAST-MOTION.md) · [Narrow layout](docs/screenshots/after-hours-mobile.png) · [Military page screenshot](docs/screenshots/military-garage.png) · [Screenshot provenance](docs/screenshots/README.md)
 
-The [Night Service design plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) and [interactive study](design/night-service/README.md) explore a separate future layout with fictional data. That prototype is not the production editor in v1.2.4.
+The [Night Service design plan](docs/VICECITYSAVES-NIGHT-SERVICE-PLAN.md) and [interactive study](design/night-service/README.md) explore a separate future layout with fictional data. That prototype is not the production editor in v1.2.5.
 
 ## Platform and connection support
 
@@ -286,7 +286,7 @@ On Windows, use `.\.venv\Scripts\python.exe` for the last two commands. For ZIP 
 | A military vehicle is listed as a road car | This is the delivery alias; use that name in ScooterBrothers and collect outside |
 | Reserve planner is unavailable | The selected account needs the native Premium/Black $2 million limit and a supported layout |
 | An edit is missing in the game | Confirm you saved/exported, returned the right file and loaded the intended manual save or autosave |
-| The footer shows 1.61.0 | That is the preserved upstream engine version. The fork release is 1.2.4 |
+| The footer shows 1.61.0 | That is the preserved upstream engine version. The fork release is 1.2.5 |
 | Is this fully tested on every console? | No. Consult the feature labels and validation report; this fork's new experiments still need gameplay checks |
 
 For unresolved problems, use the app's **Show details** information and the [issue tracker](https://github.com/ll2Rawll/ViceCitySaves/issues). Remove personal identifiers before sharing details.
@@ -304,7 +304,7 @@ For unresolved problems, use the app's **Show details** information and the [iss
 | [Cheat research](docs/VICECITYSAVES-CHEAT-RESEARCH.md) | Unlock-state writes and the 61/62-entry discrepancy |
 | [God mode and drone-race research](docs/VICECITYSAVES-GODMODE-RESEARCH.md) | Runtime protection, active-cheat limits and a reproducible Xbox cold-load experiment |
 | [Design documentation](docs/VICECITYSAVES-DESIGN.md) | The current interface direction |
-| [v1.2.4 release notes](docs/releases/v1.2.4.md) | Changes to the editor and known limitations |
+| [v1.2.5 release notes](docs/releases/v1.2.5.md) | Changes to the editor and known limitations |
 
 The older validation reports describe the versions they tested. In particular, the [wheel recovery safeguards](docs/WHEEL-RECOVERY.md) supersede early experiments with unsupported monster wheels.
 

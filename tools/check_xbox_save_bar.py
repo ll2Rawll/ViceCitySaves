@@ -48,7 +48,9 @@ def main():
             page.locator(f'[data-act="slot"][data-file="{slot["file"]}"]').click()
             amount=page.locator('input[data-edit="money"]').first
             expect(amount).to_be_visible()
+            reminder=page.locator('.mg3-card:has(.cell.changed) .mg3-wait').first
             amount.fill('4321')
+            expect(reminder).to_be_visible()
             bar=page.locator('#pending')
             send=bar.get_by_role('button',name='Send to Xbox',exact=True)
             expect(bar.get_by_role('button',name='Save edits to this save')).to_be_visible()
@@ -57,6 +59,7 @@ def main():
             page.route('**/api/patch',lambda route:route.fulfill(status=400,content_type='application/json',body='{"error":"bad_request","code":"bad_request"}'))
             bar.locator('[data-act="save"]').click()
             expect(bar.locator('.pb-line')).to_be_visible()
+            expect(reminder).to_be_visible()
             expect(send).to_have_count(0)
             assert page.evaluate('confirmations') == [], 'A failed patch must never signal success'
             expect(page.locator('#passed')).to_be_hidden()
@@ -65,6 +68,7 @@ def main():
             bar.locator('[data-act="save"]').click()
             expect(bar).to_contain_text('Edits saved on this computer',timeout=20000)
             expect(send).to_be_enabled()
+            expect(reminder).to_be_hidden()
             first, = page.evaluate('confirmations')
             assert first['visible'] and first['heading'] == 'Edits saved'
             assert first['place'] == 'On this computer' and 'vm-draw' in first['motion']
@@ -92,9 +96,11 @@ def main():
             # Editing again returns the same bubble to Save edits.
             amount=page.locator('input[data-edit="money"]').first
             amount.fill('4322')
+            expect(reminder).to_be_visible()
             expect(send).to_have_count(0)
             bar.locator('[data-act="save"]').click()
             expect(send).to_be_enabled(timeout=20000)
+            expect(reminder).to_be_hidden()
             first, second = page.evaluate('confirmations')
             assert second['visible'] and second['motion'] == [] and second['place'] == first['place']
             # The existing confirmation and full upload/read-back path still run.
