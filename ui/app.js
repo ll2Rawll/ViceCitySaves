@@ -3791,7 +3791,16 @@
     const had = vodkaHere();
     api('/api/vodka/status').then(v => {
       vodka = v;
-      if (vodkaHere() !== had) { S.mainKey = ''; renderMain(); } else vodkaRedraw();
+      // A player can have the system file dialog open when this probe finishes.
+      // Replacing the picker detaches its input, losing the eventual selection.
+      const options = !had && vodkaHere() && main.querySelector('.sgpm-other, .vc-local-options');
+      if (options) {
+        if (!options.querySelector('[data-act="vodka-pick"]')) {
+          options.insertAdjacentHTML('beforeend', options.matches('.sgpm-other') ? vodkaChoice() : vodkaConnect());
+          main.dispatchEvent(new Event('vc-vodka-ready'));
+        }
+        platRedraw();
+      } else if (vodkaHere() !== had) { S.mainKey = ''; renderMain(); } else vodkaRedraw();
     }).catch(() => { vodkaAsked = false; });
   }
   const vodkaHere = () => onThisComputer() && vodka?.supported === true;

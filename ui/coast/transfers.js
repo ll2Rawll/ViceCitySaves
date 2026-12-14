@@ -334,6 +334,7 @@
       }
     });
   }, true);
+  main.addEventListener('vc-vodka-ready', () => illustrate(main.querySelector('.sgpm-vodka'), 'vodka'));
   new MutationObserver(mount).observe(main, {childList: true});
   mount();
 })();

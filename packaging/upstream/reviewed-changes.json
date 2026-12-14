@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "acba7293d9b96a26b5a3b445b3a6de478f76aa70d8a9c4c10ce3da48c5ffef1a",
-    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.61.0. Xbox actions stay in the saved-edits tray."
+    "sha256": "2a93b357b3625f870907d577fe4bc69662189ac7f4a11a4b12a6f65cf45f0834",
+    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.61.0. Xbox actions stay in the saved-edits tray. VODKA detection preserves an open file picker."
   },
   "ui/garage3d.js": {
     "sha256": "d5089f58c2b1cee2e5136a62b15bee512c0d24cf4ae75fd5e7e2c3efdb24a3bb",

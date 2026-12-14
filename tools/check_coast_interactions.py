@@ -125,6 +125,44 @@ def check(page, url, source, wardrobe):
     loc('[data-act=local-close]').click()
 
 
+def check_picker_during_detection(browser, url, source):
+    """Finish the VODKA probe while the system file chooser owns the original input."""
+    for use_ps5 in (False, True):
+        with browser.new_context(reduced_motion='reduce') as context:
+            page = context.new_page()
+            page.set_default_timeout(10000)
+            pending = []
+
+            def windows_state(route):
+                state = route.fetch().json()
+                state['xboxCloud'] = {'supported': True}
+                route.fulfill(json=state)
+
+            page.route('https://**/*', lambda route: route.abort())
+            page.route('**/api/state*', windows_state)
+            page.route('**/api/vodka/status', lambda route: pending.append(route))
+            page.goto(url)
+            if use_ps5:
+                page.locator('[data-sgpm-choice="playstation"]').click()
+                page.locator('.vc-open-save[data-act="open-local-pick"]').click()
+            else:
+                page.locator('.sgpm-local[data-act="open-local-pick"]').click()
+            with page.expect_file_chooser() as prompt:
+                page.locator('input[data-local-open]').first.evaluate('input => input.click()')
+            chooser = prompt.value
+            assert len(pending) == 1
+            pending.pop().fulfill(json={'supported': True, 'folders': [], 'running': False})
+            expect(page.locator('[data-act="vodka-pick"]')).to_have_count(1)
+            if not use_ps5:
+                expect(page.locator('.sgpm-vodka .tf-machine')).to_be_visible()
+            assert chooser.element.evaluate('input => input.isConnected')
+            chooser.set_files(str(source))
+            expect(page.locator('#task-money')).to_be_visible()
+            with page.expect_response('**/api/local-close') as closed:
+                page.locator('[data-act=local-close]').click()
+            assert closed.value.ok
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--url', default='http://localhost:3001')
@@ -141,6 +179,7 @@ def main():
         wardrobe.write_bytes(looks)
         source.write_bytes(original)
         browser = pw.chromium.launch(executable_path=os.environ.get('SG_CHROMIUM', '/usr/bin/chromium'))
+        check_picker_during_detection(browser, url, source)
         page = browser.new_page(viewport={'width': 1440, 'height': 990}, reduced_motion='no-preference')
         page.set_default_timeout(10000)
         errors = []
@@ -149,7 +188,7 @@ def main():
         assert not errors, errors
         assert source.read_bytes() == original and wardrobe.read_bytes() == looks
         browser.close()
-    print('PASS: favourites, tab motion, car and outfit comparisons, zoom, focus, reduced motion and intact source.')
+    print('PASS: file picker during VODKA detection, favourites, tab motion, car and outfit comparisons, zoom, focus, reduced motion and intact source.')
 
 
 if __name__ == '__main__':
