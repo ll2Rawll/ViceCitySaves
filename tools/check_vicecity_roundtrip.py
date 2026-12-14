@@ -76,9 +76,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         bar = page.locator('#pending').bounding_box()
         assert bar['height'] < height * .22, (width, bar)
         if width < 1100:
-            dock = page.locator('#route').bounding_box()
-            assert bar['y'] + bar['height'] <= dock['y'] + 1, (width, bar, dock)
-            assert dock['height'] < height * .1, (width, dock)
+            route = page.locator('#route')
+            dock = route.bounding_box()
+            if width <= 620:
+                # The six steps wrap into the document header at this breakpoint.
+                assert route.evaluate("el => getComputedStyle(el).position") == 'static'
+                assert dock['y'] + dock['height'] <= bar['y'] + 1, (width, bar, dock)
+            else:
+                assert bar['y'] + bar['height'] <= dock['y'] + 1, (width, bar, dock)
+                assert dock['height'] < height * .1, (width, dock)
         if width <= 980:
             assert page.locator('.edit-nav').bounding_box()['height'] < height * .2, width
         page.screenshot(path=str(ROOT/f'screenshots/compact-editor-{width}.png'))

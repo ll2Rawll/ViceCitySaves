@@ -382,6 +382,19 @@
 }
 #wd-stage .ah-card-body .wd-tag { white-space: normal; }
 #wd-stage .ah-card.is-selected { border-color: var(--coast-accent); box-shadow: 0 0 0 1px var(--coast-accent); }
+#wd-stage .ah-card-actions { position: relative; }
+#wd-stage .ah-card-actions::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  pointer-events: none;
+  transform-origin: left;
+  scale: 0 1;
+  background: linear-gradient(to right, var(--coast-accent), var(--coast-warm));
+}
+[dir=rtl] #wd-stage .ah-card-actions::before { transform-origin: right; }
+#wd-stage .ah-card.is-selected .ah-card-actions::before { scale: 1; }
 #wd-stage .ah-card.is-added { border-color: var(--sg-sign-green-text); }
 
 /* Classic outfit editor. The outfit strip is its own snap area. Only the
@@ -824,6 +837,22 @@ dialog.coast-looks {
     radial-gradient(38% 10% at 50% 94%, #bc707888, transparent),
     radial-gradient(ellipse at 40% 30%, #665069, #332c44 66%, #201f35);
 }
+.coast-last-look, .coast-last-look::before, .coast-last-look::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.coast-last-look { background: inherit; }
+.coast-look-art.is-zoomed .coast-last-look { display: none; }
+.coast-last-look::before { content: ""; background: var(--still) center / contain no-repeat; }
+.coast-last-look::after {
+  content: "";
+  background: linear-gradient(to left, #e5fffc 1px, #53ffe883 2px, #59e5d02e 9px, transparent 14%);
+  mask-image: linear-gradient(transparent, #000 16% 84%, transparent);
+}
+.coast-looks figure:last-child .coast-last-look::after {
+  background: linear-gradient(to left, #fff2e8 1px, #ffad8688 2px, #ff9c872e 9px, transparent 14%);
+}
 .coast-look-index {
   position: absolute;
   inset-inline-start: 10px;
@@ -906,8 +935,23 @@ dialog.coast-looks {
   .coast-looks-tools { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion=off]) .coast-look-art:not(.is-dragging) img { transition: transform .24s var(--coast-ease); }
+  :root[data-motion=full] :is(.ns-who-card, .w3e-whob) { overflow: clip; }
+  :root[data-motion=full] :is(.wd3-who-card, .ns-who-card, .w3e-whob)[aria-pressed=true]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 25%,
+      color-mix(in srgb, var(--role-color, var(--w3e-who)) 26%, transparent) 47%,
+      transparent 47.5% 49%,
+      color-mix(in srgb, var(--role-color, var(--w3e-who)) 20%, transparent) 49.5%, transparent 65%);
+  }
+  :root[data-motion=full] .coast-look-art:not(.is-dragging) img { transition: transform .29s var(--coast-ease); }
+  :root[data-motion=subtle] .coast-look-art:not(.is-dragging) img { transition: transform .13s var(--coast-ease); }
 }
+:root:not([data-motion=full]) .wd3-who-card:hover,
+:root:not([data-motion=full]) .wd3-who-card:hover .wd-who-bg { transform: none; }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   :root:not([data-motion=off]) #wd-stage :is(.ah-art img, .coast-inspect > .icon, .gg3-chip),
   :root:not([data-motion=off]) :is(.ns-who-av, .wd-who-av, .w3e-whob img) {

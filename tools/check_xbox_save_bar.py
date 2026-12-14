@@ -30,6 +30,16 @@ def main():
             page=browser.new_page(viewport={'width':1440,'height':1000},reduced_motion='reduce')
             errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
             page.add_init_script("localStorage.setItem('save-garage-platform','xbox')")
+            page.add_init_script("""window.confirmations = [];
+                document.addEventListener('vc-save-confirmed', () => {
+                    const card = document.querySelector('#passed .vm-card');
+                    window.confirmations.push({
+                        heading: card.querySelector('strong').textContent,
+                        place: card.querySelector('.vm-info').textContent,
+                        visible: !card.parentNode.hidden,
+                        motion: card.getAnimations({subtree:true}).map(a => a.animationName)
+                    });
+                });""")
             page.goto(url,wait_until='domcontentloaded')
             page.locator('[data-xbox-ack]').check()
             page.evaluate("window.SGXboxFlow.go('edit')")
@@ -48,10 +58,24 @@ def main():
             bar.locator('[data-act="save"]').click()
             expect(bar.locator('.pb-line')).to_be_visible()
             expect(send).to_have_count(0)
+            assert page.evaluate('confirmations') == [], 'A failed patch must never signal success'
+            expect(page.locator('#passed')).to_be_hidden()
             page.unroute('**/api/patch')
+            page.emulate_media(reduced_motion='no-preference')
             bar.locator('[data-act="save"]').click()
             expect(bar).to_contain_text('Edits saved on this computer',timeout=20000)
             expect(send).to_be_enabled()
+            first, = page.evaluate('confirmations')
+            assert first['visible'] and first['heading'] == 'Edits saved'
+            assert first['place'] == 'On this computer' and 'vm-draw' in first['motion']
+            # The card cannot prevent sending the save, even while it is arriving.
+            assert send.evaluate("""b => {
+                const r = b.getBoundingClientRect();
+                return b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            }""")
+            page.keyboard.press('Escape')
+            expect(page.locator('#passed')).to_be_hidden()
+            page.emulate_media(reduced_motion='reduce')
             expect(page.locator('#main [data-xbox-action="send-edits"]')).to_have_count(0)
             expect(page.locator('.sgxb-editor-send')).to_have_count(0)
             for tab in ('overview','ammo','money'):
@@ -71,6 +95,8 @@ def main():
             expect(send).to_have_count(0)
             bar.locator('[data-act="save"]').click()
             expect(send).to_be_enabled(timeout=20000)
+            first, second = page.evaluate('confirmations')
+            assert second['visible'] and second['motion'] == [] and second['place'] == first['place']
             # The existing confirmation and full upload/read-back path still run.
             page.once('dialog',lambda dialog:dialog.dismiss())
             send.click()

@@ -12,8 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / 'packaging' / 'ui-controls.json'
-STYLES = ('base', 'shell', 'editor', 'wardrobe', 'tools', 'garage', 'transfers', 'motion')
-SCRIPTS = ('coast', 'skyline', 'editor', 'garage', 'wardrobe', 'tools', 'transfers')
+STYLES = ('base', 'shell', 'editor', 'wardrobe', 'tools', 'garage', 'transfers', 'moment', 'motion')
+SCRIPTS = ('coast', 'skyline', 'editor', 'garage', 'wardrobe', 'tools', 'transfers', 'moment')
 SCENES = ('bay', 'midnight', 'daybreak')
 COAST = ({f'coast/{name}.css' for name in STYLES} | {f'coast/{name}.js' for name in SCRIPTS}
          | {f'coast/{name}.webp' for name in SCENES} | {'coast/mark.svg'})

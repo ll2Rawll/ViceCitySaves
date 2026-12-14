@@ -9,6 +9,26 @@
   const direction = () => document.documentElement.dir === 'rtl' ? -1 : 1;
   const zoomIcon = '<svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg>';
 
+  // A short reflection along the frame. Never touch the viewer, its canvas,
+  // or the gallery's pan/zoom transform. Rapid choices replace the last light.
+  function reflect(frame, colour) {
+    if (!frame || !fx.full()) return;
+    frame.querySelector('.coast-reflection')?.remove();
+    const light = document.createElement('i');
+    light.className = 'coast-reflection';
+    light.setAttribute('aria-hidden', 'true');
+    if (colour) light.style.setProperty('--paint', colour);
+    frame.append(light);
+    const run = fx.play(light, [
+      {opacity:0, transform:'scaleX(.12)'},
+      {opacity:1, transform:'scaleX(.72)', offset:.33},
+      {opacity:0, transform:'scaleX(1)'}
+    ], {id:'coast-reflection', duration:690, easing:'cubic-bezier(.3,.62,.37,1)'});
+    const remove = () => light.remove();
+    if (run) run.finished.then(remove, remove);
+    else remove();
+  }
+
   // Match actual part labels across cars, preserving the order of the first
   // build. A dash means this sheet doesn't list a choice for that part.
   function buildSheet(table, cards) {
@@ -85,8 +105,7 @@
         if (!card.isConnected) return;
         card.querySelector('.street-details summary').focus({preventScroll:true});
         card.scrollIntoView({block:'center', behavior:'instant'});
-        fx.play(card, [{transform:'scale(.985)'}, {transform:'none'}],
-          {id:'coast-build-reveal', duration:250});
+        reflect(card.querySelector('.street-photo'));
       };
       const load = fx.lens(view.querySelector('.cb-photo'), delta => step(i, delta * direction()));
       return {view, select, load};
@@ -111,10 +130,12 @@
       buildSheet(table, pair);
       find('[role=status]').textContent = pair.map(c => c.querySelector('h4').textContent).join(' · ');
       if (dialog.open) {
-        fx.play(view.querySelector('.cb-photo'), [
-          {opacity:.64, transform:`translateX(${shift * direction() * 16}px) scale(.98)`},
-          {opacity:1, transform:'none'}
+        fx.play(view.querySelector('.cb-photo img'), [
+          {opacity:.64, translate:fx.full() ? `${shift * direction() * 22}px` : 'none'},
+          {opacity:1, translate:'none'}
         ], {id:'coast-build-photo', duration:255});
+        fx.play(view.querySelector('.cb-caption'), [{opacity:.45}, {opacity:1}],
+          {id:'coast-build-caption', duration:290});
       }
     }
     function step(i, delta) {
@@ -150,6 +171,7 @@
     compare(false);
     document.body.append(dialog);
     dialog.showModal();
+    reflect(find('.cb-photo'));
   }
 
   // gaRender replaces the immediate children of main, including after the
@@ -185,35 +207,80 @@
     if (!fx.enabled() || button.matches('[aria-pressed=true]')) return;
     return () => {
       const cards = main.querySelectorAll(sections[button.dataset.act]);
+      if (fx.full() && button.dataset.act === 'ga-gfilter') {
+        fx.play(main.querySelector('.ga3-gcard.is-on .ga3-gcard-bar > span'),
+          [{scale:'0 1'}, {scale:'1 1'}], {id:'coast-bay-meter', duration:390});
+      }
       const count = fx.full() ? 6 : 3;
       [...cards].slice(0, count).forEach((card, i) => {
-        fx.play(card, [{opacity:.52, transform:'translateY(8px)'}, {opacity:1, transform:'none'}],
-          {id:'coast-garage-card', duration:265, delay:fx.full() ? i * 28 : 0, fill:'backwards'});
+        const timing = {delay:i * 24, fill:'backwards'};
+        fx.play(card, [{opacity:.52}, {opacity:1}], {id:'coast-garage-card', duration:230, ...timing});
+        if (fx.full()) fx.play(card.querySelector('img,.ga3-free-ic'),
+          [{translate:`${direction() * 14}px`, scale:'.96'}, {translate:'none', scale:'1'}],
+          {id:'coast-bay-arrive', duration:340, ...timing});
       });
     };
   });
   fx.after('#ga-stage [data-act="ga-customize"][aria-expanded=false]', button => () => {
     const panel = document.getElementById(button.getAttribute('aria-controls'));
-    fx.play(panel, [{opacity:.55, transform:'translateY(-8px)'}, {opacity:1, transform:'none'}],
+    fx.play(panel, [{opacity:.55}, {opacity:1}],
       {id:'coast-car-options', duration:255});
+    reflect(panel?.closest('.ga-vcard')?.querySelector('.ga-vcard-media'));
   });
-  fx.after('#ga-stage .st :is([data-act="st-cat"],[data-act="st-car"],[data-act="st-open"],[data-act="st-close-list"])', button => {
-    if (!fx.enabled() || button.matches('[aria-pressed=true]')) return;
-    const back = button.dataset.act === 'st-close-list';
-    const car = button.dataset.act === 'st-car';
+
+  const browse = ['st-cat','st-car','st-open','st-close-list','st-chopen','st-chclose',
+    'st-light','st-hand','st-mg-from','st-mg-cat','pm-tab','ge-car','ge-open','st-enter'];
+  fx.after(browse.map(act => `#ga-stage [data-act="${act}"]`).join(','), button => {
+    if (!fx.enabled() || button.matches('[aria-pressed=true],[aria-selected=true]')) return;
+    const car = button.matches('[data-car],[data-act="st-enter"]');
+    const current = button.parentElement.querySelector(':scope > .is-on');
+    const back = button.matches('.st-back') || (current?.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_PRECEDING);
     return () => {
-      const studio = main.querySelector('#ga-stage .st');
+      const studio = main.querySelector('#ga-stage .ge');
       if (!studio || studio.contains(button)) return;
-      const distance = (back ? -1 : 1) * direction() * (fx.full() ? 16 : 6);
-      fx.play(studio.querySelector('.st-list'),
-        [{opacity:.58, transform:`translateX(${distance}px)`}, {opacity:1, transform:'none'}],
-        {id:'coast-studio-list', duration:230});
-      if (car) fx.play(studio.querySelector('.st-title'),
-        [{opacity:.6, transform:'translateY(5px)'}, {opacity:1, transform:'none'}],
-        {id:'coast-studio-title', duration:260});
-      if (fx.full()) fx.play(studio.querySelector(car ? '.st-car.is-on .st-car-pic' : '.st-rail-b.is-on .st-rail-ic'),
-        [{transform:'scale(.87)'}, {transform:'scale(1.09)'}, {transform:'none'}],
-        {id:'coast-studio-choice', duration:310});
+      const list = studio.querySelector('.st-list,.mm-pane');
+      fx.play(list, [{opacity:.56}, {opacity:1}], {id:'coast-studio-list', duration:230});
+      if (!fx.full()) return;
+      const distance = (back ? -8 : 8) * direction();
+      const enter = [{translate:`${distance}px`, opacity:.4}, {translate:'none', opacity:1}];
+      if (car) {
+        fx.play(studio.querySelector('.st-title,.mm-carsw-n'), enter, {id:'coast-studio-title', duration:300});
+        fx.play(studio.querySelector('.st-car.is-on img,.ge-card.is-on img'), enter,
+          {id:'coast-studio-choice', duration:350});
+        reflect(studio.querySelector('.st-view,.ge-view'));
+      } else {
+        fx.play(studio.querySelector('.st-ph h3') || studio.querySelector('.st-rail-b.is-on .st-rail-t,.mm-tab.is-on span'),
+          enter, {id:'coast-studio-choice', duration:250});
+      }
+      // Only labels travel. Rows, the scroll container and search stay put.
+      if (list && !list.scrollTop) {
+        const labels = list.querySelectorAll('.st-row-n,.st-gh,.st-opt-n,.mm-card h4');
+        for (let i = 0; i < Math.min(labels.length, 6); i++) {
+          fx.play(labels[i], enter, {id:'coast-part-label', duration:260, delay:i * 18, fill:'backwards'});
+        }
+      }
+    };
+  });
+
+  // Hover can temporarily preview a colour. Acknowledge only an actual pick
+  // that the newly rendered inspector marks as selected.
+  const choices = '#ga-stage :is(.st-swb,.st-swo,.gp-sw,.st-opt,.pm-tile,[data-act="ge-finish"])';
+  fx.after(choices, button => {
+    if (!fx.enabled() || button.matches('.is-on,[aria-checked=true]')) return;
+    const keys = Object.keys(button.dataset);
+    return () => {
+      const options = main.querySelectorAll(choices + ':is(.is-on,[aria-checked=true])');
+      const pick = [...options].find(option => keys.every(key => option.dataset[key] === button.dataset[key]));
+      if (!pick) return;
+      fx.play(pick, [{opacity:.5}, {opacity:1}], {id:'coast-part-pick', duration:210});
+      if (!fx.full()) return;
+      fx.play(pick.querySelector('.st-check,img'), [
+        {scale:'.6', rotate:'-12deg'}, {scale:'1.13', rotate:'3deg', offset:.58}, {scale:'1', rotate:'0deg'}
+      ], {id:'coast-part-check', duration:330});
+      const paint = (pick.querySelector('.st-swd') || pick).style.getPropertyValue('--sw');
+      if (paint || pick.dataset.act === 'ge-finish') {
+        reflect(main.querySelector('#ga-stage :is(.st-view,.gp-stage-wrap)'), paint);
+      }
     };
   });
 })();

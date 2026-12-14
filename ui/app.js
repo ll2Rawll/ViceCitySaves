@@ -2285,10 +2285,13 @@
 
   function passed(big, small) {
     const el = $('#passed');
-    el.innerHTML = `<div class="band"><div class="big">${esc(big)}</div><div class="line" aria-hidden="true"></div><div class="small">${esc(small)}</div></div>`;
+    const saved = big === 'Edits saved';
+    if (window.ViceCityMoment) el.replaceChildren(window.ViceCityMoment(big, small));
+    else el.textContent = T(big) + ' · ' + T(small);
     el.hidden = false;
     clearTimeout(passed.t);
-    passed.t = setTimeout(() => { el.hidden = true; }, 2600);
+    passed.t = setTimeout(() => { el.hidden = true; }, 2900);
+    if (saved) document.dispatchEvent(new CustomEvent('vc-save-confirmed'));
   }
 
   function renderStatus() {

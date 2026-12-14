@@ -239,8 +239,6 @@ body .ap-dlg .ap-preview[data-theme-preview=dark] { background:#0b1423; }
 body .ap-dlg .ap-preview[data-theme-preview=dark] i:last-child { background:#59e5d0; }
 body .toast:not(.pb-toast),body .toast.pb-toast .pb-card { border-radius:13px; color:var(--coast-text); background:var(--coast-raised); border:1px solid var(--coast-line); box-shadow:0 12px 30px -12px #0009; }
 body .toast:not(.pb-toast) { padding:.85rem 1rem; line-height:1.48; }
-#passed .band { background:var(--coast-panel); border-block:1px solid var(--coast-line); }
-#passed .line { background:var(--coast-accent); box-shadow:0 0 15px var(--coast-tint); }
 
 /* Reference pages */
 [data-vc-view=help] #main .help-toc ol { gap:5px; }

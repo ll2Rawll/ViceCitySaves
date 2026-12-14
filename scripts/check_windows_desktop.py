@@ -227,6 +227,9 @@ def check_editor_controls(page, cash):
     expect(save).to_be_in_viewport()
     save.click()
     expect(page.locator('#pending [data-act="local-export"]')).to_be_in_viewport(timeout=30000)
+    # Keep this check independent of whether the short confirmation is still visible.
+    expect(page.locator('#passed .vm-copy strong')).to_have_text('Edits saved')
+    expect(page.locator('#passed .vm-info')).to_have_text('On this computer')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
     return field
 

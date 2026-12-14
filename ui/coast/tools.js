@@ -137,10 +137,115 @@
 
   function reveal(element, delay = 0) {
     if (!element || !fx.enabled()) return;
-    const from = fx.full() ? {opacity: .42, transform: 'translateY(6px)'} : {opacity: .64};
-    fx.play(element, [from, {opacity: 1, transform: 'none'}],
+    const move = fx.full() && !element.querySelector('button, input, summary, a');
+    const from = move ? {opacity: .42, transform: 'translateY(6px)'} : {opacity: .64};
+    fx.play(element, [from, move ? {opacity: 1, transform: 'none'} : {opacity: 1}],
       {duration: 260, delay, fill: 'backwards', id: 'coast-tool-reveal'});
   }
+
+  // Limit each surface to one decoration, including during rapid changes.
+  function ornament(host, name, frames, timing) {
+    host.querySelector('.' + name)?.remove();
+    const layer = document.createElement('i');
+    layer.className = name;
+    layer.setAttribute('aria-hidden', 'true');
+    host.append(layer);
+    const animation = fx.play(layer, frames, {id: name, ...timing});
+    const clear = () => layer.remove();
+    if (animation) animation.finished.then(clear, clear);
+    else clear();
+  }
+
+  // A gleam travels across the selected picture or the destination heading.
+  function accent(host, direction = 1) {
+    if (!host || !fx.full()) return;
+    const sign = document.dir === 'rtl' ? -direction : direction;
+    ornament(host, 'coast-tool-light', [
+      {transform: 'translateX(' + -105 * sign + '%)', opacity: 0},
+      {opacity: 1, offset: .42},
+      {transform: 'translateX(' + 105 * sign + '%)', opacity: 0}
+    ], {duration: 580, easing: 'cubic-bezier(.28,.55,.34,1)'});
+  }
+
+  fx.after('#panel [data-pp3-jump]', (link, event) => {
+    if (!fx.enabled() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    return () => {
+      const heading = document.getElementById(link.hash.slice(1))?.querySelector('.section-head h3');
+      if (!heading) return;
+      reveal(heading);
+      accent(heading);
+    };
+  });
+
+  // Changing chapter replaces the contents of #panel, even with arrow keys.
+  // Art arriving later replaces the same nodes but leaves the selection alone.
+  function chapterView(panel) {
+    let chapter;
+    function update() {
+      const stop = panel.querySelector('.ms-stop[aria-selected=true]');
+      if (!stop) return;
+      const last = chapter;
+      chapter = Number(stop.dataset.ch);
+      if (!fx.enabled() || chapter === last) return;
+      if (!last) {
+        reveal(panel.querySelector('.ms-hero-t'));
+        if (fx.full()) {
+          fx.play(panel.querySelector('.ms-hero-art'), [{transform: 'scale(1.065)'}, {transform: 'none'}],
+            {duration: 800, id: 'coast-story-art'});
+          panel.querySelectorAll('.ms-stop-bar i').forEach((bar, i) => {
+            if (parseFloat(bar.style.width)) fx.play(bar, [{transform: 'scaleX(0)'}, {transform: 'none'}],
+              {duration: 500, delay: 48 * i, fill: 'backwards', id: 'coast-story-progress'});
+          });
+        }
+        return;
+      }
+      const direction = chapter > last ? 1 : -1;
+      accent(stop.querySelector('.ms-stop-art'), direction);
+      reveal(panel.querySelector('.ms-ch-head'));
+      missionBands(panel, direction);
+    }
+    update();
+    return new MutationObserver(update);
+  }
+
+  // The first few mission pictures open in sequence. Leave the search
+  // field, card text and expansion controls immediately available.
+  function missionBands(panel, direction) {
+    if (!fx.full() || !panel?.isConnected) return;
+    const right = (direction > 0) !== (document.dir === 'rtl');
+    const edge = right ? 'polygon(0 0, 15% 0, 0 100%, 0 100%)' : 'polygon(85% 0, 100% 0, 100% 100%, 100% 100%)';
+    const open = right ? 'polygon(0 0, 115% 0, 100% 100%, 0 100%)' : 'polygon(-15% 0, 100% 0, 100% 100%, 0 100%)';
+    panel.querySelectorAll('.ms-card:nth-child(-n+4) .ms-band').forEach((band, i) => {
+      fx.play(band, [{clipPath: edge, opacity: .35}, {clipPath: open, opacity: 1}],
+        {delay: 34 * i, duration: 360, fill: 'backwards', id: 'coast-mission-band'});
+    });
+  }
+  fx.after('#ms-ch :is(.ms-chip, .ms-seg-b)', button => {
+    if (!fx.enabled() || button.matches('[aria-pressed=true]')) return;
+    const body = button.closest('[data-ms-body]');
+    return () => {
+      if (!body?.isConnected) return;
+      missionBands(body, 1);
+      reveal(body.querySelector('.ms-empty p') || body.querySelector('.ms-card-t'));
+    };
+  });
+
+  // The live region changes on committed map and named spot picks, never
+  // while panning, zooming or typing coordinates. The map owns the pin's
+  // transform, so the echo follows its tip even while the camera moves.
+  const markerObserver = new MutationObserver(() => {
+    if (!fx.enabled()) return;
+    const read = current?.querySelector('#tp-read');
+    if (!read || read.querySelector('.danger')) return;
+    reveal(read.querySelector('.st3-place'));
+    const pin = current.querySelector('.lm3-tpin:not(.is-bad)');
+    if (!pin || !fx.full()) return;
+    ornament(pin, 'coast-pin-echo', [
+      {transform: 'scale(.16)', opacity: 0},
+      {opacity: 1, offset: .22},
+      {transform: 'scale(1)', opacity: 0}
+    ], {duration: 680, easing: 'cubic-bezier(.16,.54,.3,1)'});
+  });
 
   // Completion is rendered once while waiting, then again with the actual
   // result. Compare the completed previews so a redraw never refills a bar.
@@ -155,11 +260,20 @@
     if (hero.querySelector('.after .big + .lbl')) return;
     const last = previous?.tab === tab ? previous : null;
     const gains = new Map();
+    let index = 0;
     for (const bar of panel.querySelectorAll('.cp3-hero .meter, .cp3-card .cp3-bar')) {
       const key = bar.closest('.cp3-card')?.getAttribute('aria-labelledby') || 'summary';
       const gain = bar.querySelector('.gain');
       const width = gain ? parseFloat(gain.style.width) : 0;
       gains.set(key, width);
+      if (!last && fx.full() && index < 5) {
+        const now = bar.querySelector('.now');
+        if (parseFloat(now?.style.width) && !gain) {
+          fx.play(now, [{transform: 'scaleX(0)'}, {transform: 'none'}],
+            {duration: 550, delay: index * 40, fill: 'backwards', id: 'coast-progress'});
+        }
+        index++;
+      }
       if (!last || !fx.enabled()) continue;
       const before = last.gains.get(key) || 0;
       if (width === before) continue;
@@ -195,6 +309,26 @@
     };
   });
 
+  // Match the dial's direction to a successful level step. Never transform
+  // the adjacent number field or its controls at either end of the range.
+  fx.after('#panel [data-act="lvl-step"]', button => {
+    if (!fx.enabled()) return;
+    const ring = button.closest('.lvl')?.querySelector('.ring');
+    if (!ring) return;
+    const before = Number(ring.dataset.level);
+    return () => {
+      const delta = Number(ring.dataset.level) - before;
+      if (!delta) return;
+      const value = ring.querySelector('.ring-val');
+      if (!fx.full()) return reveal(value);
+      fx.play(value, [
+        {opacity: .48, transform: 'translateY(' + 7 * Math.sign(delta) + 'px) scale(.85)'},
+        {opacity: 1, transform: 'scale(1.08)', offset: .64},
+        {opacity: 1, transform: 'none'}
+      ], {duration: 320, id: 'coast-level-value'});
+    };
+  });
+
   fx.after('#panel [data-act="pp3-who"]', button => {
     if (!fx.enabled() || button.matches('[aria-pressed=true]')) return;
     return () => {
@@ -210,7 +344,7 @@
     };
   });
 
-  fx.after('#panel :is(.cp3-lines,.cp3-fold,.cp3-details,.pp3-more,.vc-reserve-notes,.mg3-about) > summary', summary => {
+  fx.after('#panel :is(.cp3-lines,.cp3-fold,.cp3-details,.pp3-more,.vc-reserve-notes,.mg3-about,.ms-how,.tp-read .st3-more) > summary', summary => {
     if (!fx.enabled() || summary.parentElement.open) return;
     return () => {
       if (summary.parentElement?.open) reveal(summary.nextElementSibling);
@@ -221,13 +355,24 @@
     // Moving the checking track under its figure only removes a child.
     if (records.some(record => record.addedNodes.length)) receiptView(records[0].target);
   });
-  let current;
+  let current, chapters;
   function mount() {
     const panel = document.getElementById('panel');
     if (panel === current) return;
     current = panel;
     receiptObserver.disconnect();
+    chapters?.disconnect();
+    chapters = null;
+    markerObserver.disconnect();
     const tab = panel?.getAttribute('aria-labelledby');
+    if (tab === 'tab-missions') {
+      chapters = chapterView(panel);
+      chapters.observe(panel, {childList: true});
+    }
+    if (tab === 'tab-teleport') {
+      const live = panel.querySelector('#tpm-live');
+      if (live) markerObserver.observe(live, {childList: true});
+    }
     if (tab === 'tab-completion' || tab === 'tab-trophies') progressView(panel.querySelector('.cp3-hero'), panel);
     else previous = null;
     if (tab === 'tab-trophies') {

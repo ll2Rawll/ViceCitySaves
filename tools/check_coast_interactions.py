@@ -161,6 +161,7 @@ def check_picker_during_detection(browser, url, source):
             with page.expect_response('**/api/local-close') as closed:
                 page.locator('[data-act=local-close]').click()
             assert closed.value.ok
+            page.unroute_all(behavior='wait')
 
 
 def main():

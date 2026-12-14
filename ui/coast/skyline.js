@@ -64,6 +64,16 @@
     ], {duration, delay, id:'coast-light', easing:'ease-in-out'});
     pulse(light.querySelector('.shore-brake'), .88, 1000, 50);
     pulse(light.querySelector('.shore-wash'), .75, 1240, 130);
+    // The first reveal and lighting changes get a moving reflection. On
+    // pointer entry keep just the small glints, with the artwork stationary.
+    if (force) {
+      fx.play(light.querySelector('.shore-reflection'), [
+        {transform:'translateX(0)', opacity:0},
+        {opacity:.84, offset:.32},
+        {opacity:.62, offset:.73},
+        {transform:'translateX(675px)', opacity:0}
+      ], {id:'coast-reflection', duration:1100, delay:240, easing:'cubic-bezier(.3,.05,.22,1)'});
+    }
     for (const [i, glint] of light.querySelectorAll('.shore-glint').entries()) {
       pulse(glint, .94, 560 + (i%3)*150, 110 + (i*89)%710);
     }
@@ -87,7 +97,24 @@
         <radialGradient id="coast-tail"><stop stop-color="#ffc2a6"/><stop offset=".23" stop-color="#ff4333"/><stop offset="1" stop-color="#ff071f" stop-opacity="0"/></radialGradient>
         <radialGradient id="coast-sun"><stop stop-color="#fffcce"/><stop offset="1" stop-color="#ffac62" stop-opacity="0"/></radialGradient>
         <linearGradient id="coast-streak" y1="1" y2="0" x2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#90d3ff" stop-opacity="0"/></linearGradient>
+        <!-- The same body panels, glass and wheel wells line up in each painting. -->
+        <clipPath id="coast-coachwork">
+          <path d="M548 238 552 212 Q553 209 557 208 L681 171 Q699 164 752 164 Q837 159 888 177 L935 198 956 205 Q971 208 982 220 L997 234 999 261 986 266 Q989 219 972 219 Q962 218 956 245 L949 271 880 285 Q876 216 854 218 Q836 218 830 250 L814 279 771 279 752 256 574 256 590 274 568 273 548 253 546 240Z"/>
+        </clipPath>
+        <linearGradient id="coast-pearl">
+          <stop stop-color="#ffc29a" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff1d5" stop-opacity=".26"/>
+          <stop offset=".55" stop-color="#fff" stop-opacity=".6"/>
+          <stop offset=".57" stop-color="#fff" stop-opacity=".08"/>
+          <stop offset=".68" stop-color="#b4fdff" stop-opacity=".25"/>
+          <stop offset="1" stop-color="#8eefff" stop-opacity="0"/>
+        </linearGradient>
       </defs>
+      <g clip-path="url(#coast-coachwork)" style="opacity:1">
+        <g class="shore-reflection" opacity="0">
+          <path fill="url(#coast-pearl)" transform="skewX(-24)" d="M450 150h150v145H450Z"/>
+        </g>
+      </g>
       <g fill="url(#coast-tail)" class="shore-brake"><ellipse cx="590" cy="226" rx="68" ry="19"/><ellipse cx="732" cy="226" rx="68" ry="19"/></g>
       <g fill="url(#coast-tail)" class="shore-wash"><ellipse cx="569" cy="338" rx="64" ry="21"/><ellipse cx="718" cy="338" rx="65" ry="22"/></g>
       <g class="shore-ray" fill="url(#coast-sun)"><ellipse cx="780" cy="168" rx="140" ry="3"/><ellipse cx="780" cy="168" rx="24" ry="19"/></g>
@@ -121,8 +148,9 @@
           {clipPath:'polygon(-20% 0,120% 0,100% 100%,-40% 100%)',opacity:1},
           {clipPath:'polygon(120% 0,120% 0,100% 100%,100% 100%)',opacity:.48}
         ] : [{opacity:1},{opacity:0}],{duration:fx.full()?690:310, easing:'cubic-bezier(.45,.05,.16,1)',id:'coast-scene'});
-        if (animation) animation.finished.then(() => old.remove(), () => old.remove());
-        else old.remove();
+        const clear = () => { old.remove(); if (hold === old) hold = null; };
+        if (animation) animation.finished.then(clear, clear);
+        else clear();
       }
       pic.src = target;
     }
@@ -132,10 +160,18 @@
     localize();
     if (remember) try { localStorage.setItem(key, selected); } catch {}
     if (transition && was !== scene) {
-      fx.play(group.querySelector('[aria-pressed=true] svg'), [{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}], {duration:320});
+      fx.play(group.querySelector('[aria-pressed=true] svg'), fx.full() ? [
+        {opacity:.55,transform:'translateY(6px) rotate(-16deg) scale(.8)'},
+        {opacity:1,transform:'translateY(-1px) rotate(4deg)',offset:.63},
+        {transform:'none'}
+      ] : [{opacity:.55},{opacity:1}], {duration:360, id:'coast-scene-icon'});
       fx.play(group.querySelector('span'), [{opacity:.2},{opacity:1}], {duration:280});
+      illuminate(true);
+    } else if (!transition && panel.classList.contains('coast-intro') && fx.full()) {
+      // Don't paint the highlights over an empty panel on a cold launch.
+      try { await pic.decode(); } catch { return; }
+      if (request === version && panel?.isConnected) illuminate(true);
     }
-    if (transition || panel.classList.contains('coast-intro')) illuminate(true);
   }
   function mount() {
     const next = main.querySelector('.coast-hero');

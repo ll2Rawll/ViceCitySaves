@@ -241,8 +241,18 @@
     'zh-CN': ['界面音效','关闭音效','开启音效'],
     'zh-TW': ['介面音效','關閉音效','開啟音效']
   };
-  let audio, output, enabled = true, last = -Infinity;
+  const voices = new Set();
+  let audio, output, grain, enabled = true, sequence = 0, next = 0, savedUntil = 0;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch { /* private session */ }
+  function silence() {
+    ++sequence;
+    next = savedUntil = 0;
+    if (!output || audio.state === 'closed') return;
+    const now = audio.currentTime;
+    output.gain.setTargetAtTime(0, now, .002);
+    // Stop even the scheduled back half of the save cue. Unmuting must never replay it.
+    for (const source of voices) source.stop(now + (audio.state === 'running' ? .012 : 0));
+  }
   function reflect() {
     const code = document.documentElement.lang;
     const label = labels[code] || labels[code.split('-')[0]] || labels.en;
@@ -250,58 +260,140 @@
     toggle.setAttribute('aria-label', label[0]);
     toggle.setAttribute('aria-pressed', String(enabled));
     toggle.title = label[enabled ? 1 : 2];
-    if (output) output.gain.setTargetAtTime(enabled ? 1 : 0, audio.currentTime, .004);
+    if (!enabled) silence();
   }
   reflect();
   new MutationObserver(reflect).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   addEventListener('storage', event => {
-    if (event.key === key) { enabled = event.newValue !== 'off'; reflect(); }
+    if (event.key === key || event.key === null) { enabled = event.newValue !== 'off'; reflect(); }
   });
-  // A short, very quiet falling note. A second harmonic softens the attack.
-  // No soundtrack, startup sound, hover, typing or feedback from background tasks.
-  function cue(hz, force = false) {
-    if (!Audio || !enabled || document.hidden || (!force && performance.now() - last < 110)) return;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+  addEventListener('pagehide', silence);
+
+  // A single short stereo texture per device. Roll off the hiss and keep most
+  // of the signal in the centre so the brush sounds similar on a mono speaker.
+  function texture() {
+    const buffer = audio.createBuffer(2, Math.ceil(audio.sampleRate * .55), audio.sampleRate);
+    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+    let mid = 0, side = 0;
+    for (let i = 0; i < left.length; i++) {
+      mid = .7 * mid + .3 * (2 * Math.random() - 1);
+      side = .7 * side + .1 * (2 * Math.random() - 1);
+      left[i] = mid + side;
+      right[i] = mid - side;
+    }
+    return buffer;
+  }
+  function strike(source, start, attack, length, peak, filter) {
+    const level = audio.createGain(), end = start + length;
+    level.gain.setValueAtTime(0, start);
+    level.gain.linearRampToValueAtTime(peak, start + attack);
+    level.gain.exponentialRampToValueAtTime(peak * .002, end - .004);
+    level.gain.linearRampToValueAtTime(0, end);
+    if (filter) source.connect(filter).connect(level);
+    else source.connect(level);
+    level.connect(output);
+    source.onended = () => {
+      voices.delete(source);
+      source.disconnect();
+      filter?.disconnect();
+      level.disconnect();
+    };
+    source.start(start);
+    source.stop(end);
+    voices.add(source);
+  }
+  function body(start, hz, peak, length, attack = .003) {
+    const source = audio.createOscillator();
+    source.frequency.value = hz;
+    strike(source, start, attack, length, peak);
+  }
+  function brush(start, from, to, peak, length, attack = .002) {
+    const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+    source.buffer = grain;
+    source.playbackRate.value = .94 + Math.random() * .12;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(from, start);
+    filter.frequency.exponentialRampToValueAtTime(to, start + length * .65);
+    strike(source, start, attack, length, peak, filter);
+  }
+  function play(kind, t) {
+    // Two fixed resonances make a felt key press. Only the air moves in pitch.
+    if (kind === 'saved') {
+      // A low open fifth, then a breath into the check mark at 300 ms.
+      body(t, 146.83, .033, .22, .007);
+      body(t + .012, 220, .015, .26, .015);
+      brush(t, 660, 1680, .019, .48, .265);
+      brush(t + .285, 2000, 910, .045, .082);
+      body(t + .285, 293.66, .021, .32, .007);
+      body(t + .298, 369.99, .010, .28, .013);
+      body(t + .314, 554.37, .006, .24, .018);
+    } else if (kind === 'scene') {
+      body(t, 146.83, .025, .19);
+      body(t + .022, 220, .011, .24, .026);
+      brush(t, 740, 1850, .027, .35, .053);
+    } else if (kind === 'open') {
+      body(t, 174, .029, .11);
+      body(t + .005, 411, .009, .061);
+      brush(t, 1070, 1900, .049, .119, .005);
+    } else {
+      const closing = kind === 'close';
+      body(t, closing ? 156 : 208, .025, .075);
+      body(t, closing ? 375 : 523, .008, .036);
+      brush(t, closing ? 1040 : 1680, 820, .044, .053);
+    }
+  }
+  async function cue(kind) {
+    if (!Audio || !enabled || document.hidden) return;
+    const now = performance.now();
+    if (kind === 'saved') {
+      if (audio?.state !== 'running' || now < savedUntil) return;
+      savedUntil = now + 650;
+    } else if (kind !== 'unlock' && now < next) return;
+    const id = ++sequence;
     try {
       if (!audio || audio.state === 'closed') {
         audio = new Audio({latencyHint:'interactive'});
         output = audio.createGain();
         output.connect(audio.destination);
+        grain = texture();
       }
-      if (audio.state === 'suspended') audio.resume().catch(() => {});
-      last = performance.now();
-      const now = audio.currentTime;
-      for (const partial of [1,2]) {
-        const osc = audio.createOscillator(), level = audio.createGain();
-        const end = now + .092 / partial;
-        osc.frequency.setValueAtTime(hz * partial, now);
-        osc.frequency.exponentialRampToValueAtTime(hz * partial * .8, end);
-        level.gain.setValueAtTime(0, now);
-        level.gain.linearRampToValueAtTime(partial === 1 ? .024 : .005, now + .006);
-        level.gain.exponentialRampToValueAtTime(.00001, end);
-        osc.connect(level).connect(output);
-        osc.start(now);
-        osc.stop(end);
-        osc.onended = () => { osc.disconnect(); level.disconnect(); };
+      // A blocked resume can resolve on a much later gesture. Discard that
+      // request, but allow for a cold device taking time to open synchronously.
+      if (audio.state !== 'running') {
+        const requested = performance.now();
+        await audio.resume();
+        if (id !== sequence || document.hidden || performance.now() - requested > 200) return;
       }
+      if (kind === 'unlock') return;
+      next = Math.max(savedUntil, performance.now() + 125);
+      output.gain.setTargetAtTime(1, audio.currentTime, .002);
+      play(kind, audio.currentTime + .004);
     } catch { /* A blocked audio device must never interfere with editing. */ }
   }
+  document.addEventListener('vc-save-confirmed', () => cue('saved'));
   toggle.addEventListener('click', event => {
     enabled = !enabled;
     try { localStorage.setItem(key, enabled ? 'on' : 'off'); } catch { /* session only */ }
     reflect();
-    if (event.isTrusted && enabled) cue(622, true);
+    if (event.isTrusted && enabled) cue('open');
   });
   // Delegation in capture phase keeps this independent of panel replacement.
   document.addEventListener('click', event => {
     if (!event.isTrusted || event.button !== 0) return;
     const control = event.target.closest?.('button,summary');
-    if (!control || control.disabled || control.matches('[aria-selected=true],[aria-current=step],.current')) return;
-    if (control.matches('[role=tab]')) {
-      cue(466);
-    } else if (control.matches('#coast-motion,[data-coast-scene],[data-find-topic],.step,[data-act=go],[data-act=open-local-pick],[data-sgpm-choice],[data-vc-connect],[data-act=find-open],[data-vc-feature],[data-vc-capabilities],#ap-pill,#cv-pill')) {
-      cue(554);
+    if (!control || control.disabled || control.matches('[aria-disabled=true],[aria-selected=true],[aria-current=step],.current')) return;
+    if (control.matches('[data-act=save],[data-act=save-all],[data-act=save-all-but-auto],[data-act=local-return],[data-act=oe-save],[data-act=sv3-ask-yes]')) {
+      // Unlock on the gesture, but wait for a confirmed write before sounding.
+      cue('unlock');
+    } else if (control.matches('[data-coast-scene]')) {
+      if (!control.matches('[aria-pressed=true]')) cue('scene');
+    } else if (control.matches('[role=tab],[data-act=tab],[data-find-topic]')) {
+      cue('tap');
+    } else if (control.matches('#coast-motion,.step,[data-act=go],[data-act=open-local-pick],[data-sgpm-choice],[data-vc-connect],[data-act=find-open],[data-vc-feature],[data-vc-capabilities],#ap-pill,#cv-pill')) {
+      cue(control.matches('[aria-expanded=true]') ? 'close' : 'open');
     } else if (control.matches('.qa > summary,.caps > summary,.other-save > summary,.vc-connection-sheet > summary')) {
-      cue(control.parentElement.open ? 311 : 392);
+      cue(control.parentElement.open ? 'close' : 'open');
     }
   }, true);
 })();
@@ -323,15 +415,28 @@
     if (!visible(to) || Math.hypot(dx,dy) > 490 || Math.min(Math.abs(dx),Math.abs(dy)) > 25) return;
     const line = document.createElement('i');
     line.className = 'coast-tracer';
+    // A sliver of reflected light leads the turn, even in a horizontal tab strip.
+    line.style.setProperty('--travel-angle', Math.atan2(-dy, -dx) + 'rad');
     line.setAttribute('aria-hidden','true');
     Object.assign(line.style, {width:to.width+'px', height:to.height+'px', left:to.left+'px',
       top:to.top+'px', borderRadius:getComputedStyle(target).borderRadius});
     document.body.append(line);
     moving = line;
+    const horizontal = Math.abs(dx) > Math.abs(dy);
+    // Keep the leading edge sharp. Stretch only along the axis of travel.
+    const stretch = Math.min(Math.hypot(dx,dy) * .12, 24);
+    const w = horizontal ? to.width + stretch : to.width;
+    const h = horizontal ? to.height : to.height + stretch;
+    function at(progress, width, height) {
+      const x = dx * (1 - progress) + (from.width - width) / 2 * (1 - progress) + (to.width - width) / 2 * progress;
+      const y = dy * (1 - progress) + (from.height - height) / 2 * (1 - progress) + (to.height - height) / 2 * progress;
+      return 'translate(' + x + 'px,' + y + 'px) scale(' + width/to.width + ',' + height/to.height + ')';
+    }
     const anim = fx.play(line, [
-      {transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+','+from.height/to.height+')', opacity:.48},
-      {transform:'none', opacity:.86, offset:.72}, {transform:'none',opacity:0}
-    ], {duration:390,id:'coast-travel',easing:'cubic-bezier(.3,.75,.2,1)'});
+      {transform:at(0,from.width,from.height), opacity:.22},
+      {transform:at(.5,w,h), opacity:.86, offset:.43},
+      {transform:'none', opacity:.8, offset:.85}, {transform:'none',opacity:0}
+    ], {duration:420,id:'coast-travel',easing:'cubic-bezier(.26,.65,.24,1)'});
     const clear = () => { line.remove(); if (moving === line) moving = null; };
     if (anim) anim.finished.then(clear, clear);
     else clear();
@@ -355,7 +460,14 @@
     };
   });
   const reveal = el => fx.play(el, [{opacity:.5},{opacity:1}], {id:'coast-results',duration:180});
-  fx.after('[data-find-topic]', () => () => reveal(document.getElementById('find-list')));
+  fx.after('[data-find-topic]', () => () => {
+    const list = document.getElementById('find-list');
+    if (!fx.full()) return reveal(list);
+    list?.querySelectorAll('[role=option]:nth-child(-n+6)').forEach((row, index) => {
+      fx.play(row, [{opacity:.45, translate:'0 5px'}, {opacity:1, translate:'none'}],
+        {id:'coast-results',duration:230,delay:index*22,fill:'backwards'});
+    });
+  });
   document.addEventListener('keydown', event => {
     if (!event.isTrusted || event.target.id !== 'find-q' ||
         !['ArrowDown','ArrowUp'].includes(event.key) || !fx.enabled()) return;

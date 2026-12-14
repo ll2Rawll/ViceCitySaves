@@ -38,14 +38,14 @@ static BUNDLE: &[Asset] = bundle! {
         "sharecode2-data.js", "sharecode2.js", "outfitshare.js", "quality3d.js", "npcfaces.js",
         "app.js", "vicecity.js", "coast/coast.js", "coast/skyline.js",
         "coast/transfers.js", "coast/editor.js", "coast/garage.js",
-        "coast/wardrobe.js", "coast/tools.js",
+        "coast/wardrobe.js", "coast/tools.js", "coast/moment.js",
     ],
     Style => [
         "tokens.css", "styles.css", "colour-vision.css", "appearance.css",
         "platform-choice.css", "xbox-cloud.css", "mm-studio.css", "mm-studio-mymods.css",
         "map3d/map3d.css", "vicecity.css", "studio.css", "afterhours.css", "modshop.css",
         "coast/base.css", "coast/shell.css", "coast/editor.css", "coast/tools.css",
-        "coast/wardrobe.css", "coast/garage.css", "coast/transfers.css", "coast/motion.css",
+        "coast/wardrobe.css", "coast/garage.css", "coast/transfers.css", "coast/moment.css", "coast/motion.css",
     ],
     Font => [
         "fonts/onest-text.woff2", "fonts/archivo-display.woff2", "fonts/archivo-display-italic.woff2",

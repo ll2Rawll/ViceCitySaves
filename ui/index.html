@@ -58,9 +58,11 @@
   <link rel="stylesheet" href="coast/wardrobe.css">
   <link rel="stylesheet" href="coast/garage.css">
   <link rel="stylesheet" href="coast/transfers.css">
+  <link rel="stylesheet" href="coast/moment.css">
   <link rel="stylesheet" href="coast/motion.css">
   <script defer src="coast/coast.js"></script>
   <script defer src="coast/skyline.js"></script>
+  <script defer src="coast/moment.js"></script>
   <script defer src="coast/transfers.js"></script>
   <script defer src="coast/editor.js"></script>
   <script defer src="coast/garage.js"></script>
@@ -213,7 +215,7 @@
   <div class="vc-topbar"><span class="vc-breadcrumb"><span class="vc-live-dot"></span><b id="vc-page-label">Overview</b></span></div>
   <main id="main" tabindex="-1"><noscript>ViceCitySaves needs JavaScript.</noscript></main>
   <div class="pending" id="pending" role="region" aria-labelledby="pending-title" hidden></div>
-  <div class="passed" id="passed" hidden role="status" aria-live="assertive"></div>
+  <div class="passed" id="passed" hidden role="status" aria-live="polite" aria-atomic="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer class="foot">
     <p class="vc-attribution" data-no-i18n>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</p>

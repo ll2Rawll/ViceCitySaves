@@ -1,0 +1,149 @@
+/* A floating confirmation. Keep the document and the pending tray interactive. */
+#passed {
+  --vm-sky:#342467; --vm-haze:#b45192; --vm-coral:#fd757f; --vm-glow:#ffb26b;
+  position:fixed; inset:clamp(72px,11vh,128px) 0 auto; margin-inline:auto;
+  width:min(34rem,calc(100% - 28px)); display:block; place-items:normal; pointer-events:none;
+  animation:none; background:none; color:#f8fcff; cursor:default;
+}
+#passed[hidden] { display:none; }
+:root[data-scene=daybreak] #passed {
+  --vm-sky:#206a8c; --vm-haze:#c390b0; --vm-coral:#ff9b87; --vm-glow:#ffda95;
+}
+:root[data-scene=midnight] #passed {
+  --vm-sky:#141746; --vm-haze:#51398e; --vm-coral:#b561ba; --vm-glow:#fc85a3;
+}
+:root[data-scene=midnight] #passed .vm-solar { filter:hue-rotate(141deg) saturate(.52); }
+#passed .vm-card {
+  --seal:5.25rem; --inset:1.15rem; --vm-center:calc(var(--inset) + var(--seal)/2);
+  position:relative; width:100%; isolation:isolate; pointer-events:auto; cursor:pointer;
+  border-radius:1.4rem; background:#10192d;
+  box-shadow:0 24px 52px -12px #020519b8,0 5px 16px #010c2560,0 0 0 1px #060a1b60;
+}
+#passed .vm-surface {
+  min-height:8.75rem; overflow:hidden; border-radius:inherit; isolation:isolate;
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:center; position:relative;
+}
+#passed .vm-surface::after {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  border:1px solid #abddff38; box-shadow:inset 0 1px #ffffff1f, inset 0 -1px #ffffff0c;
+}
+#passed .vm-bay {
+  position:absolute; inset-block:0; inset-inline-end:0; width:61%; height:100%;
+  z-index:-2; overflow:hidden;
+}
+#passed .vm-dusk {
+  position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse 30% 130% at var(--vm-center) 44%,#2cdfd122,transparent 85%),
+    linear-gradient(100deg,#101b32 5%,#10172f 40%,#14162cef 49%,#181632bf 54%,#1c133b42 63%,transparent 72%);
+}
+#passed .vm-seal {
+  width:var(--seal); height:var(--seal); position:absolute; inset-inline-start:var(--inset);
+  top:50%; margin-top:calc(var(--seal)/-2); overflow:visible; pointer-events:none;
+}
+#passed .vm-disc { filter:drop-shadow(0 0 9px #21dec128); }
+#passed .vm-tick { filter:drop-shadow(0 0 5px #19f0be65); }
+#passed .vm-echo { opacity:0; }
+#passed .vm-copy {
+  min-width:0; padding-block:1.4rem; margin-inline:calc(var(--seal) + var(--inset) + .72rem) 38%;
+  overflow-wrap:anywhere; text-align:start;
+}
+#passed .vm-copy strong {
+  display:block; font:italic 770 2.38rem/1 var(--sg-font-display); letter-spacing:-.047em;
+  font-stretch:91%; color:#fff; text-wrap:balance; text-shadow:0 2px 10px #040e24aa;
+}
+#passed .vm-info {
+  display:flex; gap:.45rem; align-items:center; font:500 .92rem/1.35 var(--sg-font-text);
+  color:#d0def1; margin-top:.58rem; text-shadow:0 2px 4px #0e1327;
+}
+#passed .vm-info svg { width:1.13em; height:1.13em; flex:none; color:#7ef3de; }
+#passed .vm-glint {
+  position:absolute; inset:-20% auto -20% 0; width:36%; opacity:0; pointer-events:none;
+  background:linear-gradient(90deg,transparent,#f1fffd26 52%,#fff2bb3b 55%,transparent 60%);
+  transform:skew(-22deg);
+}
+:root[dir=rtl] #passed :is(.vm-bay,.vm-dusk) { scale:-1 1; }
+:root[dir=rtl] #passed .vm-dusk { direction:ltr; }
+:root:is(:lang(ar),:lang(ko),:lang(zh),:lang(ja),:lang(ru)) #passed .vm-copy strong { font-style:normal; letter-spacing:normal; }
+:root[data-cv=high-contrast] #passed .vm-card { outline:2px solid white; }
+:root[data-cv=high-contrast] #passed .vm-dusk { background:linear-gradient(90deg,#000 63%,transparent 86%); }
+:root[data-cv=high-contrast] #passed .vm-info { color:white; }
+@media(max-width:640px), (max-height:520px) {
+  #passed { inset-block-start:14px; }
+}
+@container (max-width:30rem) {
+  #passed .vm-card { --seal:4rem; --inset:.75rem; }
+  #passed .vm-copy { margin-inline-end:23%; }
+  #passed .vm-copy strong { font-size:1.7rem; }
+  #passed .vm-surface { min-height:6.7rem; }
+  #passed .vm-bay { width:50%; }
+  #passed .vm-dusk { background:linear-gradient(90deg,#101b31 50%,#11172bec 68%,transparent 100%); }
+}
+#passed { container-type:inline-size; }
+@container (max-width:20rem) {
+  #passed .vm-card { --seal:2.8rem; --inset:.5rem; }
+  #passed .vm-copy { margin-inline-end:.65rem; padding-block:.94rem; }
+  #passed .vm-copy strong { font-size:1.38rem; }
+  #passed .vm-info { font-size:.8rem; }
+  #passed .vm-dusk { background:#0b152ed9; }
+}
+@media(forced-colors:active) {
+  #passed .vm-card { background:Canvas; border:2px solid CanvasText; }
+  #passed :is(.vm-copy strong,.vm-info) { color:CanvasText; text-shadow:none; }
+  #passed :is(.vm-bay,.vm-dusk,.vm-glint) { display:none; }
+  #passed .vm-tick { stroke:Highlight; }
+}
+
+/* The seal lands first. A diagonal cut reveals the bay in three depth planes.
+   The same cut moves on through the horizon as the postcard departs. */
+@keyframes vm-land {
+  0% { transform:translateY(-16px) scale(.86); opacity:0; }
+  7% { opacity:1; }
+  16% { transform:translateY(2px) scale(1.015); }
+  24%,86% { transform:none; opacity:1; }
+  91% { transform:translateY(2px) scale(.993); opacity:1; }
+  100% { transform:translateY(-19px) scale(.95); opacity:0; }
+}
+@keyframes vm-cut {
+  0% { clip-path:polygon(6% -90%,6% -90%,-6% 190%,-6% 190%); }
+  18%,86% { clip-path:polygon(-8% -90%,140% -90%,105% 190%,-43% 190%); }
+  100% { clip-path:polygon(140% -90%,140% -90%,105% 190%,105% 190%); }
+}
+@keyframes vm-open { from { opacity:0; translate:-.65rem 0; } }
+@keyframes vm-sunrise { from { transform:translateY(55px); opacity:0; } }
+@keyframes vm-highrises { from { transform:translateY(28px); } }
+@keyframes vm-branch { from { transform:translateX(39px) rotate(9deg); } }
+@keyframes vm-glide { from { transform:translate(-28px,4px); opacity:0; } 25% { opacity:1; } to { transform:translate(26px,-10px); } }
+@keyframes vm-reflect { from { opacity:0; translate:-6px 0; } 45% { opacity:.85; } 70% { opacity:.48; } }
+@keyframes vm-stamp {
+  0% { opacity:0; scale:.34; rotate:-24deg; }
+  58% { opacity:1; scale:1.1; rotate:2deg; }
+  82% { scale:.97; }
+  100% { scale:1; rotate:0deg; }
+}
+@keyframes vm-ring { from { stroke-dashoffset:100; opacity:0; } 42% { opacity:1; } to { stroke-dashoffset:0; } }
+@keyframes vm-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes vm-burst { 0% { opacity:.9; scale:.7; } to { opacity:0; scale:1.6; } }
+@keyframes vm-twinkle { 0% { scale:0; rotate:-68deg; } 52% { scale:1.4; } to { scale:1; rotate:0deg; } }
+@keyframes vm-sheen { 0% { translate:-120% 0; opacity:0; } 25%,68% { opacity:.76; } 100% { translate:325% 0; opacity:0; } }
+@keyframes vm-soft { 0%,100% { opacity:0; } 6%,94% { opacity:1; } }
+@media(prefers-reduced-motion:no-preference) {
+  :root[data-motion=full] #passed .vm-card {
+    animation:vm-land 2.86s cubic-bezier(.16,.74,.23,1) both,vm-cut 2.86s cubic-bezier(.42,0,.2,1) both;
+  }
+  :root[dir=rtl][data-motion=full] #passed .vm-card { animation-name:vm-land; }
+  :root[data-motion=full] #passed .vm-copy strong { animation:vm-open .39s .12s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-info { animation:vm-open .43s .21s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-solar { animation:vm-sunrise .9s .21s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-town { animation:vm-highrises .65s .17s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-foreground { transform-origin:100% 100%; animation:vm-branch 1s .18s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-flock { animation:vm-glide 2.9s .32s linear both; }
+  :root[data-motion=full] #passed .vm-water { animation:vm-reflect 1.7s .28s ease-out backwards; }
+  :root[data-motion=full] #passed .vm-seal { animation:vm-stamp .44s .05s ease-out backwards; }
+  :root[data-motion=full] #passed .vm-orbit { animation:vm-ring .64s .11s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-tick { stroke-dasharray:1; animation:vm-draw .28s .17s ease-out backwards; }
+  :root[data-motion=full] #passed .vm-echo { transform-origin:center; animation:vm-burst .56s .32s ease-out backwards; }
+  :root[data-motion=full] #passed .vm-star { transform-box:fill-box; transform-origin:center; animation:vm-twinkle .5s .37s var(--coast-ease) backwards; }
+  :root[data-motion=full] #passed .vm-star.tiny { animation-delay:.46s; }
+  :root[data-motion=full] #passed .vm-glint { animation:vm-sheen .86s .37s ease-in-out; }
+  :root[data-motion=subtle] #passed .vm-card { animation:vm-soft 2.86s ease both; }
+}

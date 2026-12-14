@@ -76,6 +76,7 @@
   pointer-events: none;
 }
 .tf-machine .tf-shadow { fill: currentColor; opacity: .13; }
+.tf-machine :is(.tf-ring, .tf-glint) { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .tf-machine .tf-led { opacity: 0; filter: drop-shadow(0 0 3px currentColor); }
 .tf-machine :is(.tf-body, .tf-pad, .tf-plus, .tf-shadow, .tf-cover, .tf-sheets) {
   transform-box: fill-box;
@@ -113,6 +114,17 @@
 #main .sgpm-choice:is(:hover, :focus-visible)::before,
 #main .sgpm-choice:is(:hover, :focus-visible) .tf-led { opacity: 1; }
 :root[data-cv=high-contrast] #main .sgpm-choice { --tf-ink: var(--coast-text); }
+@keyframes coast-device-glint {
+  0% { opacity: 0; transform: translateY(6px) rotate(-18deg) scale(.4); }
+  38% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) rotate(12deg) scale(.65); }
+}
+@keyframes coast-forward {
+  0% { opacity: 1; transform: translateX(0); }
+  38% { opacity: 0; transform: translateX(14px); }
+  39% { opacity: 0; transform: translateX(-14px); }
+  100% { opacity: 1; transform: translateX(2px); }
+}
 @media (prefers-reduced-motion:no-preference) {
   :root:not([data-motion=off]) #main .sgpm-choice {
     transition: border-color .2s ease, background-color .2s ease, scale .18s var(--coast-ease);
@@ -132,7 +144,11 @@
   :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-sheets { transform: translate(-3px, -10px) rotate(-5deg); }
   :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-cover { transform: skewX(-7deg) scaleY(.86); }
   :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-plus { transform: translate(6px, -2px) rotate(90deg) scale(1.1); }
-  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-forward path { transform: translateX(2px); }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-glint { animation: coast-device-glint .62s ease-out; }
+  :root[data-motion=full] .sgpm-choice:is(:hover, :focus-visible) .tf-forward path {
+    transform: translateX(2px);
+    animation: coast-forward .38s ease-out;
+  }
 }
 @media (max-width: 52rem) {
   #main > .sgpm, #main > .sgpm:has(.sgpm-local), #main .sgpm-platforms { grid-template-columns: minmax(0, 1fr); }
@@ -180,6 +196,23 @@
 #main :is([data-keep="localPick"], .vc-connection-sheet) > summary:hover { background-color: var(--coast-tint); }
 #main :is([data-keep="localPick"], .vc-connection-sheet) > summary > .icon { color: var(--coast-accent); flex: none; }
 #main .vc-sheet-icon { width: 40px; height: 40px; color: var(--coast-accent); background: var(--coast-tint); border-radius: 10px; }
+@keyframes coast-discover {
+  from { opacity: .8; transform: scale(.7); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-motion=full] .vc-connection-sheet:has([data-act=discover][aria-busy=true]) .vc-sheet-icon { position: relative; }
+  :root[data-motion=full] .vc-connection-sheet:has([data-act=discover][aria-busy=true]) .vc-sheet-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+    animation: coast-discover .85s ease-out 2;
+  }
+}
 #main .vc-connection-sheet > summary b { font-size: 1.05rem; font-weight: 650; }
 #main .vc-connection-sheet > summary small { color: var(--coast-muted); font-size: .86rem; }
 #main .vc-connection-inner, #main .local-picker {

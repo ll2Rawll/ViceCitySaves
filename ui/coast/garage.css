@@ -1281,23 +1281,55 @@ body dialog.coast-builds.is-pair { width: min(1020px, 100% - 24px); }
   :root[data-text-size] .coast-builds thead th { position: static; }
 }
 
+/* A pair of reflected light strips skims the paint as a picture is inspected. */
+@keyframes coast-clearcoat {
+  from { translate: -95%; opacity: 0; }
+  24%, 63% { opacity: 1; }
+  to { translate: 95%; opacity: 0; }
+}
+#ga-stage .coast-reflection, .coast-builds .coast-reflection {
+  --glow: var(--paint, var(--coast-accent));
+  position: absolute;
+  inset: auto 3% 0;
+  height: min(17%, 52px);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--glow) 28%, #fff 50%, var(--paint, var(--coast-warm)) 72%, transparent) bottom / 100% 3px no-repeat,
+    radial-gradient(ellipse at 50% 110%, color-mix(in srgb,var(--glow) 54%,transparent), transparent 70%);
+}
+#ga-stage .ga3-gcard-bar > span { transform-origin: left; }
+[dir=rtl] #ga-stage .ga3-gcard-bar > span { transform-origin: right; }
+#ga-stage :is(.ga-card,.ga-vcard):hover { transform: none; }
+:root:not([data-motion=full]) #ga-stage :is(.ga-card-pic,.ga-vcard-pic) img,
+:root:not([data-motion=full]) #ga-stage .st-swo:is(:hover,.is-pv) { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion=off]) .coast-builds .cb-photo:not(.is-dragging) img {
     transition: transform .24s var(--coast-ease);
   }
-  :root:not([data-motion=off]) #ga-stage :is(.ga3-gcard,.st-rail-b,.st-car,.st-chip,.st-opt,.st-row,.st-cams button,.st-swb,.cb-open .icon) {
+  :root:not([data-motion=off]) #ga-stage :is(.ga3-gcard,.st-rail-b,.st-car,.st-chip,.st-opt,.st-row,.st-cams button,.st-swb,.cb-open .icon,.ge-card,.mm-tab,.pm-tile,.gp-sw) {
     transition: background-color .16s ease, color .16s ease, border-color .16s ease, scale .18s var(--coast-ease);
   }
-  :root:not([data-motion=off]) #ga-stage :is(.st-rail-b,.st-car,.st-chip,.st-cams button,.st-swb):enabled:active {
+  :root[data-motion=full] #ga-stage :is(.st-rail-b,.st-car,.st-chip,.st-cams button,.st-swb):enabled:active {
     scale: .965;
     transition-duration: 70ms;
   }
   @media (hover: hover) and (pointer: fine) {
-    :root[data-motion=full] #ga-stage :is(.street-photo img,.ga3-gcard-pic img,.st-car-pic img,.st-row > .icon:last-child) {
+    :root[data-motion=full] #ga-stage :is(.street-photo img,.ga3-gcard-pic img,.st-car-pic img,.ga-card-pic img,.ga-vcard-pic img,.ge-card img,.pm-tile img,.st-row > .icon:last-child) {
       transition: transform .38s var(--coast-ease), translate .24s var(--coast-ease);
     }
+    :root[data-motion=full] #ga-stage :is(.street-photo,.ga-card-media,.ga-vcard-media):has(> :is(.cb-open,.pic-btn):is(:hover,:focus-visible))::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(113deg, transparent 30%, #68fff31a 43%, #fff5 47%, transparent 47.5% 50%, #ffbf972b 50.5%, transparent 56%);
+      animation: coast-clearcoat .72s cubic-bezier(.2,.53,.4,1) both;
+    }
     :root[data-motion=full] #ga-stage .street-photo:has(.cb-open:is(:hover,:focus-visible)) img { transform: scale(1.045); }
-    :root[data-motion=full] #ga-stage :is(.ga3-gcard,.st-car):hover img { transform: scale(1.09); }
+    :root[data-motion=full] #ga-stage :is(.ga3-gcard,.st-car,.ge-card,.pm-tile):enabled:is(:hover,:focus-visible) img { transform: scale(1.075); }
     :root[data-motion=full] #ga-stage .st-row:enabled:hover > .icon:last-child { translate: 3px; }
     :root[data-motion=full][dir=rtl] #ga-stage .st-row:enabled:hover > .icon:last-child { translate: -3px; }
   }

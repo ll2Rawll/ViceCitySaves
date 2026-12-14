@@ -120,10 +120,36 @@
     if (!button || button.querySelector('.tf-machine')) return;
     button.insertAdjacentHTML('afterbegin', `
       <svg class="tf-machine" viewBox="0 0 140 94" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <ellipse class="tf-ring" cx="70" cy="79" rx="55" ry="9" stroke="currentColor" stroke-width="1.6"/>
         <ellipse class="tf-shadow" cx="70" cy="79" rx="55" ry="8"/>
         ${drawings[model]}
+        <path class="tf-glint" fill="currentColor" d="M111 3q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11Zm15 14q0 5 5 6-5 1-5 6-1-5-6-6 5-1 6-6Z"/>
       </svg>
       <svg class="tf-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`);
+  }
+
+  // Seat each device on its pool of light. Only the illustration moves,
+  // so the button and its focus rectangle stay under the pointer throughout.
+  function present(button, delay) {
+    if (!fx.enabled()) return;
+    const machine = button.querySelector('.tf-machine');
+    if (!machine) return;
+    if (!fx.full()) return reveal([machine]);
+    fx.play(machine, [
+      {opacity:.25, transform:'translateY(12px) scale(.78)'},
+      {opacity:1, transform:'translateY(-2px) scale(1.04)', offset:.64},
+      {opacity:1, transform:'none'}
+    ], {id:'coast-device', duration:460, delay, fill:'backwards', easing:'cubic-bezier(.22,.62,.32,1)'});
+    fx.play(machine.querySelector('.tf-pad,.tf-plus'), [
+      {opacity:0, translate:'-11px 6px', rotate:'-14deg'},
+      {opacity:1, translate:'2px -1px', rotate:'3deg', offset:.65},
+      {opacity:1, translate:'none', rotate:'none'}
+    ], {id:'coast-accessory', duration:390, delay:delay+95, fill:'backwards'});
+    fx.play(machine.querySelector('.tf-ring'), [
+      {opacity:0, transform:'scale(.52)'},
+      {opacity:.76, offset:.24},
+      {opacity:0, transform:'scale(1.24,1.55)'}
+    ], {id:'coast-device-ring', duration:590, delay:delay+130, easing:'ease-out'});
   }
 
   // Keep the first few rows in sequence. Long histories remain immediately usable.
@@ -213,6 +239,14 @@
     if (main.querySelector('[data-keep=localPick][open]')) return;
     return () => reveal(main.querySelectorAll('[data-keep=localPick][open] .file-pick'));
   });
+  fx.after('[data-vc-connect]', () => () => {
+    const sheet = main.querySelector('.vc-connection-sheet[open]');
+    if (!sheet) return;
+    reveal(sheet.querySelectorAll('.st3-head, .st3-ready li'));
+    if (fx.full()) fx.play(sheet.querySelector('.vc-sheet-icon .icon'), [
+      {transform:'scale(.65)'}, {transform:'scale(1.15)',offset:.45}, {transform:'none'}
+    ], {id:'coast-connect', duration:380});
+  });
   fx.after('.local-recent .dl-more > summary', button => () => {
     const group = button.parentElement;
     if (group?.open) reveal(group.querySelectorAll('.dl-list > li:not([hidden])'));
@@ -244,6 +278,7 @@
   }
   // Only observe the renderer boundaries, never the whole editor or logs.
   let priorBackups, lastView, verified = false, hasPlacement = false;
+  let choosing = false, searching = false;
   const updates = new MutationObserver(records => {
     for (const record of records) {
       const box = record.target;
@@ -263,7 +298,11 @@
     const view = document.body.dataset.vcView;
     const changed = lastView !== view;
     lastView = view;
-    if (changed) { progress.clear(); verified = false; hasPlacement = false; }
+    if (changed) {
+      progress.clear();
+      verified = hasPlacement = false;
+      choosing = searching = false;
+    }
     if (!['connect','pair','download','send','xbox-connect','xbox-download','xbox-operations','xbox-send'].includes(view)) {
       priorBackups = undefined;
       return;
@@ -274,8 +313,12 @@
       illustrate(choice.querySelector('[data-sgpm-choice="xbox"]'), 'xbox');
       illustrate(choice.querySelector('.sgpm-local[data-act="open-local-pick"]'), 'local');
       illustrate(choice.querySelector('.sgpm-vodka'), 'vodka');
-      if (changed) reveal(choice.querySelectorAll('.sgpm-choice'));
+      if (!choosing) choice.querySelectorAll('.sgpm-choice').forEach((button, i) => present(button, i * 65));
     }
+    choosing = !!choice;
+    const scanning = !!main.querySelector('[data-act=discover][aria-busy=true]');
+    if (searching && !scanning) reveal(main.querySelectorAll('.st3-found .field'));
+    searching = scanning;
     if (changed) reveal(main.querySelectorAll('.st3-steps > .how > li, .sgxb-about li, .sgxb-saves > .save'));
     const receipt = main.querySelector('.sgxb-status--done');
     if (receipt && !verified) reveal([receipt]);
@@ -334,7 +377,12 @@
       }
     });
   }, true);
-  main.addEventListener('vc-vodka-ready', () => illustrate(main.querySelector('.sgpm-vodka'), 'vodka'));
+  main.addEventListener('vc-vodka-ready', () => {
+    const button = main.querySelector('.sgpm-vodka');
+    if (!button) return;
+    illustrate(button, 'vodka');
+    present(button, 195);
+  });
   new MutationObserver(mount).observe(main, {childList: true});
   mount();
 })();

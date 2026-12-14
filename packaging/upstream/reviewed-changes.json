@@ -44,8 +44,8 @@
     "reason": "Require acknowledged lock release and stable post-release readback before success; recover without reuploading."
   },
   "ui/app.js": {
-    "sha256": "2a93b357b3625f870907d577fe4bc69662189ac7f4a11a4b12a6f65cf45f0834",
-    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.61.0. Xbox actions stay in the saved-edits tray. VODKA detection preserves an open file picker."
+    "sha256": "427542cee2c5bc6e695c6252f81dedc463c3e121b7b1731afacf71cc784fc8a1",
+    "reason": "Coast workspace, entry page, responsive section index, localized topic shortcuts, focus restoration, compact garage and retained ViceCitySaves features on 1.61.0. Xbox actions stay in the saved-edits tray. VODKA detection preserves an open file picker. The save confirmation and audio event follow the existing completed job."
   },
   "ui/garage3d.js": {
     "sha256": "d5089f58c2b1cee2e5136a62b15bee512c0d24cf4ae75fd5e7e2c3efdb24a3bb",
@@ -112,8 +112,8 @@
     "reason": "Fork collection labels and translated cloud-check guidance."
   },
   "ui/index.html": {
-    "sha256": "10ff230c32035c2945dce4f320892e18cf7349752792e48375fee292cc466cb6",
-    "reason": "Coast header, motion preferences and interface sound switch, local assets, styles and script entry points. Upstream app and editor modules retained."
+    "sha256": "32369d32d9f6228bf7f84a65303a238c45ca68859a9ee4b49531d39ec917a2f6",
+    "reason": "Coast header, motion preferences and interface sound switch, local assets, styles and script entry points. Upstream app and editor modules retained. Load the waterfront confirmation and announce status politely."
   },
   "ui/map3d/data.js": {
     "sha256": "4b0bc523c493d00204952164ed9c4274b3defe4c1a7b2466b5bc9b2c523dabdb",

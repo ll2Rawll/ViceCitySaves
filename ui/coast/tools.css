@@ -739,8 +739,8 @@
   mask-size: calc(100% / var(--coast-ticks, 1)) 100%;
 }
 #panel .coast-payments i { display: block; height: 100%; background: var(--coast-warm); }
-#panel :is(.coast-payments i, .cp3-hero .gain, .cp3-bar .gain, .cp3-line .mini .add) { transform-origin: left; }
-[dir=rtl] #panel :is(.coast-payments i, .cp3-hero .gain, .cp3-bar .gain, .cp3-line .mini .add) { transform-origin: right; }
+#panel :is(.coast-payments i, .cp3-hero .meter span, .cp3-bar span, .cp3-line .mini .add, .ms-stop-bar i) { transform-origin: left; }
+[dir=rtl] #panel :is(.coast-payments i, .cp3-hero .meter span, .cp3-bar span, .cp3-line .mini .add, .ms-stop-bar i) { transform-origin: right; }
 #panel .cp3-tr-hero .meter { height: 11px; background: var(--coast-line); }
 #panel .cp3-card .cp3-bar .gain { background: var(--coast-warm); box-shadow: none; }
 #panel .cp3-hero .after:not(.muted) .big { color: var(--coast-warm); }
@@ -801,6 +801,7 @@
   padding-block-end: 7px;
 }
 #panel .pp3-stats .pp3-stat-vals .changed .with-unit[data-coast-level] { --level-colour: var(--coast-warm); }
+#panel .pp3-stat-vals .with-unit[data-coast-level]::before,
 #panel .pp3-stat-vals .with-unit[data-coast-level]::after {
   content: "";
   position: absolute;
@@ -808,11 +809,56 @@
   inset-block-end: 0;
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--level-colour) calc(100% * var(--coast-level)), var(--coast-line) 0);
+  background: var(--coast-line);
   pointer-events: none;
 }
-[dir=rtl] #panel .pp3-stat-vals .with-unit[data-coast-level]::after { transform: scaleX(-1); }
+#panel .pp3-stat-vals .with-unit[data-coast-level]::after {
+  background: var(--level-colour);
+  transform: scaleX(var(--coast-level));
+  transform-origin: left;
+}
+[dir=rtl] #panel .pp3-stat-vals .with-unit[data-coast-level]::after { transform-origin: right; }
+#panel .pp3-stat-vals .with-unit:is([data-coast-level=invalid],:has([aria-invalid=true]))::before,
 #panel .pp3-stat-vals .with-unit:is([data-coast-level=invalid],:has([aria-invalid=true]))::after { visibility: hidden; }
+
+/* The chapter and jump cues are clipped to their artwork or type. Keep all
+   extra paint on the non-interactive layers, including in the WebGL map. */
+#panel .ms-stop:hover { transform: none; }
+#panel .coast-tool-light, #panel .coast-pin-echo {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+#panel .ms-stop-art .coast-tool-light {
+  inset: 0;
+  background: linear-gradient(112deg, transparent 22%, #ffad8638 42%, #fff9 47%,
+    transparent 48% 50%, #59e5d08c 51% 55%, #59e5d02b 55%, transparent 75%);
+}
+#panel .pp3-sgroup .section-head h3:has(.coast-tool-light) { position: relative; overflow: clip; }
+#panel .pp3-sgroup .coast-tool-light {
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--coast-accent) 40%, var(--coast-warm) 70%, transparent);
+}
+#panel .lm3-tpin .coast-pin-echo {
+  width: 96px;
+  height: 96px;
+  left: -48px;
+  top: -48px;
+  z-index: -1;
+  border: 2px solid var(--m-accent);
+  border-radius: 50%;
+  box-shadow: inset 0 0 14px #59e5d055, 0 0 0 1px #07162485;
+}
+#panel .lm3-tpin.is-bad .coast-pin-echo { display: none; }
+#panel .coast-pin-echo::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 3px solid #ffad86;
+  border-radius: 50%;
+  mask: repeating-conic-gradient(transparent 0 10deg, #000 10deg 80deg, transparent 80deg 90deg);
+}
 
 @media (hover:hover) and (pointer:fine) {
   #panel .pp3-sgroup .pp3-stat:not(:has(.changed)):hover,
@@ -822,6 +868,18 @@
   #panel .pp3-world .pp3-sw[aria-pressed=false]:hover { background-color: var(--coast-raised); }
 }
 @media (prefers-reduced-motion:no-preference) {
+  :root[data-motion=full] #panel .pp3-stat-vals .with-unit[data-coast-level]::after {
+    transition: transform .29s var(--coast-ease), background-color .18s ease;
+  }
+  :root[data-motion=full] #panel .ms-stop-art > :is(img,.ms-sky) {
+    transition: transform .42s var(--coast-ease), opacity .24s ease;
+  }
+  :root[data-motion=full] #panel .ms-stop:is(:focus-visible,:hover) .ms-stop-art > :is(img,.ms-sky) {
+    transform: scale(1.055);
+  }
+  :root:not([data-motion=off]) #panel .tp-spot {
+    transition: background-color .22s ease, border-color .22s ease;
+  }
   :root:not([data-motion=off]) #panel :is(.pp3-jump .chip-btn, .pp3-world .pp3-sw, .cp3-trophy, .pp3-sgroup .pp3-stat, .st3-fix) {
     transition: background-color .18s ease, color .18s ease, box-shadow .2s var(--coast-ease);
   }
@@ -850,6 +908,7 @@
   }
 }
 @media (forced-colors:active) {
+  #panel .pp3-stat-vals .with-unit[data-coast-level]::before,
   #panel .pp3-stat-vals .with-unit[data-coast-level]::after { display: none; }
   #panel .vc-reserve-presets button[data-matches-total], #panel .cp3-seg button[aria-pressed=true] {
     border: 2px solid Highlight;

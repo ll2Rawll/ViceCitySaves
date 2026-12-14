@@ -37,7 +37,7 @@ def test_incomplete_bundle_fails_even_when_files_exist(bundle):
         ui.check_assets(bundle)
 
 
-@pytest.mark.parametrize('name', ['skyline', 'editor', 'garage', 'wardrobe', 'tools'])
+@pytest.mark.parametrize('name', ['skyline', 'editor', 'garage', 'wardrobe', 'tools', 'moment'])
 def test_feature_scripts_must_be_loaded(bundle, name):
     index = bundle / 'index.html'
     src = f'coast/{name}.js'
