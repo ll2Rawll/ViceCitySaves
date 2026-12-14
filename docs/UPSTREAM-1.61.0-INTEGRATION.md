@@ -1,6 +1,6 @@
-# Save Garage 1.61.0 in ViceCitySaves 1.2.1
+# Save Garage 1.61.0 in ViceCitySaves 1.2.2
 
-[Upstream comparison](https://github.com/NotHGM/save-garage/compare/v1.60.1...v1.61.0) · [Pinned engine](https://github.com/NotHGM/save-garage/commit/bed8c3cf53f43b9955e6d86010736a033fb7604d) · [Release notes](releases/v1.2.1.md) · [Earlier integration](UPSTREAM-1.60.1-INTEGRATION.md)
+[Upstream comparison](https://github.com/NotHGM/save-garage/compare/v1.60.1...v1.61.0) · [Pinned engine](https://github.com/NotHGM/save-garage/commit/bed8c3cf53f43b9955e6d86010736a033fb7604d) · [Release notes](releases/v1.2.2.md) · [Earlier integration](UPSTREAM-1.60.1-INTEGRATION.md)
 
 The integration uses the tagged source, including the engine, interface, translation catalogues, transfer workers, tests and credits. The [inventory](../packaging/upstream/save-garage-1.61.0.json) covers 821 files in engine, ui and vendor plus the requirements file, counted together. Of those, 787 match upstream exactly and 34 have [reviewed fork differences](../packaging/upstream/reviewed-changes.json). The audit checks that modified Python modules retain the upstream definitions. The Windows package check also inspects the installed resources and compiled Python modules.
 

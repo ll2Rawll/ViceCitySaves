@@ -35,7 +35,7 @@ static BUNDLE: &[Asset] = bundle! {
         "boot-check.js", "colour-vision.js", "appearance.js", "android-shell.js",
         "i18n.js", "discord-invite.js", "tested-status.js", "art/pictures.js",
         "platform-choice.js", "xbox-download.js", "garmentsearch.js", "favpieces.js",
-        "sharecode2-data.js", "sharecode2.js", "outfitshare.js", "quality3d.js",
+        "sharecode2-data.js", "sharecode2.js", "outfitshare.js", "quality3d.js", "npcfaces.js",
         "app.js", "vicecity.js", "coast/coast.js", "coast/skyline.js",
         "coast/transfers.js", "coast/editor.js", "coast/garage.js",
         "coast/wardrobe.js", "coast/tools.js",
